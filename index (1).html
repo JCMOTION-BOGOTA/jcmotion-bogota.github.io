@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JC Motion · No pierdas ventas en diciembre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: estudio creativo joven de Bogotá: seguro, rápido, con energía
+   IDEA: una pantalla en movimiento: todo entra, se mueve y responde como una app
+   PICTURE: celular flotante en 3D con pedidos que llegan, sobre luces bermellón
+   COLOUR and TYPE: tinta #0B0B0D, bermellón #FF4A1C, coral #FF8A5B; Syne 800 + Manrope
+   LAYOUT: portada inmersiva, cinta, qué recibes, muestra gratis, proceso, precio, historia, preguntas, cierre */
+:root{color-scheme:dark;--bg:#0B0B0D;--bg2:#131316;--ink:#F5F2EF;--soft:#A9A3A0;--line:rgb(255 255 255 / .09);--ve:#FF4A1C;--co:#FF8A5B}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,"Arial Black",sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+a{color:inherit}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font:700 16px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn-v{background:linear-gradient(135deg,var(--ve),var(--co));color:#fff;box-shadow:0 10px 30px rgb(255 74 28 / .35)}
+.btn-v::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgb(255 255 255 / .45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn-v:hover::after{transform:translateX(120%)}
+.btn-o{color:var(--ink);box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .35);background:rgb(255 255 255 / .04);backdrop-filter:blur(8px)}
+.btn:hover{transform:translateY(-3px)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:3px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgb(11 11 13 / .6);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;min-height:70px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:42px;height:42px;flex:none}
+.logo b{font-family:Syne,sans-serif;font-size:21px;letter-spacing:-.01em}
+.logo b span{color:var(--ve)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="JC Motion, inicio">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4A1C"/><stop offset="1" stop-color="#FF8A5B"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lg)"/><path d="M19 14v14.5a5.5 5.5 0 0 1-9.4 3.9" fill="none" stroke="#0B0B0D" stroke-width="4.2" stroke-linecap="round"/><path d="M37 17.5A8.5 8.5 0 1 0 37 30.5" fill="none" stroke="#0B0B0D" stroke-width="4.2" stroke-linecap="round"/><path d="M5 36h8M3 31h5" stroke="#0B0B0D" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>
+      <b>JC <span>Motion</span></b>
+    </a>
+    <a class="btn btn-o" href="#contacto">Hablemos</a>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(40px,7vw,90px) 0 clamp(60px,8vw,110px)}
+.aur{position:absolute;inset:-20%;z-index:-2;filter:blur(70px);opacity:.75}
+.aur i{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.aur i:nth-child(1){width:46vw;height:46vw;left:48%;top:4%;background:radial-gradient(circle,#FF4A1C 0,transparent 65%)}
+.aur i:nth-child(2){width:34vw;height:34vw;left:66%;top:42%;background:radial-gradient(circle,#FF8A5B 0,transparent 65%);animation-duration:22s}
+.aur i:nth-child(3){width:30vw;height:30vw;left:6%;top:58%;background:radial-gradient(circle,#7A1E0A 0,transparent 65%);animation-duration:26s}
+@keyframes drift{to{transform:translate(-8vw,6vw) scale(1.15)}}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.kick{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--co);background:rgb(255 74 28 / .1);border:1px solid rgb(255 74 28 / .3);padding:7px 14px;border-radius:999px}
+.kick i{width:8px;height:8px;border-radius:50%;background:var(--ve);box-shadow:0 0 0 0 rgb(255 74 28 / .7);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgb(255 74 28 / 0)}100%{box-shadow:0 0 0 0 rgb(255 74 28 / 0)}}
+.hero h1{font-size:clamp(44px,7vw,96px);margin:20px 0 0}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(.6em) rotate(3deg);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .grad{background:linear-gradient(100deg,var(--ve),var(--co),#FFC3A8,var(--ve));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards,shine 6s linear infinite}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:300% 0}}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:46ch;margin:22px 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:880px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero">
+  <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap hgrid">
+    <div>
+      <span class="kick"><i></i>Temporada de diciembre · Tu página lista en 48 horas</span>
+      <h1 id="h1">No pierdas ventas en <span class="grad w">diciembre.</span></h1>
+      <p>Diciembre llega con más clientes y más mensajes. Con tu página web + catálogo, tu cliente ve tus precios y te pide solo por WhatsApp, y tu WhatsApp le responde automático aunque estés atendiendo. <b style="color:var(--ink)">Ahorra tiempo y vende más.</b></p>
+      <div class="ctas">
+        <a class="btn btn-v wa" href="https://wa.me/573203101817" target="_blank" rel="noopener">Quiero mi muestra gratis</a>
+        <a class="btn btn-o" href="https://b05kzx-zr.myshopify.com/pages/catalogo" target="_blank" rel="noopener">Ver uno funcionando ↗</a>
+      </div>
+    </div>
+
+<style>
+.stage{perspective:1200px;justify-self:center;position:relative}
+.phone{width:min(320px,82vw);aspect-ratio:9/18.6;background:linear-gradient(145deg,#2a2a2e,#0f0f11);border-radius:46px;padding:11px;box-shadow:0 50px 90px rgb(0 0 0 / .6),0 0 0 1px rgb(255 255 255 / .08),inset 0 0 0 2px #333;transform:rotateY(-14deg) rotateX(6deg);transition:transform .25s ease-out;animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes float{50%{translate:0 -14px}}
+.screen{height:100%;border-radius:36px;overflow:hidden;background:#fff;color:#141414;display:flex;flex-direction:column;position:relative}
+.s-head{background:linear-gradient(135deg,#1d1a18,#3a2a22);color:#fff;padding:24px 16px 14px}
+.s-head b{font-family:Syne,sans-serif;font-size:21px;display:block}
+.s-head small{color:#e5d7cf;font-size:12px}
+.s-list{flex:1;overflow:auto;padding:10px;display:grid;gap:8px;align-content:start}
+.item{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;background:#f5f2ef;border-radius:14px;padding:8px;transition:transform .2s}
+.item:hover{transform:scale(1.02)}
+.thumb{width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,#ffe3da,#ffd0bf)}
+.item strong{font-size:14px;display:block;line-height:1.2}
+.item span{font-size:13px;color:#5a5a5a}
+.add{width:38px;height:38px;border-radius:50%;border:0;background:#141414;color:#fff;font-size:20px;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
+.add:active{transform:scale(.85)}
+.add.on{background:var(--ve)}
+.s-bar{background:linear-gradient(135deg,var(--ve),var(--co));color:#fff;padding:13px 14px;display:flex;justify-content:space-between;font-weight:800;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.s-bar.off{transform:translateY(110%)}
+.tag{font-size:11px;color:#8a817c;text-align:center;padding:4px 0 8px}
+.toast{position:absolute;right:-28px;top:16%;width:220px;background:rgb(20 20 22 / .85);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--ink);box-shadow:0 20px 40px rgb(0 0 0 / .5);opacity:0;transform:translateY(10px) scale(.96);transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast b{display:flex;align-items:center;gap:6px;color:#4ADE80;font-size:12px;margin-bottom:4px}
+@media(max-width:880px){.toast{right:-6px;top:6%}}
+</style>
+    <div class="stage" id="stage">
+      <div class="phone" id="phone" aria-label="Ejemplo de catálogo en un celular">
+        <div class="screen">
+          <div class="s-head"><b>Barbería El Parce</b><small>Kennedy · Agenda por WhatsApp</small></div>
+          <div class="s-list" id="demo"></div>
+          <div class="tag">Negocio de ejemplo · tócalo</div>
+          <div class="s-bar off" id="sbar"><span id="stot">$0</span><span>Pedir por WhatsApp →</span></div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status"><b>● Nuevo pedido en WhatsApp</b><span id="ttxt">Corte + barba · $35.000</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.marq{border-block:1px solid var(--line);overflow:hidden;background:var(--bg2)}
+.track{display:flex;gap:42px;width:max-content;padding:18px 0;animation:mq 32s linear infinite;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,30px);text-transform:uppercase;white-space:nowrap}
+.track span:nth-child(even){color:var(--ve)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="marq" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<style>
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:8px}
+.col{border-radius:24px;padding:26px;border:1px solid var(--line);background:rgb(255 255 255 / .03)}
+.col h3{font-size:22px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.col li{display:flex;gap:12px;color:var(--soft)}
+.col li b{color:var(--ink);display:block}
+.col li i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.no li i{background:rgb(255 255 255 / .08);color:#ff8f8f}
+.si{border-color:rgb(255 74 28 / .45);background:linear-gradient(180deg,rgb(255 74 28 / .10),rgb(255 255 255 / .02))}
+.si li i{background:var(--ve);color:#fff}
+.urg{margin-top:16px;border-radius:20px;padding:20px 24px;background:var(--bg2);border:1px dashed rgb(255 138 91 / .6);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.urg p{margin:0;font-size:17px}
+@media(max-width:860px){.vs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="por-que">
+  <div class="wrap">
+    <h2 class="rv">En diciembre, el que no contesta pierde la venta</h2>
+    <p class="lead rv">En temporada te escribe más gente y tú tienes menos tiempo. Mientras atiendes el local, el cliente que preguntó "¿precio?" se cansa de esperar y le compra al negocio que le respondió primero. No es falta de clientes: son ventas que se escapan por no alcanzar a contestar.</p>
+    <div class="vs">
+      <div class="col no rv">
+        <h3>Sin catálogo</h3>
+        <ul>
+          <li><i>✕</i><div><b>"¿Precio?" todo el día</b>Respondes lo mismo una y otra vez y se te va la tarde en el celular.</div></li>
+          <li><i>✕</i><div><b>El cliente espera y se va</b>Si tardas en contestar, compra donde le respondieron más rápido.</div></li>
+          <li><i>✕</i><div><b>De noche y domingos nadie responde</b>Los mensajes fuera de horario se enfrían y se pierden.</div></li>
+          <li><i>✕</i><div><b>Pedidos desordenados</b>Dirección, cantidades y total en mensajes sueltos, con errores.</div></li>
+        </ul>
+      </div>
+      <div class="col si rv">
+        <h3>Con tu página + catálogo</h3>
+        <ul>
+          <li><i>✓</i><div><b>El link contesta por ti</b>Fotos y precios a un toque. Con el atajo /catalogo lo envías en un segundo.</div></li>
+          <li><i>✓</i><div><b>El cliente pide solo</b>Arma su pedido en 2 minutos sin esperar a que le respondas.</div></li>
+          <li><i>✓</i><div><b>Tu WhatsApp responde automático</b>Mensaje de bienvenida y de fuera de horario con tu catálogo: vendes incluso de noche.</div></li>
+          <li><i>✓</i><div><b>Pedido listo para despachar</b>Te llega escrito con productos, total, nombre y dirección.</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="urg rv"><p><b>Lista en 48 horas.</b> Si arrancas esta semana, tu página trabaja para ti toda la temporada de diciembre.</p><a class="btn btn-v wa" href="https://wa.me/573203101817" target="_blank" rel="noopener">Quiero mi muestra gratis</a></div>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(64px,9vw,120px) 0;position:relative}
+.band h2{font-size:clamp(34px,5.2vw,64px);max-width:16ch}
+.lead{color:var(--soft);font-size:18px;max-width:56ch;margin:14px 0 36px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{position:relative;background:linear-gradient(180deg,rgb(255 255 255 / .05),rgb(255 255 255 / .015));border:1px solid var(--line);border-radius:24px;padding:26px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgb(255 74 28 / .16),transparent 45%);opacity:0;transition:opacity .4s}
+.card:hover{transform:translateY(-6px);border-color:rgb(255 74 28 / .35)}
+.card:hover::before{opacity:1}
+.card h3{font-size:24px;margin:16px 0 8px}
+.card p{margin:0;color:var(--soft)}
+.ic{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--ve),var(--co));display:grid;place-items:center;color:#0B0B0D}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2 class="rv">Lo que recibe tu negocio</h2>
+    <p class="lead rv"><b style="color:var(--ink)">Página web + catálogo en uno</b>, en un solo link. Arriba presenta tu negocio y abajo vende tus productos. La pones en tu Instagram, tus estados y tus volantes.</p>
+    <div class="grid3">
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>Se ve como una app</h3><p>Presentación de tu negocio (horario, ubicación y redes) y hasta 20 productos con foto y precio, con tu logo y tus colores.</p></div>
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></div><h3>Pedidos a tu WhatsApp</h3><p>El cliente elige, pone nombre y dirección, y te llega el pedido escrito con el total.</p></div>
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div><h3>Tu link + un reel</h3><p>Un link propio para tu bio y tus estados, y un reel corto mostrando tu página.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="servicios" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="rv">Todo lo que hacemos por tu negocio</h2>
+    <p class="lead rv">Empiezas con tu página y, cuando quieras, te llevamos también el contenido y las redes. Todo con la misma persona.</p>
+    <div class="grid3">
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg></div><h3>Página web + catálogo</h3><p>Tu negocio presentado como una app, con pedidos directo a tu WhatsApp. Un solo pago.</p></div>
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></div><h3>Contenido y videos</h3><p>Reels y TikToks de tus productos, fotos para catálogo y redes, guiones y edición. Videos que hacen que la gente llegue a tu local.</p></div>
+      <div class="card rv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div><h3>Manejo de redes</h3><p>Instagram, TikTok y Facebook: calendario de publicaciones, publicamos por ti, promociones y dinámicas, y te mostramos cómo van tus números.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.free{background:var(--bg2);border-block:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.fsteps{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.fsteps li{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:18px;border:1px solid var(--line);background:rgb(255 255 255 / .03)}
+.fsteps b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ve);color:#fff;font-family:Syne,sans-serif}
+.fsteps strong{display:block;font-size:17px}
+.fsteps span{color:var(--soft)}
+@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band free">
+  <div class="wrap fgrid">
+    <div>
+      <h2 class="rv">Primero lo ves, después decides</h2>
+      <p class="lead rv">La <b style="color:var(--ink)">muestra gratis</b> es tu catálogo ya armado con tu nombre, tu logo y fotos de tu Instagram, antes de que pagues un peso. Si no te gusta, no pagas nada.</p>
+    </div>
+    <ol class="fsteps">
+      <li class="rv"><b>1</b><div><strong>Me dices el nombre de tu negocio</strong><span>Con tu Instagram me basta.</span></div></li>
+      <li class="rv"><b>2</b><div><strong>En 24 horas te mando tu muestra</strong><span>Un link que abres en tu celular y pruebas como un cliente.</span></div></li>
+      <li class="rv"><b>3</b><div><strong>Si te gusta, la dejamos lista</strong><span>Con tus precios reales y todos tus productos.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:30px 26px;background:var(--bg2);border:1px solid var(--line);isolation:isolate}
+.plan h3{font-size:24px;margin:0}
+.plan .for{color:var(--soft);font-size:15px;margin:6px 0 0}
+.plan .amt{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,4.4vw,52px);line-height:1;margin-top:20px;white-space:nowrap}
+.plan .amt small{font-family:Manrope,sans-serif;font-size:17px;font-weight:700;color:var(--soft)}
+.plan .old{color:var(--soft);text-decoration:line-through;font-size:15px;margin-top:16px}
+.plan .old+.amt{margin-top:4px}
+.plan .note{font-size:14px;color:var(--soft);margin-top:8px}
+.plan ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:9px;flex:1;align-content:start}
+.plan li{display:flex;gap:10px;font-size:15.5px}
+.plan li::before{content:"✓";color:var(--co);font-weight:800;flex:none}
+.plan .btn{justify-content:center;text-align:center}
+.plan.hot{background:linear-gradient(180deg,#1d1512,var(--bg2));overflow:hidden}
+.plan.hot::before{content:"";position:absolute;inset:-2px;z-index:-2;border-radius:28px;background:conic-gradient(from var(--a,0deg),var(--ve),#FFC3A8,var(--co),transparent 60%,var(--ve));animation:spin 6s linear infinite}
+.plan.hot::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:24px;background:linear-gradient(180deg,#1d1512,var(--bg2))}
+.plan.hot .amt{background:linear-gradient(100deg,var(--ve),var(--co));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{position:absolute;top:18px;right:18px;background:var(--ve);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.plan.pro{border-color:rgb(255 255 255 / .18)}
+.extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.extras .card{padding:20px 24px}
+.extras h3{font-size:18px;margin:0 0 4px}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+@media(max-width:960px){.plans,.extras{grid-template-columns:minmax(0,1fr)}.plan.hot{order:-1}}
+</style>
+<section class="band" id="precios">
+  <div class="wrap">
+    <h2 class="rv">Elige cómo quieres crecer</h2>
+    <p class="lead rv">Empieza con tu página y súmale contenido y redes cuando estés listo. Sin contratos largos: los planes mensuales los cancelas cuando quieras.</p>
+    <div class="plans">
+      <div class="plan rv">
+        <h3>Página + catálogo</h3>
+        <p class="for">Para empezar a recibir pedidos ordenados.</p>
+        <div class="old">$300.000</div>
+        <div class="amt">$200.000</div>
+        <div class="note">Pago único · Precio de lanzamiento para los 3 primeros negocios</div>
+        <ul>
+          <li>Presentación de tu negocio: horario, ubicación y redes</li>
+          <li>Catálogo de hasta 20 productos o servicios</li>
+          <li>Pedidos con dirección directo a tu WhatsApp</li>
+          <li>Tu logo, tus colores y tu link propio</li>
+          <li>WhatsApp Business configurado: respuesta automática con tu catálogo y atajo /catalogo</li>
+          <li>Un reel mostrando tu página</li>
+        </ul>
+        <a class="btn btn-o wa" href="https://wa.me/573203101817" target="_blank" rel="noopener">Pedir mi muestra gratis</a>
+      </div>
+      <div class="plan hot rv">
+        <span class="badge">Más elegido</span>
+        <h3>Redes al día</h3>
+        <p class="for">Para que te vean todas las semanas.</p>
+        <div class="amt">$450.000<small>/mes</small></div>
+        <div class="note">Incluye las actualizaciones de tu catálogo</div>
+        <ul>
+          <li>Manejo de Instagram, TikTok y Facebook</li>
+          <li>12 publicaciones al mes, de ellas 4 reels editados</li>
+          <li>Calendario de contenido y textos para cada post</li>
+          <li>Una promoción o dinámica al mes</li>
+          <li>Cambios de precios y productos en tu catálogo</li>
+          <li>Resumen mensual de cómo te fue</li>
+        </ul>
+        <a class="btn btn-v wa" href="https://wa.me/573203101817" target="_blank" rel="noopener">Quiero este plan</a>
+      </div>
+      <div class="plan pro rv">
+        <h3>Marca Pro</h3>
+        <p class="for">Para negocios que quieren crecer en serio.</p>
+        <div class="amt">$1.200.000<small>/mes</small></div>
+        <div class="note">Cupos limitados</div>
+        <ul>
+          <li>Todo lo del plan Redes al día</li>
+          <li>8 reels producidos con guion y grabación en tu local</li>
+          <li>20 publicaciones al mes e historias semanales</li>
+          <li>Estrategia de contenido según tus métricas</li>
+          <li>Informe mensual de métricas: alcance, seguidores y mensajes</li>
+          <li>Reunión mensual para planear el mes siguiente</li>
+        </ul>
+        <a class="btn btn-o wa" href="https://wa.me/573203101817" target="_blank" rel="noopener">Hablemos</a>
+      </div>
+    </div>
+    <div class="extras">
+      <div class="card rv"><h3>Solo actualizaciones del catálogo</h3><p>$50.000 al mes, opcional, si no tomas un plan de redes.</p></div>
+      <div class="card rv"><h3>Dominio propio</h3><p>Opcional, como <b style="color:var(--ink)">tunegocio.com</b>. Lo pagas tú directamente, entre $50.000 y $80.000 al año aproximadamente.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.stat{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(72px,12vw,150px);line-height:.9;background:linear-gradient(100deg,var(--ve),var(--co));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band free">
+  <div class="wrap about">
+    <div class="rv">
+      <div class="stat" id="stat" data-to="7400">0</div>
+      <p class="lead" style="margin:10px 0 0">seguidores en TikTok sin pagar publicidad, desde cero, para un negocio real en Villavicencio. La gente llegaba al local porque reconocía los videos.</p>
+    </div>
+    <div class="rv">
+      <h2>Quién está detrás</h2>
+      <p class="lead" style="margin-bottom:0">Soy Juan Carlos, técnico en Marketing y Negocios Digitales. Manejé el contenido y la administración de La Casa al Revés y hoy tengo mi propia tienda online, A la fija, con este mismo sistema. Te hago a ti lo que ya me funciona a mí.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:700;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ve);font-size:28px;line-height:.8;transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--soft);margin:10px 0 0;max-width:65ch}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2 class="rv">Preguntas frecuentes</h2>
+    <div class="rv" style="margin-top:24px">
+      <details><summary>¿Qué es la muestra gratis?</summary><p>Tu catálogo armado con tu nombre y fotos de tu Instagram, para que lo pruebes en tu celular antes de pagar. Si no te convence, no pagas nada.</p></details>
+      <details><summary>¿Tengo que pagar todos los meses?</summary><p>La página se paga una sola vez. Los planes de redes son mensuales y los puedes cancelar cuando quieras.</p></details>
+      <details><summary>¿Necesito saber de tecnología?</summary><p>No. Me mandas fotos y precios por WhatsApp y te entrego el link listo.</p></details>
+      <details><summary>¿También manejan mis redes y hacen videos?</summary><p>Sí. Hacemos reels, TikToks y fotos de tus productos, y podemos manejar tu Instagram, TikTok y Facebook con un plan mensual. Puedes empezar solo con la página y sumar las redes después.</p></details>
+      <details><summary>¿Cómo funciona la respuesta automática de WhatsApp?</summary><p>Te configuro WhatsApp Business (es gratis) para que, cuando alguien te escriba por primera vez o fuera de tu horario, le llegue solo un mensaje con el link de tu catálogo. Además te dejo el atajo /catalogo: lo escribes y envías el link con un toque.</p></details>
+      <details><summary>¿Los pagos se hacen en la página?</summary><p>No. El pedido llega a tu WhatsApp y cobras como siempre: efectivo, Nequi, Daviplata o contraentrega.</p></details>
+      <details><summary>¿Cuánto se demora?</summary><p>La muestra en 24 horas. La página final, unos 2 días después de que me mandas tus datos.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.final{position:relative;isolation:isolate;overflow:hidden;text-align:center;background:linear-gradient(135deg,var(--ve),#C9300D)}
+.final::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(600px circle at 50% 120%,rgb(255 195 168 / .5),transparent 60%)}
+.final h2{margin:0 auto;max-width:15ch;color:#fff}
+.final p{color:#FFE2D9;font-size:19px;margin:16px auto 30px;max-width:44ch}
+.final .btn{background:#0B0B0D;color:#fff}
+footer{padding:26px 0;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="band final" id="contacto">
+  <div class="wrap">
+    <h2 class="rv">¿Te armo tu muestra gratis?</h2>
+    <p class="rv">Escríbeme el nombre de tu negocio y en 24 horas te mando cómo se vería tu catálogo.</p>
+    <a class="btn wa rv" href="https://wa.me/573203101817" target="_blank" rel="noopener">Escribir por WhatsApp · 320 310 1817</a>
+  </div>
+</section>
+<footer><div class="wrap"><span>JC Motion · Bogotá, Colombia</span><span>Páginas web · Catálogos · Contenido · Redes</span></div></footer>
+
+<script>
+{
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* titular palabra por palabra */
+const h1=document.getElementById("h1");
+const words=["No","pierdas","ventas","en"];
+h1.innerHTML=words.map((w,i)=>`<span class="w" style="animation-delay:${i*.09}s">${w}</span>`).join(" ")+" "+`<span class="grad w" style="animation-delay:${words.length*.09}s">diciembre.</span>`;
+/* cinta */
+const rub=["Comidas rápidas","Barberías","Tiendas de ropa","Celulares","Panaderías","Salones de uñas","Gimnasios","Ferreterías"];
+document.getElementById("track").innerHTML=[...rub,...rub].map(t=>`<span>${t}</span><span>✦</span>`).join("");
+/* demo */
+const items=[{e:"✂️",n:"Corte clásico",p:25000},{e:"🧔",n:"Corte + barba",p:35000},{e:"🪒",n:"Perfilado de barba",p:15000},{e:"✨",n:"Cejas",p:8000},{e:"💈",n:"Corte niño",p:20000}];
+const cop=v=>"$"+v.toLocaleString("es-CO");
+const sel=new Set([1]);
+const demo=document.getElementById("demo"),bar=document.getElementById("sbar"),tot=document.getElementById("stot"),toast=document.getElementById("toast"),ttxt=document.getElementById("ttxt");
+function draw(){
+  demo.innerHTML=items.map((it,i)=>`<div class="item"><div class="thumb" aria-hidden="true">${it.e}</div><div><strong>${it.n}</strong><span>${cop(it.p)}</span></div><button class="add${sel.has(i)?" on":""}" data-i="${i}" aria-label="${sel.has(i)?"Quitar":"Agregar"} ${it.n}">${sel.has(i)?"✓":"+"}</button></div>`).join("");
+  tot.textContent=cop([...sel].reduce((s,i)=>s+items[i].p,0));
+  bar.classList.toggle("off",!sel.size);
+}
+let tt;
+function pop(){if(!sel.size)return;ttxt.textContent=[...sel].map(i=>items[i].n).join(" + ")+" · "+tot.textContent;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("show"),3200)}
+demo.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});
+bar.addEventListener("click",pop);
+draw();
+setTimeout(pop,1600);
+/* inclinación 3D del celular */
+const stage=document.getElementById("stage"),phone=document.getElementById("phone");
+if(!reduce&&matchMedia("(pointer:fine)").matches){
+  stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;phone.style.transform=`rotateY(${x*24}deg) rotateX(${-y*18}deg)`});
+  stage.addEventListener("pointerleave",()=>phone.style.transform="");
+}
+/* luz que sigue el mouse en tarjetas */
+document.querySelectorAll(".card").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")}));
+/* aparecer al hacer scroll */
+const io=new IntersectionObserver(es=>es.forEach((en,k)=>{if(en.isIntersecting){en.target.style.transitionDelay=(k%4)*.08+"s";en.target.classList.add("in");io.unobserve(en.target)}}),{threshold:.15});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+/* contador */
+const st=document.getElementById("stat");
+const co=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;co.disconnect();const to=+st.dataset.to;if(reduce){st.textContent=to.toLocaleString("es-CO");return}const t0=performance.now();const step=t=>{const p=Math.min((t-t0)/1800,1);st.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString("es-CO");if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)},{threshold:.4});
+co.observe(st);
+/* WhatsApp con mensaje */
+const wa="https://wa.me/573203101817?text="+encodeURIComponent("Hola Juan Carlos, vi la página de JC Motion y quiero una muestra gratis para no perder ventas en diciembre.");
+document.querySelectorAll(".wa").forEach(a=>a.href=wa);
+}
+</script>
+</body>
+</html>
