@@ -61,6 +61,13 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px;text-align:center}
 .trust{margin-top:16px;border:1px solid rgb(31 168 85 / .5);background:rgb(31 168 85 / .08);border-radius:18px;padding:14px 16px;font-size:14.5px;line-height:1.5}
 .trust b{color:#5fd68f}
 .sub{border-top:1px dashed var(--line);margin-top:16px;padding-top:4px}
+.pv{margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.pv .h{background:#075e54;color:#fff;padding:10px 14px;font-weight:700;font-size:14px}
+.pv .b{background:#e5ddd5;padding:12px}
+.pv .m{background:#dcf8c6;color:#111;border-radius:12px 4px 12px 12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;line-height:1.45;margin-left:auto;max-width:96%}
+.wago{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:999px;background:#1fa855;color:#fff;font-weight:800;font-size:17px;text-decoration:none;margin-top:14px;box-shadow:0 10px 30px -8px #1fa85599}
+#done{scroll-margin-top:80px}
+.edit{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:999px;background:transparent;color:var(--ink);border:1px solid var(--line);font:700 15px Manrope,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -155,13 +162,15 @@ footer{color:var(--soft);font-size:13px;padding:24px 0 40px;text-align:center}
 <label class="ok"><input type="checkbox" id="acepto"><span>Entiendo cómo funciona: <b>15 días de prueba gratis</b>, sin pagar nada por adelantado. El día 16 decido si sigo; si no, la carta se pausa. JC Motion <b>nunca me va a pedir claves, códigos ni datos de mi banco</b>.</span></label>
 
 <p class="err hide" id="err"></p>
-<div class="send"><button class="btn" type="submit">Enviar por WhatsApp</button><p class="note">Se abre WhatsApp con tus respuestas listas: solo dale enviar.</p></div>
+<div class="send"><button class="btn" type="submit">Revisar y enviar por WhatsApp</button><p class="note">Primero ves tus respuestas, después las envías.</p></div>
 </form>
 
 <div class="done hide" id="done">
-  <h2>¡Listo! Ahora mándame por ese mismo chat:</h2>
-  <ol><li>Las fotos de tus productos, o una foto de tu carta.</li><li>Tu logo, si lo tienes en buena calidad.</li></ol>
-  <p class="hint" style="margin-top:10px">En unos 2 días te mando tu carta funcionando. Desde ese día cuentan tus 15 días gratis.</p>
+  <h2>Así me llegan tus respuestas</h2>
+  <div class="pv"><div class="h">JC Motion · 320 310 1817</div><div class="b"><div class="m" id="pvm"></div></div></div>
+  <a class="wago" id="waGo" href="#" target="_blank" rel="noopener">Enviar por WhatsApp ➤</a>
+  <button class="edit" id="editBtn" type="button">Corregir algo</button>
+  <p class="hint" style="margin-top:14px">Después de enviar, mándame por ese mismo chat las fotos de tus productos (o una foto de tu carta) y tu logo. En unos 2 días te mando tu carta funcionando; desde ese día cuentan tus 15 días gratis.</p>
 </div>
 </main>
 <footer>JC Motion · Bogotá · WhatsApp 320 310 1817</footer>
@@ -198,8 +207,10 @@ $("f").addEventListener("submit",e=>{e.preventDefault();const er=$("err"),fail=(
   +line("9. Estrella",val("q9"))
   +line("10. Quiere resolver",chk("q10").join(", "))+line("   Pedidos al día hoy",val("q10h"))+line("   Meta en 15 días",val("q10m")?val("q10m")+" pedidos":"")
   +`${L}\n✅ Acepto la prueba de 15 días gratis\nTe mando las fotos aquí mismo 👇`;
- window.open("https://wa.me/"+JC+"?text="+encodeURIComponent(txt),"_blank","noopener");
- $("done").classList.remove("hide");$("done").scrollIntoView({behavior:"smooth"})});
+ $("waGo").href="https://wa.me/"+JC+"?text="+encodeURIComponent(txt);
+ $("pvm").innerHTML=txt.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\*([^*\n]+)\*/g,"<b>$1</b>").replace(/_([^_\n]+)_/g,"<i>$1</i>");
+ $("f").classList.add("hide");$("done").classList.remove("hide");scrollTo({top:0});$("done").scrollIntoView({behavior:"smooth"})});
+$("editBtn").onclick=()=>{$("done").classList.add("hide");$("f").classList.remove("hide");$("f").scrollIntoView({behavior:"smooth"})};
 }
 </script>
 </body>
