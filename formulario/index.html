@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JC Motion · Arma tu carta</title>
+<meta name="description" content="Cuéntanos de tu negocio y te armamos tu carta digital con 15 días de prueba gratis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0B0D;--bg2:#131316;--ink:#F5F2EF;--soft:#A9A3A0;--line:rgb(255 255 255 / .12);--ve:#FF4A1C;--co:#FF8A5B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+h1,h2{font-family:Syne,"Arial Black",sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{position:sticky;top:0;z-index:5;background:rgb(11 11 13 / .85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-family:Syne,sans-serif;font-weight:800;text-decoration:none;color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ve),var(--co));display:grid;place-items:center;font-style:normal;color:#0B0B0D;font-size:13px}
+.logo span{color:var(--ve)}
+.prog{font-size:13px;color:var(--soft);font-weight:700}
+.bar{height:4px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ve),var(--co));transition:width .3s}
+header.hero{padding:34px 0 10px}
+.hero h1{font-size:clamp(34px,8vw,52px)}
+.hero h1 b{background:linear-gradient(100deg,var(--ve),var(--co));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--soft);font-size:17px;margin:12px 0 0}
+.perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.perks span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:rgb(255 255 255 / .04)}
+fieldset{border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin:16px 0 0;background:var(--bg2)}
+legend{display:flex;align-items:center;gap:10px;font-family:Syne,sans-serif;font-weight:800;font-size:19px;padding:0 6px}
+legend b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ve);color:#fff;font-size:15px;flex:none}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+label.f small{font-weight:500;color:var(--soft)}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--co);outline-offset:1px;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:14px;transition:all .15s}
+.chips input:checked+span{background:var(--ve);border-color:var(--ve);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--co);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.err{color:#ff8f8f;font-weight:700;font-size:14px;margin:8px 0 0}
+.hide{display:none!important}
+.send{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);margin-top:20px}
+.btn{width:100%;min-height:58px;border:0;border-radius:999px;background:#1fa855;color:#fff;font:800 17px Manrope,sans-serif;cursor:pointer;box-shadow:0 10px 30px -8px #1fa85599}
+.btn:active{transform:scale(.98)}
+.note{color:var(--soft);font-size:13px;text-align:center;margin:8px 0 0}
+.done{border:1px solid #1fa855;background:rgb(31 168 85 / .1);border-radius:22px;padding:20px;margin-top:20px}
+.done h2{font-size:26px}
+.done ol{padding-left:20px;margin:10px 0 0}
+footer{color:var(--soft);font-size:13px;padding:24px 0 40px;text-align:center}
+</style>
+<style>
+.ok{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:16px;background:var(--bg2);cursor:pointer;font-size:14.5px;line-height:1.45}
+.ok input{width:22px;height:22px;flex:none;accent-color:#1fa855;margin-top:1px}
+.trust{margin-top:16px;border:1px solid rgb(31 168 85 / .5);background:rgb(31 168 85 / .08);border-radius:18px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.trust b{color:#5fd68f}
+.sub{border-top:1px dashed var(--line);margin-top:16px;padding-top:4px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="logo" href="../"><i>JC</i>JC <span>Motion</span></a><span class="prog" id="prog">0 de 10</span></div><div class="bar"><i id="pbar"></i></div></div>
+
+<main class="wrap">
+<header class="hero">
+  <h1>Armemos tu carta <b>en 2 días</b></h1>
+  <p>Con estas respuestas tu carta queda hecha a la medida de tu negocio: tus productos, tus precios, tus horarios y tu forma de cobrar. Lo que no sepas, déjalo en blanco y lo cuadramos por WhatsApp.</p>
+  <div class="perks"><span>✓ 15 días gratis</span><span>✓ Ajustes sin costo el primer mes</span><span>✓ Unos 7 minutos</span></div>
+  <div class="trust">🔒 <b>No te pedimos dinero, claves ni códigos.</b> Nada de esto se paga por adelantado: usas tu carta 15 días y al final decides si sigues.</div>
+</header>
+
+<form id="f" novalidate>
+<fieldset><legend><b>1</b>Tu negocio y tu marca</legend>
+  <label class="f" for="q1n">Nombre del negocio *</label><input type="text" id="q1n" required placeholder="Ej: Perros El Parche">
+  <label class="f" for="q1t">¿Qué tipo de negocio es?</label>
+  <select id="q1t"><option>Comidas rápidas</option><option>Restaurante</option><option>Bar</option><option>Panadería o cafetería</option><option>Heladería o postres</option><option>Barbería o salón</option><option>Tienda</option><option>Otro</option></select>
+  <label class="f" for="q1i">Instagram, Facebook o TikTok</label><input type="text" id="q1i" placeholder="Ej: @perroselparche">
+  <label class="f">Tu logo</label>
+  <div class="chips" id="q1l"><label><input type="radio" name="q1l" value="Te lo mando por WhatsApp"><span>Te lo mando</span></label><label><input type="radio" name="q1l" value="Sácalo de mi Instagram"><span>Sácalo de mi Instagram</span></label><label><input type="radio" name="q1l" value="No tengo logo"><span>No tengo</span></label></div>
+  <label class="f" for="q1c">Colores de tu marca <small>(opcional)</small></label><input type="text" id="q1c" placeholder="Ej: rojo y amarillo, o los de mi local">
+  <label class="f" for="q1s">¿Tienes una frase o algo que siempre dices a tus clientes? <small>(opcional)</small></label><input type="text" id="q1s" placeholder="Ej: El perro más cargado de Bosa">
+</fieldset>
+
+<fieldset><legend><b>2</b>Dónde y cuándo</legend>
+  <label class="f" for="q2d">Dirección y barrio *</label><input type="text" id="q2d" required placeholder="Ej: Calle 65 Sur # 80-20, Bosa Centro">
+  <label class="f" for="q2m">Link de Google Maps <small>(opcional, para el botón "Cómo llegar")</small></label><input type="text" id="q2m" placeholder="Pégalo aquí si lo tienes">
+  <label class="f" for="q2h">Horario de cada día</label><textarea id="q2h" rows="2" placeholder="Ej: Lunes a sábado 4 p. m. a 11 p. m. · Domingo 2 p. m. a 10 p. m. · Cerramos los martes"></textarea>
+  <label class="f" for="q2x">¿Hay productos que solo vendes a ciertas horas o días?</label><input type="text" id="q2x" placeholder="Ej: almuerzo solo hasta las 3 p. m. · picada solo fines de semana">
+</fieldset>
+
+<fieldset><legend><b>3</b>Cómo vendes</legend>
+  <div class="chips" id="q3"><label><input type="checkbox" value="En mesa"><span>🪑 En mesa</span></label><label><input type="checkbox" value="Para llevar"><span>🥡 Para llevar</span></label><label><input type="checkbox" value="A domicilio"><span>🛵 A domicilio</span></label></div>
+  <div id="q3a" class="sub hide">
+    <label class="f" for="q3t">¿Cuántas mesas tienes? <small>(hacemos un QR por mesa)</small></label><input type="number" id="q3t" min="1" inputmode="numeric" placeholder="Ej: 8">
+    <label class="f" for="q3r">¿Haces reservas o celebraciones?</label><input type="text" id="q3r" placeholder="Ej: sí, cumpleaños con postre gratis desde 6 personas">
+  </div>
+  <div id="q3d" class="sub hide">
+    <label class="f" for="q3z">¿A qué barrios llevas y cuánto cuesta el domicilio?</label><textarea id="q3z" rows="2" placeholder="Ej: Bosa Centro $3.000 · Bosa Laureles $4.000 · Kennedy $5.000"></textarea>
+    <div class="two"><div><label class="f" for="q3e">¿Cuánto se demora?</label><input type="text" id="q3e" placeholder="Ej: 30 a 45 min"></div><div><label class="f" for="q3m">Pedido mínimo</label><input type="text" id="q3m" placeholder="Ej: $20.000 o no hay"></div></div>
+    <label class="f" for="q3g">¿Domicilio gratis desde algún valor? <small>(opcional)</small></label><input type="text" id="q3g" placeholder="Ej: gratis desde $60.000">
+  </div>
+</fieldset>
+
+<fieldset><legend><b>4</b>Tus productos</legend>
+  <p class="hint">Los 20 que más vendes, uno por línea: nombre · precio · qué trae. Si tienen grupos (hamburguesas, bebidas…), escríbelos también.</p>
+  <textarea id="q4" rows="7" placeholder="HAMBURGUESAS&#10;Sencilla · $14.000 · carne, queso, tocineta&#10;Doble · $19.000 · doble carne y doble queso&#10;BEBIDAS&#10;Gaseosa 400 ml · $4.000 · Coca-Cola o Colombiana"></textarea>
+  <div class="chips" style="margin-top:10px"><label><input type="checkbox" id="q4c"><span>📷 Mejor te mando foto de mi carta o lista de precios</span></label></div>
+  <label class="f">Las fotos de los productos</label>
+  <div class="chips" id="q4f"><label><input type="radio" name="q4f" value="Te las mando por WhatsApp"><span>Te las mando</span></label><label><input type="radio" name="q4f" value="Sácalas de mi Instagram"><span>De mi Instagram</span></label><label><input type="radio" name="q4f" value="No tengo fotos"><span>No tengo fotos</span></label></div>
+  <label class="f">¿Cada cuánto cambias precios o productos?</label>
+  <div class="chips" id="q4p"><label><input type="radio" name="q4p" value="Casi nunca"><span>Casi nunca</span></label><label><input type="radio" name="q4p" value="Cada mes"><span>Cada mes</span></label><label><input type="radio" name="q4p" value="Cada semana o más"><span>Cada semana o más</span></label></div>
+</fieldset>
+
+<fieldset><legend><b>5</b>Adiciones y opciones</legend>
+  <p class="hint">Lo que el cliente puede agregar o tiene que escoger. Así el pedido te llega completo y no tienes que preguntar.</p>
+  <label class="f" for="q5">Adiciones con precio</label><textarea id="q5" rows="2" placeholder="Ej: Extra queso +$2.000 · Tocineta +$3.500 · Agrandar papas +$3.000"></textarea>
+  <label class="f" for="q5b">Lo que el cliente siempre tiene que escoger</label><textarea id="q5b" rows="2" placeholder="Ej: término de la carne · sabor de la gaseosa · jugo en agua o en leche"></textarea>
+</fieldset>
+
+<fieldset><legend><b>6</b>Combos y promociones</legend>
+  <label class="f" for="q6">¿Tienes combos o promos fijas?</label><textarea id="q6" rows="2" placeholder="Ej: Martes 2x1 en perros · Combo familiar $45.000"></textarea>
+  <label class="f">¿Quieres lanzar una promo con tu carta nueva?</label>
+  <div class="chips" id="q6b"><label><input type="radio" name="q6b" value="Sí, ayúdame con una promo de lanzamiento"><span>Sí, ayúdame con una</span></label><label><input type="radio" name="q6b" value="Por ahora no"><span>Por ahora no</span></label></div>
+</fieldset>
+
+<fieldset><legend><b>7</b>Cómo te pagan</legend>
+  <div class="chips" id="q7"><label><input type="checkbox" value="Efectivo"><span>💵 Efectivo</span></label><label><input type="checkbox" value="Nequi"><span>Nequi</span></label><label><input type="checkbox" value="Daviplata"><span>Daviplata</span></label><label><input type="checkbox" value="Llave Bre-B"><span>Llave Bre-B</span></label><label><input type="checkbox" value="Datáfono"><span>💳 Datáfono</span></label></div>
+  <label class="f" for="q7k">¿Qué número o llave ponemos en la carta para que te transfieran?</label><input type="text" id="q7k" placeholder="Ej: Nequi 300 123 4567 o llave @minegocio">
+  <label class="f">¿El domiciliario lleva datáfono?</label>
+  <div class="chips" id="q7d"><label><input type="radio" name="q7d" value="Sí"><span>Sí</span></label><label><input type="radio" name="q7d" value="No"><span>No</span></label><label><input type="radio" name="q7d" value="No hago domicilios"><span>No hago domicilios</span></label></div>
+</fieldset>
+
+<fieldset><legend><b>8</b>Tu WhatsApp de pedidos</legend>
+  <label class="f" for="q8">¿A qué WhatsApp llegan los pedidos? *</label><input type="tel" id="q8" inputmode="numeric" required placeholder="Ej: 300 123 4567">
+  <label class="f" for="q8w">¿Quién lo atiende?</label><input type="text" id="q8w" placeholder="Ej: yo, o la cajera">
+  <label class="f">¿Ese número tiene WhatsApp Business?</label>
+  <div class="chips" id="q8b"><label><input type="radio" name="q8b" value="Sí"><span>Sí</span></label><label><input type="radio" name="q8b" value="No"><span>No</span></label><label><input type="radio" name="q8b" value="No sé"><span>No sé</span></label></div>
+</fieldset>
+
+<fieldset><legend><b>9</b>Lo que te hace diferente</legend>
+  <label class="f" for="q9">¿Cuál es tu producto estrella o por qué te prefieren?</label><textarea id="q9" rows="2" placeholder="Ej: la salsa de la casa, las porciones grandes, 10 años en el barrio"></textarea>
+</fieldset>
+
+<fieldset><legend><b>10</b>Lo que quieres lograr</legend>
+  <label class="f">¿Qué quieres que la carta te resuelva?</label>
+  <div class="chips" id="q10"><label><input type="checkbox" value="Que dejen de preguntar precios por chat"><span>Menos "¿precio?" por chat</span></label><label><input type="checkbox" value="Menos filas en el local"><span>Menos filas</span></label><label><input type="checkbox" value="Menos errores en los pedidos"><span>Menos errores en pedidos</span></label><label><input type="checkbox" value="Depender menos de Rappi y otras apps"><span>Depender menos de apps</span></label><label><input type="checkbox" value="Vender más a domicilio"><span>Vender más a domicilio</span></label></div>
+  <div class="two"><div><label class="f" for="q10h">¿Cuántos pedidos te llegan hoy por WhatsApp al día?</label><input type="number" id="q10h" min="0" inputmode="numeric" placeholder="Ej: 5"></div><div><label class="f" for="q10m">¿Cuántos en 15 días te harían decir "valió la pena"?</label><input type="number" id="q10m" min="1" inputmode="numeric" placeholder="Ej: 40"></div></div>
+</fieldset>
+
+<label class="ok"><input type="checkbox" id="acepto"><span>Entiendo cómo funciona: <b>15 días de prueba gratis</b>, sin pagar nada por adelantado. El día 16 decido si sigo; si no, la carta se pausa. JC Motion <b>nunca me va a pedir claves, códigos ni datos de mi banco</b>.</span></label>
+
+<p class="err hide" id="err"></p>
+<div class="send"><button class="btn" type="submit">Enviar por WhatsApp</button><p class="note">Se abre WhatsApp con tus respuestas listas: solo dale enviar.</p></div>
+</form>
+
+<div class="done hide" id="done">
+  <h2>¡Listo! Ahora mándame por ese mismo chat:</h2>
+  <ol><li>Las fotos de tus productos, o una foto de tu carta.</li><li>Tu logo, si lo tienes en buena calidad.</li></ol>
+  <p class="hint" style="margin-top:10px">En unos 2 días te mando tu carta funcionando. Desde ese día cuentan tus 15 días gratis.</p>
+</div>
+</main>
+<footer>JC Motion · Bogotá · WhatsApp 320 310 1817</footer>
+
+<script>
+{
+const JC="573203101817",$=id=>document.getElementById(id),KEY="jcm_form2";
+const val=id=>$(id).value.trim(),chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(x=>x.value);
+const fields=["q1n","q1t","q1i","q1c","q1s","q2d","q2m","q2h","q2x","q3t","q3r","q3z","q3e","q3m","q3g","q4","q5","q5b","q6","q7k","q8","q8w","q9","q10h","q10m"];
+const boxes=()=>document.querySelectorAll("form input[type=checkbox],form input[type=radio]");
+function save(){try{const d={};fields.forEach(f=>d[f]=$(f).value);boxes().forEach((x,i)=>d["c"+i]=x.checked);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;fields.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});boxes().forEach((x,i)=>{if(d["c"+i]!=null)x.checked=d["c"+i]})}catch(e){}}
+const done=[()=>val("q1n"),()=>val("q2d"),()=>chk("q3").length,()=>val("q4")||$("q4c").checked,()=>val("q5")||val("q5b"),()=>val("q6")||chk("q6b").length,()=>chk("q7").length,()=>val("q8"),()=>val("q9"),()=>chk("q10").length||val("q10m")];
+function prog(){const n=done.filter(f=>f()).length;$("prog").textContent=n+" de 10";$("pbar").style.width=n*10+"%";const v=chk("q3");$("q3a").classList.toggle("hide",!v.includes("En mesa"));$("q3d").classList.toggle("hide",!v.includes("A domicilio"))}
+load();prog();
+$("f").addEventListener("input",()=>{prog();save()});$("f").addEventListener("change",()=>{prog();save()});
+const norm=v=>{let d=v.replace(/\D/g,"");if(d.length===10&&d[0]==="3")d="57"+d;return /^573\d{9}$/.test(d)?d:null};
+$("f").addEventListener("submit",e=>{e.preventDefault();const er=$("err"),fail=(m,el)=>{er.textContent=m;er.classList.remove("hide");el.focus();el.scrollIntoView({behavior:"smooth",block:"center"})};
+ const miss=[["q1n","el nombre del negocio"],["q2d","la dirección"],["q8","el WhatsApp de pedidos"]].find(([id])=>!val(id));
+ if(miss)return fail("Falta "+miss[1]+".",$(miss[0]));
+ if(!norm(val("q8")))return fail("Escribe el WhatsApp de pedidos con 10 dígitos, por ejemplo 300 123 4567.",$("q8"));
+ if(!$("acepto").checked)return fail("Marca la casilla de que entiendes cómo funciona la prueba.",$("acepto"));
+ er.classList.add("hide");
+ const L="━━━━━━━━━━━━━━",line=(t,v)=>v?(t.startsWith(" ")?`   _${t.trim()}:_ ${v}\n`:`*${t}:* ${v}\n`):"",block=(t,v)=>v?`*${t}:*\n${v}\n`:"";
+ const txt=`📝 *NUEVA CARTA — ${val("q1n").toLocaleUpperCase("es-CO")}*\n${L}\n`
+  +line("1. Tipo",val("q1t"))+line("   Redes",val("q1i"))+line("   Logo",chk("q1l").join(""))+line("   Colores",val("q1c"))+line("   Frase",val("q1s"))
+  +line("2. Dirección",val("q2d"))+line("   Maps",val("q2m"))+line("   Horario",val("q2h"))+line("   Solo a ciertas horas",val("q2x"))
+  +line("3. Vende",chk("q3").join(", "))+line("   Mesas",val("q3t"))+line("   Reservas",val("q3r"))+line("   Domicilios",val("q3z"))+line("   Demora",val("q3e"))+line("   Pedido mínimo",val("q3m"))+line("   Domicilio gratis",val("q3g"))
+  +block("4. Productos",val("q4"))+($("q4c").checked?"*4.* Te mando foto de mi carta 📷\n":"")+line("   Fotos",chk("q4f").join(""))+line("   Cambia precios",chk("q4p").join(""))
+  +line("5. Adiciones",val("q5"))+line("   Obligatorio escoger",val("q5b"))
+  +line("6. Combos/promos",val("q6"))+line("   Promo de lanzamiento",chk("q6b").join(""))
+  +line("7. Pagos",chk("q7").join(", "))+line("   Llave/número",val("q7k"))+line("   Datáfono en domicilio",chk("q7d").join(""))
+  +line("8. WhatsApp pedidos",val("q8"))+line("   Lo atiende",val("q8w"))+line("   WhatsApp Business",chk("q8b").join(""))
+  +line("9. Estrella",val("q9"))
+  +line("10. Quiere resolver",chk("q10").join(", "))+line("   Pedidos al día hoy",val("q10h"))+line("   Meta en 15 días",val("q10m")?val("q10m")+" pedidos":"")
+  +`${L}\n✅ Acepto la prueba de 15 días gratis\nTe mando las fotos aquí mismo 👇`;
+ window.open("https://wa.me/"+JC+"?text="+encodeURIComponent(txt),"_blank","noopener");
+ $("done").classList.remove("hide");$("done").scrollIntoView({behavior:"smooth"})});
+}
+</script>
+</body>
+</html>
