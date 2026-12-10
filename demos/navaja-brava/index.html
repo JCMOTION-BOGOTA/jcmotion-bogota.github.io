@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navaja Brava · Barber Studio (demo)</title>
+<meta name="description" content="Demo de JC Motion: página de barbería con servicios, barberos y agenda de citas por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: seguro, de barrio, con estilo; habla de tú
+   IDEA: la silla de barbero y el poste rojo, blanco y azul que gira en la puerta
+   PICTURE: un poste de barbería girando y una navaja que corta el nombre
+   COLOUR and TYPE: negro carbón, dorado latón, rojo y blanco del poste; Bebas Neue + Manrope
+   LAYOUT: intro animada, portada, promo, servicios, barberos, agenda paso a paso, tarjeta de fidelidad */
+:root{color-scheme:dark;--bg:#0f0f10;--card:#19191b;--ink:#f3efe7;--soft:#a9a39a;--line:#2c2b2e;--gold:#d4a54a;--red:#c8312b;--blue:#2c5fa8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.5px;text-wrap:balance}
+h2{font-size:clamp(40px,9vw,58px)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
+section{padding-top:54px}
+.hide{display:none!important}
+.btn{background:var(--gold);color:#111;font-weight:800;padding:0 24px;min-height:54px;border-radius:14px}
+.btn.o{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.eyb{color:var(--gold);font-weight:800;font-size:14px}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,1.2,.4,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+
+<style>
+.intro{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 40%,#2a2218,#0b0b0c 65%);display:grid;place-items:center;transition:opacity .8s,visibility .8s;overflow:hidden}
+.intro.out{opacity:0;visibility:hidden}
+.pole{position:absolute;left:50%;top:12%;width:46px;height:200px;margin-left:-23px;border-radius:23px;overflow:hidden;border:5px solid var(--gold);box-shadow:0 0 40px #d4a54a55}
+.pole i{position:absolute;inset:-60px 0;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,#fff 16px 32px,var(--blue) 32px 48px,#fff 48px 64px);animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:translateY(90px)}}
+.nm{position:relative;text-align:center;margin-top:170px}
+.nm b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:clamp(70px,20vw,130px);line-height:.85;color:var(--ink);clip-path:inset(0 100% 0 0);animation:cut 1.1s .5s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes cut{to{clip-path:inset(0 0 0 0)}}
+.nm small{display:block;color:var(--gold);font-weight:800;letter-spacing:.3em;margin-top:8px;opacity:0;animation:fi .6s 1.5s forwards}
+@keyframes fi{to{opacity:1}}
+.razor{position:absolute;left:-30%;top:52%;width:120px;height:18px;border-radius:4px;background:linear-gradient(#e8e8ea,#9b9ba0);box-shadow:0 0 18px #fff8;animation:slash 1.1s .45s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes slash{to{left:110%}}
+.skip{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#000c;color:var(--ink);border:1px solid var(--gold);padding:0 22px;border-radius:999px;font-weight:800;opacity:0;animation:fi .5s 1.8s forwards}
+</style>
+<div class="intro" id="intro" aria-hidden="true"><div class="pole"><i></i></div><div class="nm"><b>NAVAJA<br>BRAVA</b><small>BARBER STUDIO</small></div><i class="razor"></i><button class="skip" id="skip">Entrar</button></div>
+
+<style>
+.demo{background:#000;color:var(--soft);font-size:13px;text-align:center;padding:6px 12px}
+.demo b{color:var(--gold)}
+.demo button{background:none;color:var(--gold);min-height:28px;padding:0 4px;text-decoration:underline;font-weight:800}
+.hero{position:relative;overflow:hidden;padding:34px 0 20px;background:radial-gradient(ellipse at 85% 30%,#d4a54a22,transparent 55%)}
+.hero .g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center}
+@media(max-width:600px){.hero .g{grid-template-columns:1fr}.chair{max-width:240px;margin:0 auto}}
+.hero h1{font-size:clamp(64px,17vw,112px);line-height:.85}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--soft);font-size:17px;margin:14px 0 20px;max-width:420px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.info{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.info span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--soft)}
+.chair svg{width:100%;height:auto;display:block}
+</style>
+<div class="demo"><b>Demo de JC Motion</b> · Marca inventada · <button id="chgWa">Modo prueba: cambiar WhatsApp</button></div>
+<header class="hero"><div class="wrap g">
+  <div>
+    <span class="eyb">Barber Studio · Bogotá</span>
+    <h1>Navaja <span>Brava</span></h1>
+    <p>Cortes, barba y diseños con cita. Escoge tu barbero y tu hora desde el celular, sin hacer fila.</p>
+    <div class="ctas"><button class="btn" data-go="agenda">Agendar mi cita</button><button class="btn o" data-go="servicios">Ver precios</button></div>
+    <div class="info"><span>Lun a sáb · 9 a. m. a 8 p. m.</span><span>Dom · 10 a. m. a 3 p. m.</span></div>
+  </div>
+  <div class="chair" aria-hidden="true"><svg viewBox="0 0 260 300">
+    <defs><clipPath id="pc"><rect x="196" y="40" width="30" height="150" rx="15"/></clipPath></defs>
+    <rect x="190" y="26" width="42" height="14" rx="6" fill="#d4a54a"/><rect x="190" y="190" width="42" height="14" rx="6" fill="#d4a54a"/>
+    <g clip-path="url(#pc)"><rect x="196" y="40" width="30" height="150" fill="#fff"/>
+      <g><animateTransform attributeName="transform" type="translate" values="0 -60;0 0" dur="1.2s" repeatCount="indefinite"/>
+      <g fill="#c8312b"><path d="M190 30l40 -40v20l-40 40z"/><path d="M190 90l40 -40v20l-40 40z"/><path d="M190 150l40 -40v20l-40 40z"/><path d="M190 210l40 -40v20l-40 40z"/><path d="M190 270l40 -40v20l-40 40z"/></g>
+      <g fill="#2c5fa8"><path d="M190 60l40 -40v10l-40 40z"/><path d="M190 120l40 -40v10l-40 40z"/><path d="M190 180l40 -40v10l-40 40z"/><path d="M190 240l40 -40v10l-40 40z"/></g></g></g>
+    <ellipse cx="100" cy="286" rx="80" ry="10" fill="#000" opacity=".5"/>
+    <rect x="92" y="230" width="16" height="50" fill="#9b9ba0"/><rect x="60" y="274" width="80" height="10" rx="5" fill="#9b9ba0"/>
+    <rect x="40" y="168" width="120" height="44" rx="16" fill="#7a1f1b"/><rect x="40" y="176" width="120" height="10" fill="#9a2a24" opacity=".6"/>
+    <rect x="60" y="70" width="80" height="110" rx="22" fill="#8a2520"/><rect x="72" y="84" width="56" height="80" rx="16" fill="#a12d27"/>
+    <rect x="76" y="44" width="48" height="26" rx="12" fill="#7a1f1b"/>
+    <rect x="28" y="150" width="26" height="12" rx="6" fill="#d4a54a"/><rect x="146" y="150" width="26" height="12" rx="6" fill="#d4a54a"/>
+    <rect x="70" y="212" width="60" height="14" rx="6" fill="#2c2b2e"/>
+  </svg></div>
+</div></header>
+
+<style>
+.promo{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px;background:linear-gradient(135deg,#2a2218,#19191b);border:1px solid #d4a54a66}
+.promo .tag{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px}
+.promo h2{color:var(--gold);margin:10px 0 6px}
+.promo p{margin:0 0 14px;color:var(--soft)}
+.cd{display:flex;gap:8px;margin-bottom:14px}
+.cd div{background:#0008;border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:62px}
+.cd b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:30px;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.cd span{font-size:11px;color:var(--soft)}
+</style>
+<div class="wrap"><section class="rv" style="padding-top:30px"><div class="promo">
+  <span class="tag">Solo esta semana</span>
+  <h2>Corte + barba a $30.000</h2>
+  <p>Ahorra $5.000. Agenda hoy y asegura tu turno antes del fin de semana.</p>
+  <div class="cd"><div><b id="cdD">0</b><span>días</span></div><div><b id="cdH">00</b><span>horas</span></div><div><b id="cdM">00</b><span>min</span></div></div>
+  <button class="btn" id="promoGo">Lo quiero</button>
+</div></section></div>
+
+<style>
+.svs{display:grid;gap:10px;margin-top:18px}
+.sv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.sv svg{width:52px;height:52px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;background:#0f0f10;border-radius:12px;padding:8px}
+.sv h3{font-size:26px}
+.sv p{margin:0;color:var(--soft);font-size:14px}
+.sv .pr{font-family:"Bebas Neue";font-size:26px;color:var(--gold);white-space:nowrap;text-align:right}
+.sv button{display:block;margin-top:4px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:800;font-size:13px;min-height:36px;padding:0 12px}
+</style>
+<div class="wrap"><section id="servicios">
+  <span class="eyb rv">Servicios</span>
+  <h2 class="rv">Precios claros, sin sorpresas</h2>
+  <div class="svs" id="svs"></div>
+</section></div>
+
+<style>
+.brs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.br{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
+.br svg{width:84px;height:84px}
+.br h3{font-size:26px;margin-top:6px}
+.br p{margin:0;color:var(--soft);font-size:13px}
+.st{color:var(--gold);font-size:14px;font-weight:800}
+</style>
+<div class="wrap"><section>
+  <span class="eyb rv">El equipo</span>
+  <h2 class="rv">Escoge tu barbero</h2>
+  <div class="brs" id="brs"></div>
+</section></div>
+
+<style>
+.agenda{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px;margin-top:18px}
+.stepH{display:flex;align-items:center;gap:10px;font-weight:800;margin:18px 0 10px}
+.stepH:first-child{margin-top:0}
+.stepH i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#111;font-size:14px;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:#0f0f10;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-weight:700;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;width:64px;border-radius:14px;background:#0f0f10;border:1px solid var(--line);color:var(--ink);padding:8px 0;line-height:1.15;display:flex;flex-direction:column;align-items:center}
+.days small{font-size:12px;color:var(--soft);font-weight:700;text-transform:capitalize}
+.days b{font-family:"Bebas Neue";font-weight:400;font-size:28px}
+.days button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111}
+.days button[aria-pressed=true] small{color:#111}
+.lbl{display:block;font-weight:700;margin:14px 0 6px}
+.field{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:#0f0f10;color:var(--ink);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.two{grid-template-columns:1fr}.brs{grid-template-columns:1fr 1fr 1fr}.br svg{width:64px;height:64px}}
+.err{color:#ff7a6b;font-weight:700;font-size:14px;margin:8px 0 0}
+.resume{background:#d4a54a1f;border:1px solid #d4a54a55;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:15px}
+.go{width:100%;margin-top:16px}
+.warn{font-size:14px;color:var(--soft);margin:8px 0 0}
+</style>
+<div class="wrap"><section id="agenda">
+  <span class="eyb rv">Agenda</span>
+  <h2 class="rv">Reserva tu turno en 1 minuto</h2>
+  <div class="agenda rv">
+    <div class="stepH"><i>1</i>¿Qué te vas a hacer?</div><div class="chips" id="cSv"></div>
+    <div class="stepH"><i>2</i>¿Con quién?</div><div class="chips" id="cBr"></div>
+    <div class="stepH"><i>3</i>¿Qué día?</div><div class="days" id="cDay"></div>
+    <div class="stepH"><i>4</i>¿A qué hora?</div><div class="chips" id="cHr"></div>
+    <div class="stepH"><i>5</i>Tus datos</div>
+    <div class="two"><div><label class="lbl" for="fNom">Tu nombre</label><input class="field" id="fNom" autocomplete="name" placeholder="Ej: Brayan"></div><div><label class="lbl" for="fCel">Tu celular</label><input class="field" id="fCel" type="tel" inputmode="numeric" placeholder="Ej: 300 123 4567"></div></div>
+    <p class="err hide" id="fErr">Escribe tu nombre y escoge el día y la hora.</p>
+    <div class="resume" id="resume"></div>
+    <button class="btn go" id="send">Pedir mi cita por WhatsApp</button>
+    <p class="warn" style="text-align:center">Si no puedes llegar, avísanos: le damos el turno a otro.</p>
+  </div>
+</section></div>
+
+<style>
+.loy{margin-top:18px;border-radius:22px;padding:20px;background:repeating-linear-gradient(-45deg,#19191b 0 14px,#1d1d20 14px 28px);border:1px dashed var(--gold)}
+.loy h3{font-size:32px;color:var(--gold)}
+.loy p{margin:4px 0 14px;color:var(--soft)}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed #d4a54a88;display:grid;place-items:center;font-style:normal;font-family:"Bebas Neue";font-size:20px;color:var(--soft)}
+.stamps i.on{background:var(--gold);border-style:solid;color:#111;animation:stamp .5s both}
+.stamps i:last-child{border-color:var(--red);color:var(--red)}
+@keyframes stamp{from{transform:scale(1.6) rotate(-20deg);opacity:0}}
+</style>
+<div class="wrap"><section>
+  <div class="loy rv"><h3>Tu 10.º corte es gratis</h3><p>Cada corte suma un sello. Al décimo, la casa invita.</p><div class="stamps" id="stamps"></div></div>
+</section></div>
+
+<style>
+.owner{margin-top:50px;background:#000;border-top:1px solid var(--line);padding:32px 0 36px}
+.owner h2{color:var(--gold)}
+.owner p{color:var(--soft)}
+.owner a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:999px;background:var(--gold);color:#111;font-weight:800;text-decoration:none}
+.fab{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px;border-radius:999px;background:#19191bee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);transform:translateY(150%);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.fab.on{transform:none}
+.fab .btn{min-height:50px;border-radius:999px}
+.fab a{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#1fa855}
+.fab a svg{width:26px;height:26px;fill:#fff}
+.sheet{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:#19191b;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px max(5vw,20px) 28px;animation:upp .4s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes upp{from{transform:translateY(60%)}}
+.msg{white-space:pre-wrap;background:#dcf8c6;color:#111;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:15px;margin-top:8px}
+.wa{display:flex;justify-content:center;align-items:center;background:#1fa855;color:#fff;border-radius:999px;min-height:56px;font-weight:800;text-decoration:none;margin-top:14px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:700;padding:0 16px;width:100%;margin-top:14px}
+</style>
+<div class="owner"><div class="wrap">
+  <h2>¿Tienes una barbería?</h2>
+  <p>JC Motion te hace una página así con tus precios, tus barberos y la agenda de citas directo a tu WhatsApp. Pruébala 15 días gratis.</p>
+  <a id="ctaJC" href="#">Quiero la mía · 320 310 1817</a>
+</div></div>
+
+<div class="fab" id="fab"><button class="btn" data-go="agenda">Agendar mi cita</button><a id="fabWa" href="#" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2.1 1.3 2.4 1.4.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a></div>
+
+<div class="sheet hide" id="setup" role="dialog" aria-modal="true" aria-labelledby="suT"><div>
+  <h2 id="suT">Modo prueba</h2>
+  <p style="margin:6px 0 0">Pide una cita como cliente y recibe el mensaje en tu WhatsApp, como le llegaría al dueño de la barbería.</p>
+  <label class="lbl" for="ownWa">¿A qué WhatsApp llegan las citas de prueba?</label>
+  <input class="field" id="ownWa" type="tel" inputmode="numeric" placeholder="Ej: 300 123 4567">
+  <p class="err hide" id="waErr">Escribe un celular de 10 dígitos, por ejemplo 300 123 4567.</p>
+  <p class="warn">Si lo dejas vacío, le llegan a JC Motion.</p>
+  <button class="btn go" id="setOk">Listo, ver la página</button>
+</div></div>
+
+<div class="sheet hide" id="done" role="dialog" aria-modal="true" aria-labelledby="dT"><div>
+  <h2 id="dT">Último paso</h2>
+  <p style="margin:6px 0 0;font-weight:700">Toca el botón verde: se abre WhatsApp con tu cita lista, solo dale enviar.</p>
+  <a class="wa" id="wa" href="#">ENVIAR POR WHATSAPP</a>
+  <p class="warn" id="toWho"></p>
+  <p style="margin:16px 0 4px;font-weight:800">Así le llega a la barbería:</p>
+  <div class="msg" id="msg"></div>
+  <button class="ghost" data-close>Volver</button>
+</div></div>
+
+<script>
+{
+const JC="573203101817";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const normWa=v=>{let d=String(v).replace(/\D/g,"");if(d.length===10&&d[0]==="3")d="57"+d;return /^573\d{9}$/.test(d)?d:null};
+const fmt=n=>"$"+n.toLocaleString("es-CO");
+const show=id=>$(id).classList.remove("hide"),hide=id=>$(id).classList.add("hide");
+let owner=st.get("nb_owner",""),first=!st.get("nb_seen",false);
+const target=()=>owner||JC;
+
+/* intro */
+let introDone=false;const intro=$("intro");
+function endIntro(){if(introDone)return;introDone=true;intro.classList.add("out");setTimeout(()=>{intro.remove();$("fab").classList.add("on");if(first){st.set("nb_seen",true);$("ownWa").value=owner?owner.slice(2):"";show("setup")}},800)}
+$("skip").onclick=endIntro;setTimeout(endIntro,3000);
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)endIntro();
+
+/* servicios */
+const IC={corte:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',barba:'<path d="M5 6c0 9 3 14 7 14s7-5 7-14"/><path d="M9 14h6"/><path d="M5 6h14"/>',combo:'<path d="M4 20L20 4M14 4h6v6"/><circle cx="7" cy="7" r="3"/>',ceja:'<path d="M3 12c4-4 14-4 18 0"/><path d="M6 16c3-2 9-2 12 0"/>',nino:'<circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>',diseno:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
+const SV=[["c","Corte clásico","Tijera o máquina, lavado y peinado.",20000,"corte",40],["cb","Corte + barba","El combo completo, con toalla caliente.",35000,"combo",60],["b","Arreglo de barba","Perfilado, navaja y aceite.",15000,"barba",30],["d","Diseño / freestyle","Líneas y figuras con máquina.",25000,"diseno",45],["n","Corte niño","Hasta 12 años.",15000,"nino",30],["e","Cejas","Perfilado con navaja.",8000,"ceja",15]];
+const promoPrice=30000;
+$("svs").innerHTML=SV.map(([id,n,d,p,ic,min])=>`<div class="sv rv"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><div><h3>${n}</h3><p>${d} · ${min} min</p></div><div><div class="pr">${id==="cb"?`<s style="color:var(--soft);font-size:18px">${fmt(p)}</s> ${fmt(promoPrice)}`:fmt(p)}</div><button data-pick="${id}">Agendar</button></div></div>`).join("");
+$("cSv").innerHTML=SV.map(([id,n],i)=>`<button data-sv="${id}" aria-pressed="${i===0}">${n}</button>`).join("");
+
+/* barberos */
+const face=(skin,hair,beard)=>`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#0f0f10" stroke="#d4a54a" stroke-width="2"/><rect x="24" y="22" width="36" height="40" rx="14" fill="${skin}"/><path d="M22 34c0-14 8-20 20-20s20 6 20 20c-6-6-14-8-20-8s-14 2-20 8z" fill="${hair}"/>${beard?`<path d="M24 46c4 14 10 18 18 18s14-4 18-18c-6 4-12 5-18 5s-12-1-18-5z" fill="${hair}"/>`:""}<circle cx="34" cy="42" r="2.5" fill="#111"/><circle cx="50" cy="42" r="2.5" fill="#111"/><path d="M36 54c4 2 8 2 12 0" stroke="#111" stroke-width="2" fill="none"/><path d="M14 84c2-12 14-18 28-18s26 6 28 18" fill="#2c2b2e"/></svg>`;
+const BR=[["Mateo","Degradados",4.9,face("#c98a5e","#1b1410",true)],["Kevin","Diseños",4.8,face("#8a5a3c","#0d0a08",false)],["Andrés","Barba y navaja",5.0,face("#e0a77a","#3b2416",true)]];
+$("brs").innerHTML=BR.map(([n,e,s,f])=>`<div class="br rv">${f}<h3>${n}</h3><p>${e}</p><div class="st">★ ${s.toFixed(1)}</div></div>`).join("");
+$("cBr").innerHTML=["El que esté libre",...BR.map(b=>b[0])].map((n,i)=>`<button data-br="${esc(n)}" aria-pressed="${i===0}">${esc(n)}</button>`).join("");
+
+/* fidelidad */
+$("stamps").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<3?"on":""}" style="animation-delay:${i*.15}s">${i===9?"GRATIS":i+1}</i>`).join("");
+
+/* días y horas */
+let sv="c",br="El que esté libre",day=null,hour=null;
+const dd=[];{const d=new Date();for(let i=0;dd.length<12;i++){const x=new Date(d);x.setDate(d.getDate()+i);dd.push(x)}}
+$("cDay").innerHTML=dd.map((x,i)=>`<button data-day="${i}" aria-pressed="false"><small>${i===0?"hoy":x.toLocaleDateString("es-CO",{weekday:"short"}).replace(".","")}</small><b>${x.getDate()}</b><small>${x.toLocaleDateString("es-CO",{month:"short"}).replace(".","")}</small></button>`).join("");
+function hours(){if(day==null){$("cHr").innerHTML='<p class="warn" style="margin:0">Primero escoge el día.</p>';return}
+ const sun=dd[day].getDay()===0;const H=[];for(let h=sun?10:9;h<(sun?15:20);h++)H.push(h);
+ const now=new Date();const lab=h=>`${h>12?h-12:h}:00 ${h<12?"a. m.":h===12?"m.":"p. m."}`;
+ const taken=new Set(H.filter((h,i)=>(h*7+dd[day].getDate()*3)%5===0).map(lab));
+ const L=H.filter(h=>!(day===0&&h<=now.getHours())).map(lab);
+ if(!L.includes(hour))hour=null;
+ $("cHr").innerHTML=L.length?L.map(h=>taken.has(h)?`<button disabled style="opacity:.35;text-decoration:line-through">${h}</button>`:`<button data-hr="${h}" aria-pressed="${h===hour}">${h}</button>`).join(""):'<p class="warn" style="margin:0">Ya no hay turnos hoy. Escoge otro día.</p>'}
+const svObj=()=>SV.find(s=>s[0]===sv);
+const price=()=>sv==="cb"?promoPrice:svObj()[3];
+const dayTxt=()=>day==null?"":dd[day].toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
+function resume(){$("resume").innerHTML=`<b>${esc(svObj()[1])}</b> · ${fmt(price())} · ${esc(br)}`+(day!=null?` · ${esc(dayTxt())}`:"")+(hour?` · ${hour}`:"")}
+hours();resume();
+
+/* contador de la promo: hasta el domingo */
+function tick(){const n=new Date(),e=new Date(n);e.setDate(n.getDate()+((7-n.getDay())%7));e.setHours(23,59,59,0);const s=Math.max(0,Math.floor((e-n)/1000));$("cdD").textContent=Math.floor(s/86400);$("cdH").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");$("cdM").textContent=String(Math.floor(s%3600/60)).padStart(2,"0")}
+tick();setInterval(tick,30000);
+
+document.addEventListener("click",e=>{const t=e.target.closest("button,[data-close]");if(!t)return;
+ if(t.dataset.go)$(t.dataset.go).scrollIntoView({behavior:"smooth",block:"start"});
+ if(t.dataset.pick){sv=t.dataset.pick;$("cSv").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sv===sv));resume();$("agenda").scrollIntoView({behavior:"smooth"})}
+ if(t.dataset.sv){sv=t.dataset.sv;$("cSv").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));resume()}
+ if(t.dataset.br){br=t.dataset.br;$("cBr").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));resume()}
+ if(t.dataset.day){day=+t.dataset.day;$("cDay").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));hours();resume()}
+ if(t.dataset.hr){hour=t.dataset.hr;$("cHr").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));resume()}
+ if(t.hasAttribute("data-close"))t.closest(".sheet").classList.add("hide")});
+$("promoGo").onclick=()=>{sv="cb";$("cSv").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sv==="cb"));resume();$("agenda").scrollIntoView({behavior:"smooth"})};
+
+const up=x=>x.toLocaleUpperCase("es-CO"),L="━━━━━━━━━━━━━━";
+$("send").onclick=()=>{const nom=$("fNom").value.trim(),cel=$("fCel").value.trim();if(!nom||day==null||!hour){show("fErr");return}hide("fErr");
+ const txt=`💈 *NUEVA CITA*\n${L}\n*Cliente:* ${up(nom)}`+(cel?`\n*Celular:* ${cel}`:"")+`\n*Servicio:* ${up(svObj()[1])}\n*Valor:* ${fmt(price())}\n*Barbero:* ${up(br)}\n*Día:* ${up(dayTxt())}\n*Hora:* ${up(hour)}\n${L}\nPor favor confirmar el turno.`;
+ $("msg").innerHTML=esc(txt).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");$("wa").href="https://wa.me/"+target()+"?text="+encodeURIComponent(txt);
+ $("toWho").textContent=owner?"En la prueba llega a tu WhatsApp ("+owner.slice(2)+").":"En la prueba le llega a JC Motion. Pon tu número en el modo prueba para recibirlo tú.";show("done")};
+const setFab=()=>{$("fabWa").href="https://wa.me/"+target()+"?text="+encodeURIComponent("Hola, quiero agendar un corte en Navaja Brava.")};setFab();
+$("chgWa").onclick=()=>{$("ownWa").value=owner?owner.slice(2):"";show("setup")};
+$("setOk").onclick=()=>{const raw=$("ownWa").value.trim(),v=normWa(raw);if(raw&&!v){show("waErr");return}hide("waErr");owner=v||"";st.set("nb_owner",owner);setFab();hide("setup")};
+$("ctaJC").href="https://wa.me/"+JC+"?text="+encodeURIComponent("Hola Juan Carlos, vi la demo de la barbería y quiero una página así para mi negocio.");
+
+const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
+document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("in"));
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>el.classList.add("in")),9000);
+}
+</script>
+</body>
+</html>
