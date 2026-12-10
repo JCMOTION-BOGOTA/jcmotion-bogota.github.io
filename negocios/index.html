@@ -348,7 +348,7 @@ $("fm").addEventListener("submit",e=>{e.preventDefault();const v=id=>$(id).value
 
 const G="https://jcmotion-bogota.github.io/demos/";
 const NICHES=[
- ["restaurante","Restaurantes y comidas rápidas","¿Tu mesero se la pasa recitando la carta?",["Carta con fotos y precios que se abre al acercar el celular al hablador","Pedidos desde la mesa o a domicilio, directo a tu WhatsApp","Promos del día con contador y reservas de cumpleaños","Sin comisiones de apps de domicilios"],G+"brasa-mayor/","video"],
+ ["restaurante","Restaurantes y comidas rápidas","¿Tu mesero se la pasa recitando la carta?",["Carta con fotos y precios que se abre al acercar el celular al hablador","Pedidos desde la mesa o a domicilio, directo a tu WhatsApp","Promos del día con contador y reservas de cumpleaños","🎮 Un juego con premios: tus clientes juegan, dejan su nombre y WhatsApp y ganan un descuento","Sin comisiones de apps de domicilios"],G+"brasa-mayor/","video"],
  ["bar","Bares","¿Pierdes rondas porque el mesero no alcanza?",["Carta de cócteles con fotos en cada mesa","Botones para pedir otra ronda, llamar al mesero y pedir la cuenta","Reservas de mesa y promos de la noche","Todo llega al WhatsApp con el número de mesa"],"","🍸"],
  ["barberia","Barberías y peluquerías","¿Se te van clientes porque no alcanzas a contestar?",["Precios claros de cada servicio","Agenda de turnos: escogen barbero, día y hora","Tarjeta de sellos: el 10.º corte gratis","Promos de la semana con contador","Opcional: agenda inteligente que bloquea los turnos ocupados"],G+"navaja-brava/","💈"],
  ["consultorio","Consultorios: psicología, odontología, estética","¿Tus pacientes te escriben solo para preguntar si hay cita?",["Página profesional con tus servicios y tu enfoque","Agenda de citas presenciales o virtuales","Mensaje de confidencialidad y preguntas frecuentes","Las solicitudes llegan ordenadas a tu WhatsApp","Opcional: agenda inteligente con tu lista de citas del día"],G+"consultorio/","🩺"],
@@ -369,6 +369,7 @@ setInterval(()=>{wi=(wi+1)%W.length;$("rot").innerHTML=`<span>${W[wi]}</span>`;s
 $("tape").innerHTML=(["Restaurantes","Barberías","Consultorios","Comidas rápidas","Odontología","Bares","Peluquerías","Tiendas","Cafeterías"].map(esc).join("<i>✦</i>")+"<i>✦</i>").repeat(4);
 
 const DEMOS=[["Brasa Mayor","Restaurante con domicilios y reservas de cumpleaños.",G+"brasa-mayor/"],
+ ["🎮 Parrilla Rush","Juego con premios: tus clientes juegan, dejan su WhatsApp y ganan un descuento. Así armas tu base de clientes.",G+"brasa-mayor/#juego"],
  ["Barrio Smash","Comidas rápidas: pedidos en mesa y a domicilio.",G+"barrio-smash/"],
  ["Navaja Brava","Barbería: servicios, barberos y agenda de turnos.",G+"navaja-brava/"],
  ["Valeria Ríos","Consultorio: agenda de citas presenciales y virtuales.",G+"consultorio/"],
