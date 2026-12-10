@@ -236,7 +236,7 @@ h3{margin:0;font-size:19px;font-weight:900}
   <h2 class="rv">Tu página + hablador: un solo pago</h2>
   <div class="price">
     <div class="main rv"><span class="free">15 DÍAS GRATIS</span><div style="font-weight:900;padding-right:70px">Página web + 1 hablador NFC</div><div class="p">$250.000</div><ul><li>Tu carta con fotos, logo y colores</li><li>Pedidos directo a tu WhatsApp</li><li>Hablador con NFC y QR</li><li>Pruébalo 15 días antes de pagar</li></ul></div>
-    <div class="card extra calc rv"><h3>¿Más mesas?</h3><table><tr><td>Hasta 6 habladores: cada adicional</td><td>$50.000 c/u</td></tr><tr><td>7 o más habladores: cada adicional</td><td>$40.000 c/u</td></tr><tr><td>Modificaciones a tu página</td><td>$50.000 c/u</td></tr></table>
+    <div class="card extra calc rv"><h3>¿Más mesas?</h3><table><tr><td>Del 2.º al 6.º hablador</td><td>$50.000 c/u</td></tr><tr><td>Del 7.º hablador en adelante</td><td>$40.000 c/u</td></tr><tr><td>Modificaciones a tu página</td><td>$50.000 c/u</td></tr></table>
       <label for="mesas">¿Cuántas mesas tiene tu negocio?</label><input id="mesas" type="number" min="1" max="80" value="8" inputmode="numeric">
       <div class="tot" id="tot">$0</div><div class="det" id="det"></div></div>
   </div>
@@ -377,9 +377,9 @@ const DEMOS=[["Brasa Mayor","Restaurante con domicilios y reservas de cumpleaño
 $("dl").innerHTML=DEMOS.map(([n,d,u],i)=>`<div class="card demo rv"><div class="qr" id="q${i}"></div><div><h3>${esc(n)}</h3><p>${esc(d)}</p><a class="go" href="${esc(u)}">Abrir ejemplo</a></div></div>`).join("");
 DEMOS.forEach(([,,u],i)=>{if(window.QRCode){try{new QRCode($("q"+i),{text:u,width:104,height:104,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else $("q"+i).textContent="QR"});
 
-function calc(){const m=Math.max(1,Math.min(80,parseInt($("mesas").value,10)||1));const x=m-1,u=m>=7?40000:50000;
-  $("tot").textContent=fmt(250000+x*u);
-  $("det").textContent=`${m} ${m===1?"hablador":"habladores"}: $250.000`+(x?` + ${x} × ${fmt(u)}`:"")}
+function calc(){const m=Math.max(1,Math.min(80,parseInt($("mesas").value,10)||1));const a=Math.min(m-1,5),b=Math.max(0,m-6);
+  $("tot").textContent=fmt(250000+a*50000+b*40000);
+  $("det").textContent=`${m} ${m===1?"hablador":"habladores"}: $250.000`+(a?` + ${a} × $50.000`:"")+(b?` + ${b} × $40.000`:"")}
 $("mesas").addEventListener("input",calc);calc();
 
 const delay=[...document.querySelectorAll(".hero h1 .w")];delay.forEach((w,i)=>w.style.animationDelay=(i*.07)+"s");
