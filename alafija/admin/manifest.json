@@ -1,0 +1,10 @@
+{
+  "name": "A la fija · Mi negocio",
+  "short_name": "A la fija",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#404E4D",
+  "theme_color": "#404E4D",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
