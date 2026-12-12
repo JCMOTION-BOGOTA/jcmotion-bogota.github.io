@@ -256,6 +256,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .prod{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px 10px 10px;margin-top:12px}
 .pic{width:74px;height:74px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#5a230e,#2a1a12)}
 .pic svg{width:56px;height:56px;transition:transform .3s}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:16px}
 .prod:hover .pic svg{transform:scale(1.1) rotate(-6deg)}
 .prod h3{font-family:"DM Sans";font-weight:800;font-size:17px;line-height:1.2}
 .prod p{margin:2px 0 0;color:var(--soft);font-size:14px;line-height:1.35}
@@ -383,8 +384,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <div id="domiFields" class="hide">
     <label class="lbl" for="dNom">Tu nombre</label><input class="field" id="dNom" autocomplete="name" placeholder="Ej: Andrea">
     <label class="lbl" for="dDir">Dirección</label><input class="field" id="dDir" autocomplete="street-address" placeholder="Ej: Calle 65 Sur # 80 - 04">
+    <label class="lbl" for="dTel">Tu celular</label><input class="field" id="dTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ej: 300 123 4567">
     <div class="two"><div><label class="lbl" for="dBar">Barrio</label><input class="field" id="dBar" placeholder="Ej: Bosa Centro"></div><div><label class="lbl" for="dRef">Referencia</label><input class="field" id="dRef" placeholder="Ej: torre 3, apto 501"></div></div>
-    <p class="err hide" id="dErr">Falta tu nombre, dirección o barrio.</p>
+    <label class="ok" style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="dOk" style="margin-top:3px">Acepto que Brasa Mayor guarde mis datos para enviarme promociones (Ley 1581 de 2012).</label>
+    <p class="err hide" id="dErr">Falta tu nombre, celular (10 dígitos), dirección o barrio.</p>
   </div>
   <p class="lbl">¿Cómo vas a pagar?</p>
   <div class="pay" id="pay"></div>
@@ -429,6 +432,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
 const JC="573203101817";
@@ -460,7 +464,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart={},mode=null,mesa=null,owner=store.get("bm_owner",""),orders=store.get("bm_orders",[]),sugT="Comida",sugS=5,oca="Cumpleaños";
 if(!Array.isArray(orders))orders=[];
-const target=()=>owner||JC;
+const target=()=>owner||(window.BM_NEG&&window.BM_NEG.whatsapp)||JC;
 const normWa=v=>{let d=String(v).replace(/\D/g,"");if(d.length===10&&d[0]==="3")d="57"+d;return /^573\d{9}$/.test(d)?d:null};
 const show=id=>$(id).classList.remove("hide"),hide=id=>$(id).classList.add("hide");
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -476,8 +480,10 @@ $("skip").onclick=endIntro;setTimeout(endIntro,3200);
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)endIntro();
 
 // carta
-$("tabs").innerHTML=CATS.map(([id,n],i)=>`<button data-t="${id}" aria-pressed="${i===0}">${n}</button>`).join("");
-$("menu").innerHTML=CATS.map(([id,n])=>`<section class="cat" id="cat-${id}"><h2 class="reveal"><svg aria-hidden="true"><use href="#i-${id}"/></svg>${n}</h2>`+P.filter(p=>p[1]===id).map(p=>`<div class="prod reveal"><div class="pic" aria-hidden="true"><svg><use href="#i-${id}"/></svg></div><div><h3>${esc(p[2])}${p[5]?`<span class="flag">${esc(p[5])}</span>`:""}</h3><p>${esc(p[3])}</p><div class="price">${fmt(p[4])}</div></div><div class="qty" data-id="${p[0]}"></div></div>`).join("")+`</section>`).join("");
+function renderCarta(){
+ $("tabs").innerHTML=CATS.map(([id,n],i)=>`<button data-t="${id}" aria-pressed="${i===0}">${esc(n)}</button>`).join("");
+ $("menu").innerHTML=CATS.map(([id,n,ic])=>`<section class="cat" id="cat-${id}"><h2 class="reveal"><svg aria-hidden="true"><use href="#i-${ic||id}"/></svg>${esc(n)}</h2>`+P.filter(p=>p[1]===id).map(p=>`<div class="prod reveal"><div class="pic" aria-hidden="true">${p[6]?`<img src="${esc(p[6])}" alt="" loading="lazy">`:`<svg><use href="#i-${ic||id}"/></svg>`}</div><div><h3>${esc(p[2])}${p[5]?`<span class="flag">${esc(p[5])}</span>`:""}</h3><p>${esc(p[3])}</p><div class="price">${fmt(p[4])}</div></div><div class="qty" data-id="${p[0]}"></div></div>`).join("")+`</section>`).join("")}
+renderCarta();
 $("mgrid").innerHTML=Array.from({length:CONFIG.mesas},(_,i)=>`<button data-m="${i+1}">${i+1}</button>`).join("");
 const MQ=["🎮 Juega Parrilla Rush y gana","Cortes a la brasa de leña","Almuerzo ejecutivo $18.900","El cumpleañero come gratis","Domicilios en Bosa","Pide desde tu mesa"];
 $("tape").innerHTML=(MQ.map(esc).join("<i>✦</i>")+"<i>✦</i>").repeat(4);
@@ -500,7 +506,7 @@ function setMesa(n){mesa=String(n);store.set("bm_mesa",mesa);$("mMesaS").textCon
 function payChange(){const v=(document.querySelector("[name=p]:checked")||{}).value;$("cashBox").classList.toggle("hide",!(mode==="domi"&&v==="efectivo"))}
 
 // carrito
-function calc(){const items=Object.entries(cart).filter(([,n])=>n>0);const cnt=items.reduce((s,[,n])=>s+n,0);const sub=items.reduce((s,[id,n])=>s+n*P.find(p=>p[0]===id)[4],0);const env=mode==="domi"&&cnt?CONFIG.envio:0;return{items,cnt,sub,env,tot:sub+env}}
+function calc(){const items=Object.entries(cart).filter(([id,n])=>n>0&&P.find(p=>p[0]===id));const cnt=items.reduce((s,[,n])=>s+n,0);const sub=items.reduce((s,[id,n])=>s+n*P.find(p=>p[0]===id)[4],0);const env=mode==="domi"&&cnt?CONFIG.envio:0;return{items,cnt,sub,env,tot:sub+env}}
 function draw(){document.querySelectorAll("#menu .qty").forEach(q=>{const n=cart[q.dataset.id]||0;q.classList.toggle("on",n>0);q.innerHTML=n?`<button class="m" data-d="${q.dataset.id}" aria-label="Quitar uno">−</button><span>${n}</span><button data-a="${q.dataset.id}" aria-label="Agregar uno">+</button>`:`<button data-a="${q.dataset.id}" aria-label="Agregar">+</button>`});
  const c=calc();$("bar").classList.toggle("on",c.cnt>0);$("barN").textContent=c.cnt+(c.cnt===1?" producto · Ver pedido":" productos · Ver pedido");$("barT").textContent=fmt(c.tot);
  $("sub").textContent=fmt(c.sub);$("envRow").classList.toggle("hide",!c.env);$("envV").textContent=fmt(c.env);$("tot").textContent=fmt(c.tot);
@@ -513,10 +519,11 @@ const L="━━━━━━━━━━━━━━",up=x=>x.toLocaleUpperCase("
 const PAYT={caja:"Pago en caja",datafono:"Datáfono",llave:"Llave Bre-B / Nequi",efectivo:"Efectivo"};
 $("send").onclick=()=>{const c=draw();if(!c.items.length)return;const pay=document.querySelector("[name=p]:checked").value;const nota=$("nota").value.trim();const num=orders.length+1;
  let head;if(mode==="mesa"){if(!mesa){show("mesaSheet");return}head=`🔥 *PEDIDO #${num} — MESA ${mesa}*`}
- else{const nom=$("dNom").value.trim(),dir=$("dDir").value.trim(),bar=$("dBar").value.trim(),ref=$("dRef").value.trim();if(!nom||!dir||!bar){show("dErr");$("dNom").focus();return}hide("dErr");
-  head=`🛵 *DOMICILIO #${num}*\n*Cliente:* ${nom}\n*Dirección:* ${up(dir)}\n*Barrio:* ${up(bar)}`+(ref?`\nReferencia: ${ref}`:"")}
+ else{const nom=$("dNom").value.trim(),dir=$("dDir").value.trim(),bar=$("dBar").value.trim(),ref=$("dRef").value.trim(),tel=$("dTel").value.replace(/\D/g,"");if(!nom||!dir||!bar||tel.length!==10){show("dErr");$("dNom").focus();return}hide("dErr");
+  head=`🛵 *DOMICILIO #${num}*\n*Cliente:* ${nom}\n*Celular:* ${tel}\n*Dirección:* ${up(dir)}\n*Barrio:* ${up(bar)}`+(ref?`\nReferencia: ${ref}`:"")}
  let pago=up(PAYT[pay]);if(mode==="domi"&&pay==="efectivo"){const cash=parseInt($("cash").value.replace(/\D/g,""),10);if(cash>0)pago+=` — PAGA CON ${fmt(cash)}`+(cash>=c.tot?` (CAMBIO ${fmt(cash-c.tot)})`:"")}
  const txt=`${head}\n${L}\n`+c.items.map(([id,n])=>{const p=P.find(x=>x[0]===id);return `*${n} x ${up(p[2])}* — *${fmt(n*p[4])}*`}).join("\n")+`\n${L}\nSubtotal: ${fmt(c.sub)}`+(c.env?`\nDomicilio: ${fmt(c.env)}`:"")+`\n*TOTAL A PAGAR: ${fmt(c.tot)}*\n${L}\nPago: *${pago}*`+(nota?`\nNota: ${nota}`:"");
+ guardarPedido(c,nota,pay);
  orders.push({t:Date.now(),items:c.items});store.set("bm_orders",orders);updAgain();cart={};$("nota").value="";draw();hide("cartSheet");waMsg("ÚLTIMO PASO",txt)};
 $("rSend").onclick=()=>{const nom=$("rNom").value.trim(),f=$("rFecha").value,h=$("rHora").value,pe=parseInt($("rPers").value,10)||1;if(!nom||!f){show("rErr");return}hide("rErr");
  const fd=new Date(f+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
@@ -548,7 +555,7 @@ $("chgWa").onclick=()=>{$("ownWa").value=owner?owner.slice(2):"";show("setupShee
 $("mMesa").onclick=()=>{setMode("mesa");if(!mesa)show("mesaSheet")};
 $("mDomi").onclick=()=>setMode("domi");
 $("openCart").onclick=()=>{draw();show("cartSheet")};
-$("promoGo").onclick=()=>{cart.a1=(cart.a1||0)+1;draw();show("cartSheet")};
+$("promoGo").onclick=()=>{const a=P.find(p=>/almuerzo ejecutivo/i.test(p[2]));if(a)cart[a[0]]=(cart[a[0]]||0)+1;draw();show("cartSheet")};
 $("ctaJC").href="https://wa.me/"+JC+"?text="+encodeURIComponent("Hola Juan Carlos, probé la demo de Brasa Mayor y quiero una carta así para mi restaurante.");
 
 // contador hasta las 3 p. m.
@@ -564,6 +571,30 @@ document.querySelectorAll(".reveal").forEach(el=>io?io.observe(el):el.classList.
 setTimeout(()=>document.querySelectorAll(".reveal:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*1.2)el.classList.add("in")}),4800);
 setTimeout(()=>document.querySelectorAll(".reveal:not(.in)").forEach(el=>el.classList.add("in")),9000);
 if(window.IntersectionObserver){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id.slice(4);document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id))}}),{rootMargin:"-40% 0px -55% 0px"});CATS.forEach(c=>so.observe($("cat-"+c[0])))}
+
+// conexión con la app del dueño (JC Motion)
+const SB=window.supabase?supabase.createClient("https://lxfgrcqcprmiamnzgaob.supabase.co","sb_publishable_yhcg4S3vNKsLTMPeUpSuxQ_PI_jjlpl",{auth:{persistSession:false}}):null;
+window.BM_DB=()=>({SB,NEG:window.BM_NEG});
+const origenV=()=>/^#mesa/.test(location.hash)?"qr mesa":(new URLSearchParams(location.search).get("o")||"directo").toLowerCase().replace(/[^a-z0-9 _-]/g,"").slice(0,40)||"directo";
+const evento=t=>{if(SB&&window.BM_NEG)SB.from("eventos").insert({negocio_id:window.BM_NEG.id,tipo:t,origen:origenV()}).then(()=>{},()=>{})};
+function guardarPedido(c,nota,pay){if(!SB||!window.BM_NEG)return;const domi=mode==="domi",tel=domi?$("dTel").value.replace(/\D/g,""):"",ok=domi&&$("dOk").checked;
+ const it=c.items.map(([id,n])=>{const p=P.find(x=>x[0]===id);return{nombre:p[2],cant:n,precio:p[4]}});
+ SB.from("pedidos").insert({negocio_id:window.BM_NEG.id,codigo:"BM-"+Math.random().toString(36).slice(2,6).toUpperCase(),cliente_nombre:domi?$("dNom").value.trim().slice(0,80):"Mesa "+(mesa||"—"),cliente_tel:tel||null,direccion:domi?($("dDir").value.trim()+", "+$("dBar").value.trim()+($("dRef").value.trim()?" ("+$("dRef").value.trim()+")":"")).slice(0,200):null,notas:((PAYT[pay]||"")+(nota?" · "+nota:"")).slice(0,300),items:it,total:c.tot,envio:c.env,origen:domi?"domicilio":"mesa "+(mesa||""),acepta_promos:ok}).then(()=>{},()=>{});
+ if(ok&&tel.length===10)SB.from("clientes").insert({negocio_id:window.BM_NEG.id,nombre:$("dNom").value.trim().slice(0,80),tel,acepta:true,origen:"domicilio"}).then(()=>{},()=>{});
+ evento("pedido")}
+async function cargarCarta(){if(!SB)return;try{
+ const {data:n}=await SB.from("negocios").select("id,whatsapp").eq("slug","brasa-mayor").single();if(!n)return;window.BM_NEG=n;
+ const {data:ps}=await SB.from("productos").select("id,nombre,descripcion,precio,foto_url,categoria,etiqueta").eq("negocio_id",n.id).eq("activo",true).order("orden");
+ try{if(!sessionStorage.getItem("bm_v")){evento("visita");sessionStorage.setItem("bm_v","1")}}catch(e){evento("visita")}
+ if(!ps||!ps.length)return;
+ const ic={};CATS.forEach(([id,nm,k])=>ic[nm.toLowerCase()]=k||id);const cs=[];
+ ps.forEach(p=>{const c=p.categoria||"Carta";if(!cs.find(x=>x[1]===c))cs.push(["k"+cs.length,c,ic[c.toLowerCase()]||"corte"])});
+ CATS.length=0;cs.forEach(c=>CATS.push(c));
+ P.length=0;ps.forEach(p=>P.push([p.id,cs.find(c=>c[1]===(p.categoria||"Carta"))[0],p.nombre,p.descripcion||"",p.precio,p.etiqueta||"",p.foto_url||""]));
+ for(const k in cart)if(!P.find(p=>p[0]===k))delete cart[k];
+ renderCarta();document.querySelectorAll("#menu .reveal").forEach(el=>el.classList.add("in"));draw();
+}catch(e){}}
+cargarCarta();
 
 // arranque
 let pendingSetup=false;
@@ -650,6 +681,7 @@ $("gOpen").onclick=open;$("gFab").onclick=open;setTimeout(()=>$("gFab").classLis
 addEventListener("resize",()=>{if(!$("game").classList.contains("hide"))size()});
 $("gClaim").onclick=()=>{const nom=$("gNom").value.trim(),cel=$("gCel").value.replace(/\D/g,"");
  if(!nom||cel.length!==10||!$("gOk").checked){$("gErr").classList.remove("hide");return}$("gErr").classList.add("hide");
+ {const db=window.BM_DB&&window.BM_DB();if(db&&db.SB&&db.NEG)db.SB.from("clientes").insert({negocio_id:db.NEG.id,nombre:nom.slice(0,80),tel:cel,acepta:true,origen:"juego"}).then(()=>{},()=>{})}
  const code="BM-"+Math.random().toString(36).slice(2,6).toUpperCase();
  const L="━━━━━━━━━━━━━━";const txt=`🎮 *NUEVO JUGADOR — BRASA MAYOR*\n${L}\n*Nombre:* ${nom.toLocaleUpperCase("es-CO")}\n*WhatsApp:* ${cel}\n*Puntos:* ${pts}\n*Premio:* ${won}\n*Código:* ${code}\n${L}\nAutorizó recibir promociones (Ley 1581).`;
  $("gCode").textContent=code;$("gWa").href="https://wa.me/"+target()+"?text="+encodeURIComponent(txt);
