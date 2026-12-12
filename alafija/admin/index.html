@@ -81,7 +81,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 async function inicio() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return login();
-  const { data: n } = await sb.from('negocios').select('*').eq('dueno', data.session.user.id).maybeSingle();
+  const { data: n } = await sb.from('negocios').select('*').eq('slug', C.slug).eq('dueno', data.session.user.id).maybeSingle();
   if (!n) { $('#app').innerHTML = `<div class="login"><h1>Sin negocio</h1><p class="muted">Esta cuenta no tiene un negocio asignado. Escríbele a JC Motion.</p><br><button class="btn l" onclick="salir()">Salir</button></div>`; return; }
   negocio = n;
   await Promise.all([cargarPedidos(), cargarProductos()]);
