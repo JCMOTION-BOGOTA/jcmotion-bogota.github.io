@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A la fija · Mi negocio</title>
+<meta name="theme-color" content="#404E4D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A la fija">
+<style>
+:root{--az:#5BC0EB;--am:#FDE74C;--ve:#9BC53D;--ro:#C3423F;--os:#404E4D;--bg:#f2f5f4;--k:#1d2524}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--k);max-width:600px;margin:0 auto;padding-bottom:90px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+.top{background:var(--os);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.top b{font-size:20px}.top b span{color:var(--am)}
+.top button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+main{padding:14px}
+.login{padding:40px 22px}
+.login h1{font-size:30px;margin-bottom:4px}.login h1 span{color:var(--ro)}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px;color:#4b5756}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px;border:2px solid #dbe3e1;border-radius:12px;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--az)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:800;font-size:16px;background:var(--os);color:#fff;width:100%}
+.btn.y{background:var(--am);color:var(--k)}.btn.g{background:#25d366}.btn.s{width:auto;padding:8px 12px;font-size:14px;border-radius:10px}.btn.l{background:#e6ecea;color:var(--k)}
+.err{color:var(--ro);font-weight:700;font-size:13px;min-height:1em;margin-top:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #dbe3e1;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.nav button{border:0;background:none;padding:9px 2px 10px;font-size:12px;font-weight:700;color:#6b7776;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button i{font-style:normal;font-size:22px}
+.nav button.on{color:var(--os)}.nav button.on i{transform:scale(1.12)}
+.dot{position:absolute;top:4px;right:calc(50% - 20px);background:var(--ro);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;min-width:18px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 16px rgba(64,78,77,.07)}
+.card h3{font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.est{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.est.nuevo{background:var(--ro);color:#fff}.est.confirmado{background:var(--am)}.est.entregado{background:var(--ve);color:#fff}.est.cancelado{background:#ccc}
+.muted{color:#6b7776;font-size:13px}
+.items{margin:8px 0;font-size:14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.filt{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.filt button{border:2px solid var(--os);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.filt button.on{background:var(--os);color:#fff}
+.prod{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}
+.foto{width:72px;height:72px;border-radius:12px;background:linear-gradient(150deg,var(--az),#3b98c4);display:grid;place-items:center;font-size:30px;overflow:hidden;position:relative;border:0;padding:0}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto small{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:2px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.sw input{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border-radius:16px;padding:14px;box-shadow:0 6px 16px rgba(64,78,77,.07)}
+.kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:#6b7776;font-weight:700}
+.bars .r{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.bars .t{height:12px;border-radius:6px;background:var(--az)}
+.link{display:flex;gap:6px;align-items:center;margin:6px 0}
+.link input{font-size:13px;padding:8px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--k);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.empty{text-align:center;color:#6b7776;padding:30px 10px}
+.hint{background:#fffbe0;border:1px solid #f1df5a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+const C = window.JCM;
+const sb = supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2400); };
+const hora = d => new Date(d).toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+let negocio = null, pedidos = [], productos = [], vista = 'pedidos', filtro = 'nuevo', canal = null;
+const catalogoURL = new URL('../', location.href).href;
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+async function inicio() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return login();
+  const { data: n } = await sb.from('negocios').select('*').eq('dueno', data.session.user.id).maybeSingle();
+  if (!n) { $('#app').innerHTML = `<div class="login"><h1>Sin negocio</h1><p class="muted">Esta cuenta no tiene un negocio asignado. Escríbele a JC Motion.</p><br><button class="btn l" onclick="salir()">Salir</button></div>`; return; }
+  negocio = n;
+  await Promise.all([cargarPedidos(), cargarProductos()]);
+  escuchar();
+  pintar();
+}
+function login() {
+  $('#app').innerHTML = `<div class="login"><h1>A la <span>fija</span></h1><p class="muted">Entra para ver tus pedidos y manejar tu catálogo.</p>
+   <label for="em">Correo</label><input id="em" type="email" autocomplete="username">
+   <label for="pw">Clave</label><input id="pw" type="password" autocomplete="current-password">
+   <div class="err" id="err"></div><button class="btn" id="entrar">Entrar</button></div>`;
+  $('#entrar').onclick = async () => {
+    const b = $('#entrar'); b.disabled = true; b.textContent = 'Entrando…';
+    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+    if (error) { $('#err').textContent = 'Correo o clave incorrectos.'; b.disabled = false; b.textContent = 'Entrar'; return; }
+    inicio();
+  };
+}
+async function salir() { if (canal) sb.removeChannel(canal); await sb.auth.signOut(); location.reload(); }
+
+async function cargarPedidos() {
+  const { data } = await sb.from('pedidos').select('*').eq('negocio_id', negocio.id).order('creado', { ascending: false }).limit(200);
+  pedidos = data || [];
+}
+async function cargarProductos() {
+  const { data } = await sb.from('productos').select('*').eq('negocio_id', negocio.id).order('orden');
+  productos = data || [];
+}
+function escuchar() {
+  canal = sb.channel('pedidos-' + negocio.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pedidos', filter: 'negocio_id=eq.' + negocio.id }, p => {
+    pedidos.unshift(p.new); sonar(); toast('🛒 ¡Nuevo pedido ' + (p.new.codigo || '') + '!');
+    try { if (Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Nuevo pedido ' + (p.new.codigo || ''), { body: C.fmt(p.new.total) + ' · ' + (p.new.cliente_nombre || ''), icon: 'icon.svg' })); } catch (e) {}
+    pintar();
+  }).subscribe();
+}
+function sonar() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach((t, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = i ? 1046 : 784; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .25); o.start(a.currentTime + t); o.stop(a.currentTime + t + .26); }); } catch (e) {} }
+
+function pintar() {
+  const nuevos = pedidos.filter(p => p.estado === 'nuevo').length;
+  const tabs = [['pedidos', '🛒', 'Pedidos'], ['productos', '🏷️', 'Productos'], ['stats', '📊', 'Números'], ['ajustes', '⚙️', 'Ajustes']];
+  $('#app').innerHTML = `<div class="top"><b>A la <span>fija</span></b><button onclick="refrescar()">↻ Actualizar</button></div><main id="m"></main>
+   <nav class="nav">${tabs.map(([k, i, t]) => `<button class="${vista === k ? 'on' : ''}" onclick="ir('${k}')"><i>${i}</i>${t}${k === 'pedidos' && nuevos ? `<span class="dot">${nuevos}</span>` : ''}</button>`).join('')}</nav>`;
+  ({ pedidos: vPedidos, productos: vProductos, stats: vStats, ajustes: vAjustes })[vista]();
+}
+function ir(v) { vista = v; pintar(); scrollTo(0, 0); }
+async function refrescar() { await Promise.all([cargarPedidos(), cargarProductos()]); pintar(); toast('Actualizado'); }
+
+/* ---------- PEDIDOS ---------- */
+function vPedidos() {
+  const fs = [['nuevo', 'Nuevos'], ['confirmado', 'Confirmados'], ['entregado', 'Entregados'], ['todos', 'Todos']];
+  const lista = pedidos.filter(p => filtro === 'todos' || p.estado === filtro);
+  $('#m').innerHTML = `<div class="filt">${fs.map(([k, t]) => `<button class="${filtro === k ? 'on' : ''}" onclick="filtro='${k}';pintar()">${t} (${k === 'todos' ? pedidos.length : pedidos.filter(p => p.estado === k).length})</button>`).join('')}</div>
+   ${lista.length ? lista.map(p => {
+     const wa = 'https://wa.me/57' + String(p.cliente_tel || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent('Hola ' + (p.cliente_nombre || '') + ', te escribimos de A la fija por tu pedido ' + (p.codigo || '') + ' 💪');
+     return `<div class="card"><h3><span>${esc(p.codigo || 'Pedido')} · ${C.fmt(p.total)}</span><span class="est ${p.estado}">${p.estado}</span></h3>
+      <div class="muted">${hora(p.creado)} · llegó por: ${esc(p.origen || 'directo')}</div>
+      <div class="items">${(p.items || []).map(i => `• ${esc(i.cant)} × ${esc(i.nombre)}`).join('<br>')}<br><span class="muted">Envío: ${p.envio ? C.fmt(p.envio) : 'gratis'}</span></div>
+      <div>👤 ${esc(p.cliente_nombre)} · ${esc(p.cliente_tel)}<br>📍 ${esc(p.direccion)}${p.notas ? `<br>📝 ${esc(p.notas)}` : ''}</div>
+      <div class="acts"><a class="btn g s" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+      ${p.estado === 'nuevo' ? `<button class="btn y s" onclick="estado('${p.id}','confirmado')">Confirmar</button>` : ''}
+      ${p.estado !== 'entregado' && p.estado !== 'cancelado' ? `<button class="btn s" onclick="estado('${p.id}','entregado')">Entregado</button><button class="btn l s" onclick="estado('${p.id}','cancelado')">Cancelar</button>` : ''}</div></div>`;
+   }).join('') : '<div class="empty">No hay pedidos aquí todavía.</div>'}`;
+}
+async function estado(id, e) {
+  if (e === 'cancelado' && !confirm('¿Cancelar este pedido?')) return;
+  const { error } = await sb.from('pedidos').update({ estado: e }).eq('id', id);
+  if (error) return toast('No se pudo guardar');
+  const p = pedidos.find(x => x.id === id); if (p) p.estado = e; pintar(); toast('Pedido ' + e);
+}
+
+/* ---------- PRODUCTOS ---------- */
+function vProductos() {
+  $('#m').innerHTML = `<div class="hint">Toca la foto para cambiarla. Cambia nombre o precio y toca <b>Guardar</b>: el catálogo se actualiza al instante.</div>
+   ${productos.map(p => `<div class="card prod" id="p-${p.id}">
+     <button class="foto" onclick="elegirFoto('${p.id}')">${p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : '🏋️'}<small>Cambiar</small></button>
+     <div><label>Nombre</label><input data-f="nombre" value="${esc(p.nombre)}" maxlength="80">
+     <label>Precio</label><input data-f="precio" inputmode="numeric" value="${p.precio}">
+     <label>Descripción</label><textarea data-f="descripcion" rows="2" maxlength="300">${esc(p.descripcion || '')}</textarea>
+     <label>Categoría</label><input data-f="categoria" value="${esc(p.categoria || 'Productos')}" maxlength="30">
+     <div class="acts" style="justify-content:space-between;align-items:center"><label class="sw"><input type="checkbox" data-f="activo" ${p.activo ? 'checked' : ''}> Se ve en el catálogo</label>
+     <button class="btn s" onclick="guardarProd('${p.id}')">Guardar</button></div></div></div>`).join('')}
+   <button class="btn y" onclick="nuevoProd()">＋ Agregar producto</button>
+   <input type="file" id="file" accept="image/*" hidden>`;
+}
+async function guardarProd(id) {
+  const box = $('#p-' + id), v = f => box.querySelector(`[data-f="${f}"]`);
+  const precio = parseInt(v('precio').value.replace(/\D/g, ''), 10);
+  if (!v('nombre').value.trim() || isNaN(precio)) return toast('Revisa el nombre y el precio');
+  const cambios = { nombre: v('nombre').value.trim(), precio, descripcion: v('descripcion').value.trim() || null, categoria: v('categoria').value.trim() || 'Productos', activo: v('activo').checked };
+  const { error } = await sb.from('productos').update(cambios).eq('id', id);
+  if (error) return toast('No se pudo guardar');
+  Object.assign(productos.find(p => p.id === id), cambios); toast('✅ Guardado');
+}
+async function nuevoProd() {
+  const { data, error } = await sb.from('productos').insert({ negocio_id: negocio.id, nombre: 'Producto nuevo', precio: 0, activo: false, orden: productos.length + 1 }).select().single();
+  if (error) return toast('No se pudo crear');
+  productos.push(data); pintar(); setTimeout(() => $('#p-' + data.id)?.scrollIntoView({ behavior: 'smooth' }), 50);
+  toast('Llénalo y actívalo cuando esté listo');
+}
+function elegirFoto(id) {
+  const f = $('#file'); f.value = '';
+  f.onchange = async () => {
+    const file = f.files[0]; if (!file) return;
+    toast('Subiendo foto…');
+    try {
+      const blob = await reducir(file, 900);
+      const ruta = `${negocio.slug}/${id}-${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('fotos').upload(ruta, blob, { contentType: 'image/jpeg', upsert: true });
+      if (error) throw error;
+      const url = sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl;
+      const r = await sb.from('productos').update({ foto_url: url }).eq('id', id);
+      if (r.error) throw r.error;
+      productos.find(p => p.id === id).foto_url = url; pintar(); toast('📸 Foto actualizada');
+    } catch (e) { toast('No se pudo subir la foto'); }
+  };
+  f.click();
+}
+function reducir(file, max) {
+  return new Promise((ok, mal) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? ok(b) : mal(), 'image/jpeg', .82); URL.revokeObjectURL(img.src); }; img.onerror = mal; img.src = URL.createObjectURL(file); });
+}
+
+/* ---------- NÚMEROS ---------- */
+async function vStats() {
+  $('#m').innerHTML = '<div class="empty">Calculando…</div>';
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data: ev } = await sb.from('eventos').select('tipo,origen,creado').eq('negocio_id', negocio.id).gte('creado', desde).order('creado', { ascending: false }).limit(10000);
+  const e = ev || [], hoy = new Date().toDateString(), hace7 = Date.now() - 7 * 864e5;
+  const cuenta = (t, f) => e.filter(x => x.tipo === t && f(new Date(x.creado))).length;
+  const vHoy = cuenta('visita', d => d.toDateString() === hoy), v7 = cuenta('visita', d => d > hace7), v30 = cuenta('visita', () => true);
+  const ped30 = pedidos.filter(p => new Date(p.creado) > new Date(desde) && p.estado !== 'cancelado');
+  const ventas = pedidos.filter(p => p.estado === 'entregado' && new Date(p.creado) > new Date(desde)).reduce((a, p) => a + p.total, 0);
+  const porOrigen = {}; e.filter(x => x.tipo === 'visita').forEach(x => porOrigen[x.origen || 'directo'] = (porOrigen[x.origen || 'directo'] || 0) + 1);
+  const pedOrigen = {}; ped30.forEach(p => pedOrigen[p.origen || 'directo'] = (pedOrigen[p.origen || 'directo'] || 0) + 1);
+  const max = Math.max(1, ...Object.values(porOrigen));
+  const conv = v30 ? Math.round(ped30.length / v30 * 1000) / 10 : 0;
+  $('#m').innerHTML = `<div class="grid2">
+    <div class="kpi"><span>Visitas hoy</span><b>${vHoy}</b></div><div class="kpi"><span>Visitas 7 días</span><b>${v7}</b></div>
+    <div class="kpi"><span>Pedidos 30 días</span><b>${ped30.length}</b></div><div class="kpi"><span>Vendido (entregado)</span><b style="font-size:20px">${C.fmt(ventas)}</b></div>
+   </div><br>
+   <div class="card"><h3>¿De dónde llega la gente? <span class="muted">30 días</span></h3>
+    <div class="bars">${Object.keys(porOrigen).length ? Object.entries(porOrigen).sort((a, b) => b[1] - a[1]).map(([o, n]) => `<div class="r"><span>${esc(o)}</span><div class="t" style="width:${n / max * 100}%"></div><b>${n}</b></div>`).join('') : '<div class="muted">Aún no hay visitas.</div>'}</div></div>
+   <div class="card"><h3>Pedidos por canal</h3>${Object.keys(pedOrigen).length ? Object.entries(pedOrigen).map(([o, n]) => `<div class="muted">${esc(o)}: <b>${n}</b></div>`).join('') : '<div class="muted">Aún no hay pedidos.</div>'}
+    <p class="muted" style="margin-top:8px">De cada 100 visitas, <b>${conv}</b> terminan en pedido.</p></div>`;
+}
+
+/* ---------- AJUSTES ---------- */
+function vAjustes() {
+  const canales = [['estado', 'Estados de WhatsApp'], ['ig', 'Instagram'], ['tiktok', 'TikTok'], ['fb', 'Facebook'], ['qr', 'QR / NFC']];
+  $('#m').innerHTML = `<div class="card"><h3>Links de tu catálogo</h3><p class="muted">Usa un link distinto en cada red. Así en <b>Números</b> sabes de dónde te llegan los clientes.</p>
+    ${canales.map(([k, t]) => `<label>${t}</label><div class="link"><input readonly value="${catalogoURL}?o=${k}"><button class="btn s" onclick="copiar('${catalogoURL}?o=${k}')">Copiar</button></div>`).join('')}</div>
+   <div class="card"><h3>WhatsApp donde llegan los pedidos</h3><input id="wa" inputmode="tel" value="${esc(String(negocio.whatsapp).replace(/^57/, ''))}"><br><br><button class="btn s" onclick="guardarWA()">Guardar</button></div>
+   <div class="card"><h3>Avisos en este celular</h3><p class="muted">Suena y te avisa cuando entra un pedido con la app abierta.</p><br><button class="btn y s" onclick="permiso()">Activar avisos</button></div>
+   <div class="card"><h3>Instalar la app</h3><p class="muted"><b>iPhone:</b> en Safari toca Compartir → "Agregar a inicio".<br><b>Android:</b> en Chrome toca ⋮ → "Instalar app".</p></div>
+   <button class="btn l" onclick="salir()">Cerrar sesión</button>`;
+}
+function copiar(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Link copiado'), () => prompt('Copia el link:', t)); }
+async function guardarWA() {
+  const n = $('#wa').value.replace(/\D/g, ''); if (n.length !== 10) return toast('Escribe 10 dígitos');
+  const { error } = await sb.from('negocios').update({ whatsapp: '57' + n }).eq('id', negocio.id);
+  if (error) return toast('No se pudo guardar'); negocio.whatsapp = '57' + n; toast('✅ WhatsApp guardado');
+}
+async function permiso() { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? '🔔 Avisos activados' : 'No se activaron los avisos'); } catch (e) { toast('Instala la app primero para activar avisos'); } }
+
+inicio();
+</script>
+</body>
+</html>
