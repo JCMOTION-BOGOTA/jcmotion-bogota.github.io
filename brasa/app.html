@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brasa Mayor App</title>
+<meta name="description" content="Demo de la app del dueño de un asadero: recibe con sonido los pedidos de cada mesa y los domicilios, los marca en la parrilla, va para la mesa o entregado, ve cuánto debe cada mesa, cobra, cierra la mesa y marca platos agotados. Tiene una pestaña Hoy con un resumen de la mañana y ocho asistentes: reservas con plano del salón, confirmación de reservas, pedidos de todos los canales, reseñas, promos para días flojos, inventario con pedido al proveedor y turnos. App oscura con tarjetas y barra de pestañas abajo, colores de brasa.">
+<meta name="theme-color" content="#120e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brasa Mayor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;600;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--hp-b1:#d8b089;--hp-b2:#6b4a32;color-scheme:dark;--bg:#120e0c;--card:#1f1915;--card2:#2a221c;--line:#3a3029;--ink:#f6ebdc;--mute:#bfae98;--acc:#ff6a1a;--acc2:#ffb347;--ok:#6fae4f;--warn:#ffb347;--cx-acc:var(--acc2);--cx-ok:var(--ok);--cx-card:var(--card);--cx-ink:var(--ink);--cx-mute:var(--mute);--cx-line:var(--line);--cx-in:var(--card2)}
+nav.tabs button{font-size:10.5px;padding:0;letter-spacing:-.01em}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:rgba(18,14,12,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{display:block;font-weight:800;font-size:17px;line-height:1.1}
+.brand small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.live{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:800;font-size:11px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.icb{margin-left:auto;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.icb svg{width:22px;height:22px}
+.icb.on{background:var(--acc);border-color:var(--acc)}
+.icb+.icb{margin-left:0}
+.biz{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 12px}
+.biz button{display:flex;align-items:center;gap:8px;justify-content:center;min-height:48px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:15px;position:relative}
+.biz button[aria-pressed=true]{border-color:var(--acc);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card))}
+.biz .dot{position:absolute;top:-6px;right:-4px}
+
+/* resumen */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.kpi::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 40%,transparent),transparent 70%)}
+.kpi b{display:block;font-size:clamp(18px,5.4vw,24px);font-weight:800;line-height:1.1}
+.kpi small{color:var(--mute);font-weight:600;font-size:13px}
+h2.sec{font-size:22px;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2.sec small{font-size:13px;color:var(--mute);font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;line-height:20px;text-align:center}
+
+/* tarjetas de pedido */
+.list{display:flex;flex-direction:column;gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
+.card.new{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2),0 10px 30px -10px color-mix(in srgb,var(--acc2) 50%,transparent);animation:ring 1.4s ease-in-out 3}
+@keyframes ring{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc2) 25%,transparent)}}
+.card .hd{display:flex;align-items:center;gap:12px}
+.mesa{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;text-align:center;background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -8px var(--acc)}
+.mesa small{display:block;font-size:10px;font-weight:800;opacity:.85;line-height:1}
+.mesa b{display:block;font-size:26px;font-weight:800;line-height:1}
+.card .who{flex:1}
+.card .who b{display:block;font-size:17px;line-height:1.2}
+.card .who small{color:var(--mute);font-size:13px}
+.st{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);white-space:nowrap}
+.st.nuevo{background:var(--acc2);color:#1a0d05}.st.prep,.st.alistando{background:var(--warn);color:#1a0d05}.st.listo,.st.entregado{background:var(--ok);color:#04150a}.st.camino{background:var(--acc);color:#fff}
+.items{list-style:none;margin:12px 0 0;padding:0;border-top:1px dashed var(--line)}
+.items li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.items li b{font-size:16px}
+.items li ul{margin:2px 0 0;padding-left:16px;color:var(--mute);font-size:14px}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:10px 0 0;font-size:14px}
+.meta dt{color:var(--mute)}.meta dd{margin:0;font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 12px;font-weight:800;font-size:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;min-height:50px;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ok{background:var(--ok);color:#04150a}.btn.soft{background:var(--card2);color:var(--ink)}.btn.warn{background:var(--warn);color:#1a0d05}
+.btn:disabled{opacity:.35}
+.btn svg{width:20px;height:20px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--mute);padding:40px 16px;border:2px dashed var(--line);border-radius:22px}
+.empty svg{width:70px;height:70px;opacity:.85}
+
+/* llamados */
+.call{display:flex;align-items:center;gap:12px}
+.call .ic{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--card2)}
+.call .ic svg{width:30px;height:30px}
+.call .who b{font-size:16px}
+
+/* canciones */
+.nowp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,var(--card)),var(--card) 70%);border:1px solid var(--line)}
+.nowp svg{width:96px;height:96px}
+.vin{transform-origin:60px 60px;animation:spin 1.8s linear infinite}
+.vin.stop{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nowp small{color:var(--acc2);font-weight:800;font-size:12px;letter-spacing:.04em}
+.nowp h3{font-size:20px;font-weight:800;margin:2px 0}
+.nowp p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.ded{display:block;margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--card2);font-style:italic;color:var(--ink)}
+.prio{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#7a5cff;color:#fff;margin-left:6px;vertical-align:middle}
+.q{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.q>b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:14px}
+.q div{flex:1}
+.q small{display:block;color:var(--mute);font-size:13px}
+
+/* agotados */
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--mute);font-size:14px;margin-bottom:12px}
+.note b{color:var(--ink)}
+.grp{margin:16px 0 6px;font-weight:800;color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;width:100%;text-align:left;min-height:56px}
+.row span{flex:1;font-weight:600}
+.row span small{display:block;font-size:12px;font-weight:800;color:var(--ok)}
+.row.off span{color:var(--mute)}
+.row.off span small{color:var(--acc)}
+.sw{flex:none;width:52px;height:30px;border-radius:999px;background:var(--ok);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:25px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.row.off .sw{background:#3a4156}.row.off .sw::after{left:3px}
+
+/* barra de pestañas */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(18,14,12,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs div{display:flex;max-width:760px;margin:0 auto}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border-radius:14px;font-size:12px;font-weight:800;color:var(--mute);position:relative}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--ink);background:var(--card)}
+nav.tabs button[aria-selected=true] svg{color:var(--acc)}
+.dot{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--acc2);color:#1a0d05;font-size:11px;font-weight:800;line-height:19px;text-align:center}
+nav.tabs .dot{position:absolute;top:2px;left:calc(50% + 6px)}
+
+.pays{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--mute)}
+.pc.ya{background:color-mix(in srgb,var(--acc2) 25%,var(--card2));color:var(--acc2)}.pc.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card2));color:var(--ok)}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:18px;background:var(--card);border:2px solid var(--line);min-height:104px;text-align:center}
+.tb b{font-size:28px;font-weight:800;line-height:1}
+.tb span{font-size:12px;font-weight:800;color:var(--mute)}
+.tb small{font-size:12px;color:var(--ink);font-weight:600}
+.tb.ocupada{border-color:var(--acc);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card))}
+.tb.ocupada span{color:var(--acc)}
+.tb.cuenta{border-color:#7a5cff;background:linear-gradient(160deg,rgba(122,92,255,.28),var(--card));animation:ring 1.4s ease-in-out infinite}
+.tb.cuenta span{color:#b8a6ff}
+.tb.pagada{border-color:var(--ok)}.tb.pagada span{color:var(--ok)}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:down .35s cubic-bezier(.3,1.4,.6,1);white-space:nowrap;max-width:94vw}
+@keyframes down{from{transform:translate(-50%,-30px);opacity:0}}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:22px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sheet ol{padding-left:20px;color:var(--mute)}
+.sheet ol b{color:var(--ink)}
+.x{min-width:44px;min-height:44px;font-size:28px;color:var(--mute)}
+.sound{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 25%,var(--card)),var(--card));border:1px solid var(--line);width:100%;text-align:left;font-weight:600}
+.sound svg{width:28px;height:28px;flex:none}
+.sound.push{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.sound.push b{display:block;font-size:16px}.sound.push small{display:block;color:var(--mute);font-weight:500;font-size:14px;line-height:1.35;margin-top:2px}
+.live.off{color:#ff8a78}.live.off i{animation:none;background:#ff8a78}
+.brand .logo{width:40px;height:40px;flex:none}
+.cl{margin:18px 0 0}
+.cl .row2{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.cl .row2 b{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card2);font-size:18px}
+.cl .row2 span{flex:1;font-weight:600}
+.cl .row2 small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.tb small.rsv{margin-top:4px;padding:2px 7px;border-radius:999px;background:#4c8dff26;color:#8fb5ff;font-size:11px;font-weight:800}
+.tb small.since{color:var(--mute);font-weight:500;font-size:11px}
+.mesa.dm{background:linear-gradient(145deg,#6fae4f,#2f5a1c)}
+</style>
+<script src="store.js"></script>
+<script src="clientes.js"></script>
+<script src="horas.js"></script>
+<script src="carta.js"></script>
+<script src="agentes.js"></script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c2280f"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ffd46b"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="#1a0d06"/><path d="M20 6c2 6 9 9 9 18a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 4-1-4 0-8 1-11z" fill="url(#lg)"/><path d="M20 20c1 3 4 4 4 8a4 4 0 0 1-8 0c0-3 2-4 4-8z" fill="#fff3a0"/></svg><div><b>Brasa Mayor</b><small><span class="live"><i></i>EN VIVO</span> · <span id="clock"></span></small></div></div>
+  <button class="icb" id="bSound" aria-label="Activar sonido de avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  <button class="icb" id="bMenu" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <button class="sound" id="soundCard"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>Toca aquí para activar el sonido de los pedidos nuevos.</span></button>
+  <button class="sound push hide" id="pushCard"></button>
+  <div id="view"></div>
+  <p style="color:var(--mute);font-size:13px;text-align:center;margin:24px 0 0">Demo de JC Motion con datos de ejemplo · <a href="index.html" style="color:var(--acc2)">Inicio de la demo</a></p>
+</main>
+
+<nav class="tabs" aria-label="Secciones"><div id="tabs" role="tablist"></div></nav>
+<div class="sheet hide" id="sheet"><div id="sheetIn" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=id=>{const m=Math.floor((Date.now()-id)/60000);return m<1?'ahora':m===1?'hace 1 min':m<60?`hace ${m} min`:`hace ${Math.floor(m/60)} h`};
+const hora=()=>new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+
+/* ---------- datos (vienen de store.js) ---------- */
+const KEY=BrasaStore.KEY,CARTA=window.BM_CARTA;
+const blank=()=>({orders:[],alerts:[],domis:[],out:[],cierres:[],clients:{},mdto:{},mp:{},ocup:[],reservas:[],resenas:[]});
+const AG=JCAgentes.config({negocio:'Brasa Mayor',mesas:CARTA.mesas,dueno:'Chef'});AG.css();
+let D=blank();
+/* clientes y sellos: mismos valores que la carta */
+const JC=JCClientes.config({negocio:'Brasa Mayor',descuento:1000,soloPrimeraVez:true,meta:10,premio:'un jugo o una limonada'});JC.css();
+const load=()=>{D=Object.assign(blank(),BrasaStore.get(KEY,{}))};
+const save=()=>{BrasaStore.set(KEY,D);render()};
+let tab='hoy',agOpen='',filt={pedidos:'act',domis:'act'},seen=new Set(),fresh=new Set(),sound=false,ac=null;
+
+/* ---------- íconos ---------- */
+const I={
+ hoy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4"/><path d="M6 15a6 6 0 0 1 12 0M3 19h18"/></svg>',
+ pedidos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ mesas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M6 12v8M18 12v8M9 5h6"/></svg>',
+ domis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M9 10h4"/></svg>',
+ llamados:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/></svg>',
+ agotados:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8 13l8 0"/></svg>',
+ clientes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+};
+const CI={
+ mesero:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="12" r="6" fill="#ffb347"/><path d="M8 34a12 12 0 0 1 24 0z" fill="#ffb347"/><rect x="26" y="18" width="10" height="3" rx="1.5" fill="#fff"/></svg>',
+ cuenta:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 4h20v32l-4-3-3 3-3-3-3 3-3-3-4 3z" fill="#f6ebdc"/><path d="M15 12h10M15 18h10M15 24h6" stroke="#ff6a1a" stroke-width="2.4" stroke-linecap="round"/></svg>'
+};
+const empty=(t,s)=>`<div class="empty"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 7"/><path d="M28 41l8 8 16-18" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="color:var(--ink)">${t}</b><span>${s}</span></div>`;
+
+/* ---------- sonido y avisos ---------- */
+function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function ding(){if(!sound||!actx())return;try{const t=ac.currentTime;[880,1175,1568].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t+i*.13);g.gain.exponentialRampToValueAtTime(.22,t+i*.13+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.13+.35);o.start(t+i*.13);o.stop(t+i*.13+.4)})}catch(e){}}
+function setSound(v){sound=v;$('bSound').classList.toggle('on',v);$('bSound').setAttribute('aria-label',v?'Silenciar avisos':'Activar sonido de avisos');$('soundCard').classList.toggle('hide',v);if(v){actx();ding()}}
+$('bSound').onclick=()=>setSound(!sound);$('soundCard').onclick=()=>setSound(true);
+function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- lo que hay que atender ---------- */
+const pend=()=>({hoy:AG.pend(D),pedidos:D.orders.filter(o=>o.st==='nuevo'&&!o.closed).length,mesas:D.alerts.filter(a=>!a.done&&a.type==='cuenta').length,domis:D.domis.filter(o=>o.st==='nuevo').length,llamados:D.alerts.filter(a=>!a.done).length,clientes:Object.values(D.clients||{}).reduce((s,c)=>s+(c.pend||0),0)});
+const total=()=>{const p=pend();return p.pedidos+p.domis+p.llamados};
+function watch(initial){
+ const items=[...D.orders.map(o=>['o',o]),...D.alerts.filter(a=>!a.done).map(a=>['a',a]),...D.domis.map(o=>['d',o]),...(D.reservas||[]).filter(r=>!r.demo).map(r=>['r',r]),...(D.resenas||[]).filter(v=>!v.demo).map(v=>['v',v])];
+ let any=null;items.forEach(([k,x])=>{const id=k+x.id;if(!seen.has(id)){seen.add(id);if(!initial){fresh.add(id);any=any||[k,x]}}});
+ if(any){ding();try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}const [k,x]=any;
+  toast(k==='r'?`Nueva reserva · ${esc(x.nom)}, ${x.pers} pers.`:k==='v'?`${x.src==='sugerencia'?'Nueva sugerencia':'Nueva reseña'} · ${x.stars}★`:k==='o'?`Nuevo pedido · Mesa ${x.mesa}`:k==='d'?`Nuevo domicilio · ${esc(x.nom)}`:`Mesa ${x.mesa} · ${x.type==='cuenta'?(x.quien?esc(x.quien)+' pide la cuenta':'pide la cuenta'):'llama al mesero'}`)}
+}
+
+/* ---------- vistas ---------- */
+const TABS=[['hoy','Hoy'],['pedidos','Pedidos'],['mesas','Mesas'],['domis','Domicilios'],['llamados','Llamados'],['clientes','Clientes'],['agotados','Inventario']];
+function renderTabs(){const p=pend();$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${I[k]}${n}${p[k]?`<span class="dot">${p[k]}</span>`:''}</button>`).join('')}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
+function kpis(){const v=D.orders.reduce((s,o)=>s+o.total,0)+D.domis.reduce((s,o)=>s+o.total,0),n=D.orders.length+D.domis.length,act=D.orders.filter(openO).length+D.domis.filter(o=>o.st!=='entregado').length;
+ return `<div class="kpis"><div class="kpi"><b>${cop(v)}</b><small>Ventas de hoy</small></div><div class="kpi"><b>${n}</b><small>Pedidos</small></div><div class="kpi"><b>${act}</b><small>Por atender</small></div></div>`}
+const STB={nuevo:'Nuevo',prep:'En la parrilla',listo:'Va para la mesa',entregado:'Entregado'};
+const openO=o=>!o.closed&&o.st!=='entregado';
+const payChip=o=>o.paid?'<span class="pc ok">Pagado</span>':(o.pay==='ya'?`<span class="pc ya">Paga ya · ${esc(o.how)}</span>`:'<span class="pc">A la cuenta</span>');
+const itemsHTML=its=>`<ul class="items">${its.map(i=>`<li><b>${i.q}× ${esc(i.n)}</b>${i.l&&i.l.length?`<ul>${i.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`;
+function mesaOrders(){const f=filt.pedidos,os=D.orders.filter(o=>f==='act'?openO(o):!openO(o)),n=D.orders.filter(openO).length;
+ return `${kpis()}<div class="chips"><button data-f="act" aria-pressed="${f==='act'}">Por atender${n?`<span class="cnt">${n}</span>`:''}</button><button data-f="done" aria-pressed="${f==='done'}">Entregados</button></div>
+ <div class="list">${os.length?os.map(o=>`<article class="card${fresh.has('o'+o.id)&&o.st==='nuevo'?' new':''}"><div class="hd"><div class="mesa"><div><small>MESA</small><b>${o.mesa}</b></div></div><div class="who"><b>${o.quien?esc(o.quien)+' · ':''}${o.ronda?'Pidió lo mismo otra vez':o.items.length+(o.items.length>1?' productos':' producto')}</b><small>${esc(o.h)} · ${ago(o.id)}</small></div><span class="st ${o.st}">${STB[o.st]||''}</span></div><div class="pays">${payChip(o)}${o.closed?'<span class="pc">Mesa cerrada</span>':''}</div>
+ ${itemsHTML(o.items)}
+ <div class="tot"><span>Total</span><span>${cop(o.total)}</span></div>
+ <div class="acts">${o.closed?'':o.st==='nuevo'?`<button class="btn" data-bo="${o.id}" data-to="prep">Recibido, a la parrilla</button>`:o.st==='prep'?`<button class="btn warn" data-bo="${o.id}" data-to="listo">Listo, va para la mesa</button>`:o.st==='listo'?`<button class="btn ok" data-bo="${o.id}" data-to="entregado">${I.check}Entregado en la mesa</button>`:''}${!o.paid&&!o.closed?`<button class="btn soft" data-pg="${o.id}">${o.pay==='ya'?'Ya pagó':'Marcar pagado'}</button>`:''}</div></article>`).join(''):empty(f==='act'?'Todo al día':'Aún no hay entregados',f==='act'?'Cuando una mesa pida, te suena y aparece aquí.':'Los pedidos entregados quedan aquí.')}</div>`}
+function calls(){const al=D.alerts.filter(a=>!a.done);
+ return `<h2 class="sec">Llamados de las mesas<small>${al.length} pendientes</small></h2><div class="list">${al.length?al.map(a=>`<article class="card${fresh.has('a'+a.id)?' new':''}"><div class="call"><div class="ic">${CI[a.type]}</div><div class="who"><b>Mesa ${a.mesa} · ${a.type==='cuenta'?(a.quien?esc(a.quien)+(a.scope==='yo'?' pide su cuenta':' pide la cuenta de toda la mesa'):'Pide la cuenta'):'Llama al mesero'}</b><small>${esc(a.h)} · ${ago(a.id)}${a.txt?' · '+esc(a.txt):''}</small></div></div><div class="acts" style="margin-top:12px">${a.type==='cuenta'?`<button class="btn ok" data-cob="${a.mesa}"${a.scope==='yo'&&a.pid?` data-pid="${a.pid}"`:''}>${I.check}Cobrada, ya pagó</button><button class="btn soft" data-mesa="${a.mesa}">Ver la mesa</button>`:`<button class="btn ok" data-al="${a.id}">${I.check}Atendido</button>`}</div></article>`).join(''):empty('Nadie está llamando','Aquí llegan los llamados al mesero y las cuentas que piden las mesas.')}</div>`}
+/* horas pico: mismo módulo en Castro y Brasa */
+const HP=JCHoras;HP.config({negocio:'Brasa Mayor',mesas:CARTA.mesas,patron:'rest'});HP.css();
+let mv='ahora';
+const SEG=()=>`<div class="hp-seg" role="group" aria-label="Vista de mesas"><button data-mv="ahora" aria-pressed="${mv==='ahora'}">${I.mesas}Mesas ahora</button><button data-mv="pico" aria-pressed="${mv==='pico'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V13M9 20V8M14 20V4M19 20v-9"/></svg>Horas pico</button></div>`;
+/* mesas: libre, ocupada, pidió la cuenta, pagada */
+function mesaInfo(m){const os=D.orders.filter(o=>o.mesa===m&&!o.closed),gross=os.filter(o=>!o.paid).reduce((s,o)=>s+o.total,0),due=gross-Math.min(gross,JC.disc(D,m,null)),cons=os.reduce((s,o)=>s+o.total,0),acc=D.alerts.some(a=>a.mesa===m&&a.type==='cuenta'&&!a.done);
+ const st=!os.length?'libre':acc?'cuenta':due===0?'pagada':'ocupada';const since=os.length?os[os.length-1].h:'';return {os,due,cons,st,since}}
+const MST={libre:'Libre',ocupada:'Ocupada',cuenta:'Pidió la cuenta',pagada:'Todo pagado'};
+function tables(){if(mv==='pico')return SEG()+HP.view(D,D.orders);const ms=new Set([...Array(CARTA.mesas)].map((_,i)=>i+1));D.orders.forEach(o=>{if(!o.closed)ms.add(o.mesa)});
+ const list=[...ms].sort((a,b)=>a-b).map(m=>[m,mesaInfo(m)]),occ=list.filter(([,x])=>x.st!=='libre').length,debe=list.reduce((s,[,x])=>s+x.due,0);
+ const ci=(D.cierres||[]).slice(0,8);
+ return `${SEG()}<h2 class="sec">Mesas<small>${occ} ocupadas de ${list.length}${debe?` · ${cop(debe)} por cobrar`:''}</small></h2><div class="tables">${list.map(([m,x])=>`<button class="tb ${x.st}" data-mesa="${m}"><b>${m}</b><span>${MST[x.st]}</span>${x.st!=='libre'?`<small>${x.due?cop(x.due)+' por pagar':cop(x.cons)}</small><small class="since">desde ${esc(x.since)}</small>`:''}${x.st==='libre'&&AG.resOf(D,m)?`<small class="rsv">Reservada ${esc(AG.resOf(D,m).hora)}</small>`:''}</button>`).join('')}</div>
+ <div class="note" style="margin-top:14px">Toca una mesa para ver lo que debe. Cuando ya pagó todo, tocas <b>Cerrar mesa</b> y queda libre: quien escanee ese QR después empieza de cero.</div>
+ <div class="cl"><h2 class="sec">Mesas que ya se fueron<small>${(D.cierres||[]).length} hoy</small></h2>${ci.length?ci.map(c=>`<div class="row2"><b>${c.mesa}</b><span>Mesa ${c.mesa} · pagó ${cop(c.total)}<small>Llegó ${esc(c.desde)} · se fue ${esc(c.h)} · ${c.n} ${c.n===1?'pedido':'pedidos'}</small></span></div>`).join(''):'<p style="color:var(--mute);margin:0">Cuando cierres una mesa, aparece aquí.</p>'}</div>`}
+const who=o=>o.pid||'_';
+function mesaSheet(m){load();const x=mesaInfo(m),ppl=JC.people(D,m,x.os).filter(p=>p.os.length),many=ppl.length>1;const c=D.alerts.filter(a=>a.mesa===m&&a.type==='cuenta'&&!a.done);
+ sheet(`<h2>Mesa ${m}<button class="x" data-close aria-label="Cerrar">×</button></h2><p style="margin:0 0 10px;color:var(--mute)">${c.length?c.map(a=>`Pidió la cuenta: ${esc(a.txt)}`).join('<br>'):MST[x.st]+(x.since?` · desde ${esc(x.since)}`:'')+(many?` · ${ppl.length} personas`:'')}</p>
+ ${x.os.length?`${ppl.map(p=>{const d=Math.min(p.due,JC.disc(D,m,p.pid)),cl=JC.claimOf(D,m,p.pid);return `<div class="cx-pers"><div class="cx-ph"><span>${esc(p.name)}${cl?` <small>· ${JC.fmt(cl.phone)}</small>`:''}</span><small style="color:${p.due?'var(--acc2)':'var(--ok)'}">${p.due?cop(p.due-d)+' por pagar':'Pagado'}</small></div>
+ <ul class="items" style="margin:6px 0 0">${p.os.slice().reverse().map(o=>`<li><b>${esc(o.h)} · ${cop(o.total)}</b> ${payChip(o)} <span class="st ${o.st}" style="font-size:11px">${STB[o.st]}</span><ul>${o.items.map(i=>`<li>${i.q}× ${esc(i.n)}</li>`).join('')}</ul></li>`).join('')}</ul>
+ ${cl&&cl.amt?`<p style="margin:6px 0 0;color:var(--ok);font-weight:800;font-size:14px">Dejó su WhatsApp: −${cop(cl.amt)}${cl.used?' (ya aplicado)':''}</p>`:cl?'<p style="margin:6px 0 0;color:var(--ok);font-weight:800;font-size:14px">Cliente que vuelve: sumó su sello</p>':''}
+ ${p.due&&many?`<div class="acts"><button class="btn ok" data-cob="${m}" data-pid="${p.pid}">${I.check}Cobrar a ${esc(p.name)} ${cop(p.due-d)}</button></div>`:''}</div>`}).join('')}
+ <div class="tot"><span>Consumo</span><span>${cop(x.cons)}</span></div><div class="tot" style="margin-top:-6px"><span>Por pagar</span><span style="color:${x.due?'var(--acc2)':'var(--ok)'}">${cop(x.due)}</span></div>
+ <div class="acts">${x.due?`<button class="btn ok" data-cob="${m}">${I.check}Cobrar ${many?'toda la mesa ':''}${cop(x.due)}</button>`:''}<button class="btn ${x.due?'soft':''}" data-close-mesa="${m}" ${x.due?'disabled':''}>Cerrar mesa</button></div>${x.due?'<p style="color:var(--mute);font-size:13px;margin:8px 0 0">Para cerrar la mesa primero tiene que estar todo pagado.</p>':''}`:'<p style="color:var(--mute)">Esta mesa está libre.</p>'}`)}
+const STD={nuevo:'Nuevo',cocina:'En la parrilla',camino:'En camino',entregado:'Entregado'};
+const PAYD={efectivo:'Efectivo al recibir',llave:'Llave Bre-B o Nequi',datafono:'Datáfono al recibir'};
+function domis(){const f=filt.domis,os=D.domis.filter(o=>f==='act'?o.st!=='entregado':o.st==='entregado'),n=D.domis.filter(o=>o.st!=='entregado').length;
+ return `${kpis()}<div class="chips"><button data-f="act" aria-pressed="${f==='act'}">Por atender${n?`<span class="cnt">${n}</span>`:''}</button><button data-f="done" aria-pressed="${f==='done'}">Entregados</button></div>
+ <div class="list">${os.length?os.map(o=>{const pay=o.pay==='llave'?(o.paid?'Transferencia recibida':'Transferencia por confirmar'):PAYD[o.pay]+(o.cambio?` · paga con ${cop(o.cambio)} (cambio ${cop(o.cambio-o.total)})`:'');
+  let act='';
+  if(o.st==='nuevo')act=`<button class="btn" data-do="${o.id}">Aceptar, a la parrilla</button>`;
+  else if(o.st==='cocina'){if(o.pay==='llave'&&!o.paid)act+=`<button class="btn warn" data-dpaid="${o.id}">Ya recibí la transferencia</button>`;act+=`<button class="btn" data-do="${o.id}" ${o.pay==='llave'&&!o.paid?'disabled':''}>Despachar domicilio</button>`}
+  else if(o.st==='camino')act=`<button class="btn ok" data-do="${o.id}">${I.check}Entregado y pagado</button>`;
+  return `<article class="card${fresh.has('d'+o.id)&&o.st==='nuevo'?' new':''}"><div class="hd"><div class="mesa dm"><div><small>DOMI</small><b>#${String(o.id).slice(-2)}</b></div></div><div class="who"><b>${esc(o.nom)}</b><small>${esc(o.h)} · ${ago(o.id)}</small></div><span class="st ${o.st==='cocina'?'prep':o.st}">${STD[o.st]}</span></div>
+  <dl class="meta"><dt>Celular</dt><dd>${esc(o.cel)}</dd><dt>Dirección</dt><dd>${esc(o.dir)}, ${esc(o.bar)}${o.ref?' · '+esc(o.ref):''}</dd><dt>Pago</dt><dd>${pay}</dd></dl>
+  ${itemsHTML(o.items)}
+  <div class="tot"><span>Total con domicilio</span><span>${cop(o.total)}</span></div><div class="acts">${act}</div></article>`}).join(''):empty(f==='act'?'Todo al día':'Aún no hay entregados',f==='act'?'Cuando entre un domicilio, te suena y aparece aquí.':'Los domicilios entregados quedan aquí.')}</div>`}
+function outs(){const out=D.out||[];const row=(id,n)=>{const off=out.includes(id);return `<button class="row${off?' off':''}" data-out="${id}" aria-pressed="${off}"><span>${esc(n)}<small>${off?'Agotado':'Disponible'}</small></span><i class="sw"></i></button>`};
+ return `<h2 class="sec" style="margin-top:26px">Agotados<small>${out.length} agotados</small></h2><div class="note">Toca un plato para marcarlo <b>agotado</b> y los clientes dejan de pedirlo al instante. Precios, fotos y platos nuevos los cambiamos nosotros, JC Motion.</div>`+
+ `<div class="grp">Arma tu plato</div>`+CARTA.EXTRA.map(([id,n])=>row(id,n)).join('')+
+ CARTA.CATS.map(([c,cn])=>`<div class="grp">${esc(cn)}</div>`+CARTA.P.filter(p=>p[1]===c).map(p=>row(p[0],p[2])).join('')).join('')}
+function render(){
+ renderTabs();const n=total();document.title=(n?`(${n}) `:'')+'Brasa Mayor App';
+ const q=$('cxQ')&&$('cxQ').value;
+ $('view').innerHTML=tab==='clientes'?'<h2 class="sec">Clientes<small>mesa y domicilio</small></h2>'+JC.ownerView(D):{hoy:()=>AG.hoy(D),pedidos:mesaOrders,mesas:tables,domis,llamados:calls,agotados:()=>AG.invView(D)+outs()}[tab]();
+ if(tab==='clientes'){JC.bindOwner($('view'));if(q){$('cxQ').value=q;$('cxQ').dispatchEvent(new Event('input'))}}
+}
+/* ---------- acciones ---------- */
+$('view').addEventListener('click',e=>{const t=e.target;
+ const ag=t.closest('[data-ag]');if(ag){openAg(ag.dataset.ag);return}
+ const aga=t.closest('[data-aga]');if(aga){agAct(aga);return}
+ if(t.closest('[data-cxg],[data-cxp],[data-cxd]')){load();const m=JC.ownerAct(D,t);if(m){save();toast(m)}return}
+ const mvb=t.closest('[data-mv]');if(mvb){mv=mvb.dataset.mv;render();return}
+ if(HP.act(t)){render();return}
+ const f=t.closest('[data-f]');if(f){filt[tab]=f.dataset.f;render();return}
+ const bo=t.closest('[data-bo]');if(bo){load();const o=D.orders.find(x=>x.id==bo.dataset.bo);if(o){o.st=bo.dataset.to;save();toast(o.st==='listo'?`Mesa ${o.mesa}: le avisamos que va para la mesa`:o.st==='entregado'?`Mesa ${o.mesa}: entregado`:`Mesa ${o.mesa}: en la parrilla`)}return}
+ const pg=t.closest('[data-pg]');if(pg){load();const o=D.orders.find(x=>x.id==pg.dataset.pg);if(o){o.paid=true;save();toast(`Mesa ${o.mesa}: pedido pagado`)}return}
+ const cb=t.closest('[data-cob]');if(cb){cobrar(+cb.dataset.cob,cb.dataset.pid||null);return}
+ const ms=t.closest('[data-mesa]');if(ms){mesaSheet(+ms.dataset.mesa);return}
+ const al=t.closest('[data-al]');if(al){load();const a=D.alerts.find(x=>x.id==al.dataset.al);if(a){a.done=true;save()}return}
+ const dd=t.closest('[data-do]');if(dd){load();const o=D.domis.find(x=>x.id==dd.dataset.do);if(o){const S=['nuevo','cocina','camino','entregado'];o.st=S[S.indexOf(o.st)+1]||o.st;if(o.st==='entregado'){o.paid=true;JC.creditDomi(D,o)}save();toast(`Le avisamos a ${esc(o.nom)}: ${o.st==='cocina'?'en la parrilla':o.st==='camino'?'va en camino':'entregado'}`)}return}
+ const dp=t.closest('[data-dpaid]');if(dp){load();const o=D.domis.find(x=>x.id==dp.dataset.dpaid);if(o){o.paid=true;save()}return}
+ const ou=t.closest('[data-out]');if(ou){load();const out=D.out=D.out||[],i=out.indexOf(ou.dataset.out);i>=0?out.splice(i,1):out.push(ou.dataset.out);save();return}
+});
+function cobrar(m,pid){load();let tot=0;D.orders.forEach(o=>{if(o.mesa===m&&!o.closed&&!o.paid&&(pid==null||who(o)===pid)){o.paid=true;tot+=o.total}});const d=JC.settle(D,m,pid,tot);const cr=JC.credit(D,m,D.orders,pid);
+ const left=D.orders.some(o=>o.mesa===m&&!o.closed&&!o.paid);D.alerts.forEach(a=>{if(a.mesa===m&&a.type==='cuenta'&&(pid==null||!left||a.pid===pid))a.done=true});
+ const nm=pid?JC.nameOf(D,m,pid)||(D.orders.find(o=>who(o)===pid)||{}).quien:'';save();toast(`Mesa ${m}${nm?' · '+esc(nm):''}: cobrado ${cop(tot-d)}${d?' con descuento de '+cop(d):''}${cr.filter(r=>r.ok).length?' · sello sumado':''}`)}
+function cerrar(m){load();const x=mesaInfo(m);if(x.due>0){toast(`La mesa ${m} todavía debe ${cop(x.due)}`);return}
+ if(x.os.length)(D.cierres=D.cierres||[]).unshift({id:Date.now(),mesa:m,h:hora(),desde:x.since,total:x.cons-JC.claims(D,m).reduce((s,c)=>s+(c.used?c.amt:0),0),n:x.os.length});
+ HP.logClose(D,m,D.orders);JC.closeMesa(D,m,x.os);
+ D.orders.forEach(o=>{if(o.mesa===m)o.closed=true});D.alerts.forEach(a=>{if(a.mesa===m)a.done=true});save();toast(`Mesa ${m} cerrada y libre`)}
+/* ---------- hoja y menú ---------- */
+function sheet(h,k){agOpen=k||'';$('sheetIn').innerHTML=h;$('sheet').classList.remove('hide')}
+/* asistentes */
+function openAg(k){load();const st=$('sheet').classList.contains('hide')?0:$('sheetIn').scrollTop;sheet(AG.sheet(k,D),k);if(k==='reservas')BrasaStore.set(KEY,D);renderTabs();$('sheetIn').scrollTop=st||0}
+function agAct(el){load();const sc=$('sheetIn').scrollTop;const r=AG.act(D,el);if(!r)return;save();if(r.msg)toast(esc(r.msg));if(agOpen&&!$('sheet').classList.contains('hide')){$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc}}
+$('sheet').onclick=e=>{if(e.target.id==='sheet'){$('sheet').classList.add('hide');agOpen=''}};
+$('bMenu').onclick=()=>sheet(`<h2>Brasa Mayor App<button class="x" data-close aria-label="Cerrar">×</button></h2>
+ <p style="color:var(--mute);margin:0 0 6px">Para instalarla en otro celular, sin tiendas de apps:</p>
+ <ol><li><b>iPhone:</b> abrir el link en Safari, tocar Compartir y luego Agregar a inicio.</li><li><b>Android:</b> abrir el link en Chrome, tocar el menú ⋮ y luego Instalar app.</li></ol>
+ <p style="color:var(--mute)">Queda con su ícono en la pantalla del celular, igual que cualquier app.</p>
+ <button class="btn" id="pushTest" style="width:100%;margin-top:6px">Mandar un aviso de prueba</button>
+ <button class="btn soft" id="reset" style="width:100%;margin-top:8px">Borrar los datos de prueba</button>`);
+$('sheetIn').addEventListener('click',e=>{const aga=e.target.closest('[data-aga]');if(aga){agAct(aga);return}const agx=e.target.closest('[data-ag]');if(agx){openAg(agx.dataset.ag);return}
+ const c=e.target.closest('[data-cob]');if(c){const m=+c.dataset.cob;cobrar(m,c.dataset.pid||null);mesaSheet(m);return}
+ const cl=e.target.closest('[data-close-mesa]');if(cl){cerrar(+cl.dataset.closeMesa);$('sheet').classList.add('hide');return}
+ if(e.target.closest('[data-close]')){$('sheet').classList.add('hide');return}
+ if(e.target.closest('#pushTest')){pushTest();return}
+ if(e.target.closest('#reset')){D=blank();BrasaStore.set(KEY,D);seedAll();$('sheet').classList.add('hide');render();toast('Listo, demo en ceros')}});
+/* ---------- en vivo ---------- */
+BrasaStore.on(KEY,()=>{load();watch();render();if(agOpen&&!$('sheet').classList.contains('hide')){const sc=$('sheetIn').scrollTop;$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc;return}const sh=$('sheetIn').querySelector('h2');if(!$('sheet').classList.contains('hide')&&sh&&/^Mesa \d+/.test(sh.textContent)){mesaSheet(+sh.textContent.match(/\d+/)[0])}});
+const clock=()=>{$('clock').textContent=new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
+setInterval(()=>{clock();if(!document.hidden&&$('sheet').classList.contains('hide'))render()},30000);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.add('hide')});
+load();
+/* clientes de ejemplo para que la demo no salga vacía */
+const seedAll=()=>{if(AG.seed(D))BrasaStore.set(KEY,D);if(JC.seed(D,[['Marcela','3014567890',7,7,0,312000,2],['Jhon','3127654321',10,10,1,468000,6],['Diana','3158889900',3,3,0,121000,10,'domicilio']]))BrasaStore.set(KEY,D)};watch(true);clock();render();
+BrasaStore.ready(()=>{load();watch(true);seedAll();render()});
+/* ---------- conexión en vivo ---------- */
+BrasaStore.onStatus(s=>{const l=document.querySelector('.live');if(!l)return;l.classList.toggle('off',s==='off');l.lastChild.textContent=s==='off'?'SIN CONEXIÓN':'EN VIVO'});
+/* ---------- avisos con la app cerrada (notificaciones) ---------- */
+const FN=BrasaStore.URL+'/functions/v1/brasa-push';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="#ff6a1a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+let swReg=null,pushOn=false;
+const b64=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const saveSub=sub=>fetch(BrasaStore.URL+'/rest/v1/rpc/push_subscribe',{method:'POST',headers:{apikey:BrasaStore.PK,'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),negocio:BrasaStore.KEY,ua:navigator.userAgent.slice(0,200)})});
+async function pushUI(){const c=$('pushCard');let h='',act='';
+ try{
+  if(isIOS&&!standalone){h=`${BELL}<span><b>Que suene aunque la app esté cerrada</b><small>Instálala primero: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde el ícono y vuelve aquí.</small></span>`;act='ios'}
+  else if(!canPush){h=''}
+  else if(Notification.permission==='denied'){h=`${BELL}<span><b>Los avisos están bloqueados</b><small>Actívalos en Ajustes del celular, Notificaciones, Brasa Mayor.</small></span>`;act='denied'}
+  else{const sub=swReg&&await swReg.pushManager.getSubscription();
+   if(sub&&Notification.permission==='granted'){pushOn=true;saveSub(sub).catch(()=>{})}
+   else{h=`${BELL}<span><b>Activar avisos con la app cerrada</b><small>Te suena cada pedido, cuando piden la cuenta, cuando se va una mesa, cuando un cliente deja sus datos y si el local se llena.</small></span>`;act='on'}}
+ }catch(e){}
+ c.innerHTML=h;c.dataset.act=act;c.classList.toggle('hide',!h)}
+async function activar(){
+ try{const p=await Notification.requestPermission();
+  if(p!=='granted'){toast('No se activaron los avisos');pushUI();return}
+  const reg=swReg||await navigator.serviceWorker.ready;
+  const {vapid}=await (await fetch(FN)).json();
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(vapid)});
+  const r=await saveSub(sub);if(!r.ok)throw new Error('guardar '+r.status);
+  pushOn=true;if(!sound)setSound(true);
+  await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,endpoint:sub.endpoint})});
+  toast('Listo: los avisos te van a sonar aunque cierres la app');
+ }catch(e){console.error(e);toast('No se pudieron activar los avisos. Revisa el internet e intenta otra vez.')}
+ pushUI()}
+async function pushTest(){
+ if(!pushOn){$('sheet').classList.add('hide');if($('pushCard').dataset.act==='on')activar();else{pushUI();toast('Primero activa los avisos')}return}
+ try{const reg=swReg||await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,endpoint:sub.endpoint})});
+  toast('Aviso enviado. Cierra la app y mira cómo llega.')}catch(e){toast('No se pudo mandar el aviso de prueba')}}
+$('pushCard').onclick=()=>{const a=$('pushCard').dataset.act;if(a==='on')activar();else if(a==='ios')sheet(`<h2>Instala la app<button class="x" data-close aria-label="Cerrar">×</button></h2><ol><li>Abre este link en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadro con la flecha).</li><li>Toca <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li><li>Abre <b>Brasa Mayor</b> desde el ícono y toca <b>Activar avisos</b>.</li></ol><p style="color:var(--mute)">El iPhone solo deja sonar los avisos con la app cerrada cuando está instalada así.</p>`)};
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;pushUI()}).catch(()=>pushUI());
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.tab&&TABS.some(t=>t[0]===d.tab)){tab=d.tab;$('sheet').classList.add('hide');render();scrollTo(0,0)}});
+}else pushUI();
+{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render()}}
+
+}
+</script>
+</body>
+</html>
