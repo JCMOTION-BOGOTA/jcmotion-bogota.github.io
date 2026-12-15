@@ -338,7 +338,7 @@ function cerrar(m){load();const x=mesaInfo(m);if(x.due>0){toast(`La mesa ${m} to
 function sheet(h,k){agOpen=k||'';$('sheetIn').innerHTML=h;$('sheet').classList.remove('hide')}
 /* asistentes */
 function openAg(k){load();const st=$('sheet').classList.contains('hide')?0:$('sheetIn').scrollTop;sheet(AG.sheet(k,D),k);if(k==='reservas')BrasaStore.set(KEY,D);renderTabs();$('sheetIn').scrollTop=st||0}
-function agAct(el){load();const sc=$('sheetIn').scrollTop;const r=AG.act(D,el);if(!r)return;save();if(r.msg)toast(esc(r.msg));if(agOpen&&!$('sheet').classList.contains('hide')){$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc}}
+function agAct(el){load();const sc=$('sheetIn').scrollTop;const r=AG.act(D,el);if(!r)return;if(r.sheet){sheet(r.sheet);return}if(!r.nosave)save();if(r.msg)toast(esc(r.msg));if(r.close){$('sheet').classList.add('hide');agOpen='';render();return}if(r.nosave)return;if(agOpen&&!$('sheet').classList.contains('hide')){$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc}}
 $('sheet').onclick=e=>{if(e.target.id==='sheet'){$('sheet').classList.add('hide');agOpen=''}};
 $('bMenu').onclick=()=>sheet(`<h2>Brasa Mayor App<button class="x" data-close aria-label="Cerrar">×</button></h2>
  <p style="color:var(--mute);margin:0 0 6px">Para instalarla en otro celular, sin tiendas de apps:</p>
@@ -359,7 +359,7 @@ setInterval(()=>{clock();if(!document.hidden&&$('sheet').classList.contains('hid
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.add('hide')});
 load();
 /* clientes de ejemplo para que la demo no salga vacía */
-const seedAll=()=>{if(AG.seed(D))BrasaStore.set(KEY,D);if(JC.seed(D,[['Marcela','3014567890',7,7,0,312000,2],['Jhon','3127654321',10,10,1,468000,6],['Diana','3158889900',3,3,0,121000,10,'domicilio']]))BrasaStore.set(KEY,D)};watch(true);clock();render();
+const seedAll=()=>{if(AG.seed(D))BrasaStore.set(KEY,D);if(!D.ag||!D.ag.bod){AG.stock(D);BrasaStore.set(KEY,D)}if(JC.seed(D,[['Marcela','3014567890',7,7,0,312000,2],['Jhon','3127654321',10,10,1,468000,6],['Diana','3158889900',3,3,0,121000,10,'domicilio']]))BrasaStore.set(KEY,D)};watch(true);clock();render();
 BrasaStore.ready(()=>{load();watch(true);seedAll();render()});
 /* ---------- conexión en vivo ---------- */
 BrasaStore.onStatus(s=>{const l=document.querySelector('.live');if(!l)return;l.classList.toggle('off',s==='off');l.lastChild.textContent=s==='off'?'SIN CONEXIÓN':'EN VIVO'});

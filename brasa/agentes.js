@@ -35,15 +35,32 @@ A.reservar=(S,{nom,tel,pers,fecha,hora,oca,src})=>{A.ensure(S);const mesa=A.asig
 A.resOf=(S,mesa)=>{const d=hoyS();return (S.reservas||[]).filter(r=>r.fecha===d&&r.mesa===mesa&&['confirmada','esperando','ofrecida','sin'].includes(r.st)).sort((a,b)=>mins(a.hora)-mins(b.hora))[0]||null};
 A.resenar=(S,{n,stars,txt,mesa,src})=>{A.ensure(S);const v={id:Date.now(),n:n||'Cliente',stars,txt:txt||'',mesa:mesa||'',src:src||'mesa',pub:'',at:Date.now(),resp:false};S.resenas.unshift(v);return v};
 
-/* ---------- inventario ---------- */
+/* ---------- inventario real: bodega, recetas, compras y pedido al proveedor ---------- */
+// Valores de arranque (se usan una sola vez; luego el dueño los cuenta y los cambia)
 const ING=[['res','Carne de res','kg',40,.82],['pollo','Pollo','kg',30,.16],['cerdo','Cerdo y costilla','kg',25,.64],['criolla','Papa criolla','kg',20,.45],['aguacate','Aguacate','und',50,.22],['arepa','Arepas','und',120,.7],['platano','Plátano maduro','und',60,.58]];
 const REC={c1:{res:.3,criolla:.15,arepa:1},c2:{res:.35},c3:{cerdo:.5},c4:{pollo:.35,platano:1},c5:{res:.4,cerdo:.3,pollo:.3,criolla:.4,arepa:4,aguacate:1},a1:{res:.2},a2:{res:.2},t1:{res:.15,cerdo:.2,aguacate:.5,platano:1,arepa:1},t2:{pollo:.25,aguacate:.5},t3:{res:.3},e1:{cerdo:.2,arepa:2},e2:{platano:2},e3:{res:.1}};
-const recOf=i=>REC[i.id]||(/hamburguesa/i.test(i.n||'')?{res:.18}:/carne/i.test(i.n||'')?{res:.3,criolla:.15}:null);
-A.stock=S=>{A.ensure(S);const iv=S.ag.inv,used={};const since=iv.since||0;
- [...(S.orders||[]),...(S.domis||[])].forEach(o=>{if((+o.id||0)<since)return;(o.items||[]).forEach(i=>{const r=recOf(i);if(r)for(const k in r)used[k]=(used[k]||0)+r[k]*(i.q||1)})});
- return ING.map(([k,n,u,cp,lv0])=>{const base=iv.lv[k]!=null?iv.lv[k]:lv0;const lv=Math.max(0,base-(used[k]||0)/cp);return {k,n,u,cap:cp,lv,used:used[k]||0,falta:Math.max(0,Math.round(cp*(1-lv)))}})};
-const bajos=S=>A.stock(S).filter(x=>x.lv<.25);
-const platosDe=k=>Object.keys(REC).filter(id=>REC[id][k]);
+const PROV_TEL='573203101817';
+const UNI=['kg','lb','g','und','lt','paquete','caja'];
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const qf=n=>(Math.round(n*100)/100).toLocaleString('es-CO',{maximumFractionDigits:2});
+const bod=S=>{A.ensure(S);const g=S.ag;if(!g.bod){const now=Date.now();
+  g.bod={items:ING.map(([k,n,u,cp,lv])=>({id:k,k,n,u,base:Math.round(cp*lv*10)/10,at:now,min:Math.round(cp*.25*10)/10,full:cp})),rec:JSON.parse(JSON.stringify(REC)),compras:[],prov:{n:'Proveedor',tel:PROV_TEL,st:'',at:0,list:[]},counted:false}}
+ const b=g.bod;b.items=b.items||[];b.items.forEach(x=>{if(x.id==null)x.id=x.k});b.rec=b.rec||{};b.compras=b.compras||[];b.prov=b.prov||{n:'Proveedor',tel:PROV_TEL,st:'',at:0,list:[]};return b};
+const recOf=(b,i)=>b.rec[i.id]||(/hamburguesa/i.test(i.n||'')&&b.items.some(x=>x.k==='res')?{res:.18}:/carne/i.test(i.n||'')&&!i.id&&b.items.some(x=>x.k==='res')?{res:.3,criolla:.15}:null);
+A.stock=S=>{const b=bod(S),os=[...(S.orders||[]),...(S.domis||[])];
+ return b.items.map(it=>{let used=0,buy=0;
+  os.forEach(o=>{if((+o.id||0)<=it.at)return;(o.items||[]).forEach(i=>{const r=recOf(b,i);if(r&&r[it.k])used+=r[it.k]*(i.q||1)})});
+  b.compras.forEach(c=>{if(c.at>it.at&&c.lines&&c.lines[it.k])buy+=c.lines[it.k]});
+  const qty=Math.max(0,it.base+buy-used),full=it.full||Math.max(it.base,1);
+  return {k:it.k,n:it.n,u:it.u,qty,min:it.min,full,used,lv:Math.min(1,qty/full),bajo:qty<=it.min,falta:Math.max(0,Math.ceil(full-qty))}})};
+const bajos=S=>A.stock(S).filter(x=>x.bajo);
+const platosDe=(S,k)=>{const r=bod(S).rec;return Object.keys(r).filter(id=>r[id][k])};
+const provList=S=>{const b=bod(S);return b.prov.st==='enviado'?b.prov.list:bajos(S).filter(x=>x.falta>0).map(x=>[x.k,x.falta])};
+const nomK=(S,k)=>{const it=bod(S).items.find(x=>x.k===k);return it?[it.n,it.u]:[k,'']};
+const waTxt=S=>{const b=bod(S),l=provList(S);return `Hola${b.prov.n&&b.prov.n!=='Proveedor'?' '+b.prov.n:''}, le escribo de ${A.cfg.negocio||'Brasa Mayor'}. Le hago el siguiente pedido:\n\n${l.map(([k,q])=>{const [n,u]=nomK(S,k);return `• ${n}: ${qf(q)} ${u}`}).join('\n')}\n\n¿Me confirma para cuándo llega? Gracias.`};
+const waUrl=S=>`https://wa.me/${String(bod(S).prov.tel||PROV_TEL).replace(/\D/g,'')}?text=${encodeURIComponent(waTxt(S))}`;
+const telTxt=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^57(?=3\d{9}$)/,'');return d.length===10?`${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`:d};
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 
 /* ---------- turnos ---------- */
 const STAFF=[['Ana','Parrilla',[1,1,0,1,1,1,1]],['Luis','Mesero',[1,1,1,0,1,1,1]],['Sara','Caja',[1,0,1,1,1,1,1]],['Juan','Mesero',[0,1,1,1,1,1,1]],['Kevin','Mesero de refuerzo',[0,0,0,0,1,0,1]]];
@@ -73,7 +90,7 @@ A.cosas=S=>{A.ensure(S);const d=hoyS(),out=[];
  nuevas.slice(0,2).forEach(r=>out.push(['reservas',`Nueva reserva: ${r.nom}, ${r.pers} ${r.pers===1?'persona':'personas'}`,r.mesa?`Mesa ${r.mesa} · ${r.fecha===d?'hoy':fechaTxt(r.fecha)} ${r.hora}`:'Sin mesa libre: quedó en lista de espera']));
  const sin=S.reservas.filter(r=>r.fecha===d&&r.st==='sin');if(sin.length)out.push(['inasistencias',`${sin[0].nom} no confirmó su reserva`,`Mesa ${sin[0].mesa} · ${sin[0].hora}. Puedes liberarla y ofrecerla.`]);
  const of=S.reservas.filter(r=>r.st==='ofrecida');if(of.length)out.push(['inasistencias',`Mesa ofrecida a ${of[0].nom}`,'Marca si aceptó la mesa que se liberó.']);
- const b=bajos(S);if(b.length&&S.ag.prov.st!=='aprobado')out.push(['inventario','Aprobar pedido al proveedor',b.map(x=>`${x.n} ${x.falta} ${x.u}`).join(' · ')]);
+ {const pl=provList(S);if(pl.length&&bod(S).prov.st!=='enviado')out.push(['inventario','Pedir al proveedor por WhatsApp',pl.map(([k,q])=>{const [n,u]=nomK(S,k);return `${n} ${qf(q)} ${u}`}).join(' · ')])}
  const neg=S.resenas.filter(v=>v.stars<=3&&!v.resp);if(neg.length)out.push(['resenas',`Responder reseña de ${neg[0].stars}★`,`${neg[0].n}: “${neg[0].txt.slice(0,60)}”`]);
  const inc=Object.values(S.ag.inc).filter(c=>!c.ok);if(inc.length)out.push(['turnos',`${inc[0].p} no viene el ${DIASL[inc[0].d]}`,inc[0].cover?`${inc[0].cover} puede cubrir el turno`:'Nadie libre: busca refuerzo']);
  if(!S.ag.promo.sent)out.push(['promos','Promo del martes lista para enviar','Los martes llegan 48 % menos clientes']);
@@ -111,7 +128,7 @@ function mini(k,S){const c=COL[k];
  if(k==='inasistencias')return `<div class="ag-ml r"><i style="width:70%;background:#3ecf6e"></i><i style="width:70%;background:#3ecf6e"></i><i style="width:70%;background:${S.reservas.some(r=>r.st==='sin')?'#ff4d5e':'#3ecf6e'}"></i></div>`;
  if(k==='resenas'){const v=prom(S);return `<div class="ag-big">${v.toFixed(1).replace('.',',')}</div>${stars(Math.round(v))}`}
  if(k==='promos')return `<div class="ag-mb">${[62,32,58,66,88,120,134].map((v,i)=>`<i style="height:${v/134*100}%;background:${i===1?'#ff4d5e':c}"></i>`).join('')}</div>`;
- if(k==='inventario')return `<div class="ag-ml">${A.stock(S).slice(0,4).map(x=>`<i style="width:${Math.max(6,x.lv*100)}%;background:${x.lv<.25?'#ff4d5e':c}"></i>`).join('')}</div>`;
+ if(k==='inventario')return `<div class="ag-ml">${A.stock(S).slice(0,4).map(x=>`<i style="width:${Math.max(6,x.lv*100)}%;background:${x.bajo?'#ff4d5e':c}"></i>`).join('')}</div>`;
  if(k==='turnos')return `<div class="ag-mt">${STAFF.slice(0,4).map(s=>s[2].map(w=>`<i style="${w?`background:${c}`:''}"></i>`).join('')).join('')}</div>`;
  return `<div class="ag-mp"><b>${S.reservas.filter(r=>r.fecha===hoyS()&&vivas(r)).length}</b><b>${(S.orders||[]).length+(S.domis||[]).length}</b><b class="g">${cop(ventas(S)).replace('$','$')}</b></div>`}
 const prom=S=>{const L=S.resenas;const base=4.8*312;const sum=base+L.filter(v=>!v.demo).reduce((s,v)=>s+v.stars,0);return sum/(312+L.filter(v=>!v.demo).length)};
@@ -193,14 +210,36 @@ SH.promos=S=>{const W=[62,32,58,66,88,120,134],aud=214+Object.values(S.clients||
  win(`Difusión · ${aud} clientes frecuentes`,'',`<div class="ag-chat"><p class="out ${S.ag.promo.sent?'ok':''}">${esc(txt)}</p></div>${S.ag.promo.sent?`<p class="ag-sent">${IC.check} Enviada · ${new Date(S.ag.promo.sent).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</p>`:`<div class="ag-acts"><button class="btn" data-aga="promo">Enviar a ${aud} clientes</button></div>`}`)+
  `<p class="ag-tip">Solo le llega a quien marcó la casilla de autorización al dejar su WhatsApp. ${aud-214?`${aud-214} de esta demo y `:''}214 de ejemplo.</p>`};
 
-A.invView=S=>{const st=A.stock(S),b=st.filter(x=>x.lv<.25),cero=st.filter(x=>x.lv<=0);
+A.invView=S=>{const b=bod(S),st=A.stock(S),lo=st.filter(x=>x.bajo),cero=st.filter(x=>x.qty<=0),pl=provList(S),sent=b.prov.st==='enviado';
  return `<h2 class="sec">Inventario<small>se descuenta con cada pedido</small></h2>`+
- win('Inventario · pedidos de hoy','Automático',`<div class="ag-inv">${st.map(x=>`<div><span>${esc(x.n)}</span><i><b style="width:${Math.max(2,x.lv*100)}%;${x.lv<.25?'background:linear-gradient(90deg,#c2283a,#ff4d5e)':''}"></b></i><em class="${x.lv<.25?'bad':''}">${Math.round(x.lv*100)}%</em></div>`).join('')}</div>`)+
- (b.length||S.ag.prov.st?`<div class="ag-prov"><p class="ag-pt">Pedido al proveedor</p><small>Distribuidora La Sabana ${EJ}</small><ul>${(S.ag.prov.st?S.ag.prov.list:b.map(x=>[x.n,x.falta,x.u])).map(([n,q,u])=>`<li>${esc(n)} · ${q} ${u}</li>`).join('')}</ul>
-  ${S.ag.prov.st==='aprobado'?`<p class="ag-sent dark">${IC.check} Aprobado. Llega mañana 7:00 a. m.</p><button class="ag-pb" data-aga="llego">Ya llegó el pedido</button>`:`<button class="ag-pb" data-aga="aprobar">Aprobar</button>`}</div>`:'')+
- (cero.length?`<div class="note"><b>Se acabó: ${cero.map(x=>esc(x.n)).join(', ')}.</b> <button class="btn warn" style="margin-top:8px;width:100%" data-aga="agot" data-k="${cero.map(x=>x.k).join(',')}">Marcar agotados los platos que lo llevan</button></div>`:'')+
- `<p class="ag-tip">Cada plato que se vende descuenta lo que lleva (por ejemplo, la pechuga gasta pollo y plátano). Cuando algo baja del 25 % te propone el pedido al proveedor. Pruébalo pidiendo platos desde la carta.</p>`};
-SH.inventario=S=>head('inventario','Lleva la cuenta de lo que queda en la bodega y te arma el pedido al proveedor para que solo lo apruebes.')+A.invView(S).replace(/^<h2 class="sec">.*?<\/h2>/,'');
+ (!b.counted?`<div class="note"><b>Primero cuenta tu bodega.</b> Toca cada ingrediente y pon cuánto tienes hoy. Desde ahí, cada plato que se venda lo descuenta solo.</div>`:'')+
+ win('Tu bodega · en vivo',`${st.length} ingredientes`,`<div class="ag-inv">${st.map(x=>`<button class="ag-ir" data-aga="inv-ed" data-k="${esc(x.k)}" aria-label="Editar ${esc(x.n)}"><span>${esc(x.n)}<small>${qf(x.qty)} ${esc(x.u)}${x.bajo?' · pedir':''}</small></span><i><b style="width:${Math.max(2,x.lv*100)}%;${x.bajo?'background:linear-gradient(90deg,#c2283a,#ff4d5e)':''}"></b></i><em class="${x.bajo?'bad':''}">${Math.round(x.lv*100)}%</em></button>`).join('')}</div>
+  <div class="ag-ib"><button data-aga="inv-ed" data-k="">+ Ingrediente</button><button data-aga="inv-buy">Registrar compra</button><button data-aga="inv-rec">Recetas</button></div>`)+
+ (pl.length||sent?`<div class="ag-prov"><p class="ag-pt">Pedido al proveedor</p><small>${esc(b.prov.n||'Proveedor')} · WhatsApp ${esc(telTxt(b.prov.tel))} <button class="ag-lk" data-aga="inv-prov">Cambiar</button></small><ul>${pl.map(([k,q])=>{const [n,u]=nomK(S,k);return `<li>${esc(n)} · ${qf(q)} ${esc(u)}</li>`}).join('')}</ul>
+  ${sent?`<p class="ag-sent dark">${IC.check} Enviado por WhatsApp · ${new Date(b.prov.at).toLocaleString('es-CO',{weekday:'short',hour:'numeric',minute:'2-digit'})}</p><button class="ag-pb" data-aga="inv-arrive">Llegó el pedido</button><button class="ag-lk" style="margin-top:8px" data-aga="inv-cancel">Cancelar este pedido</button>`
+  :`<a class="ag-pb" href="${esc(waUrl(S))}" target="_blank" rel="noopener" data-aga="inv-send">Enviar pedido por WhatsApp</a><p class="ag-lk2">Se abre WhatsApp con el pedido escrito. Tú lo revisas y lo envías.</p>`}</div>`:'')+
+ (cero.length?`<div class="note"><b>Se acabó: ${cero.map(x=>esc(x.n)).join(', ')}.</b> <button class="btn warn" style="margin-top:8px;width:100%" data-aga="agot" data-k="${cero.map(x=>esc(x.k)).join(',')}">Marcar agotados los platos que lo llevan</button></div>`:'')+
+ `<p class="ag-tip">Cada plato que se vende descuenta lo que dice su receta. Cuando un ingrediente llega a tu mínimo, te arma el pedido al proveedor. Cuando llega la mercancía, toca <b>Llegó el pedido</b> y se suma a la bodega.</p>`};
+SH.inventario=S=>head('inventario','Lleva la cuenta de lo que queda en la bodega y te arma el pedido al proveedor por WhatsApp.')+A.invView(S).replace(/^<h2 class="sec">.*?<\/h2>/,'');
+/* hojas del inventario */
+const X='<button class="x" data-close aria-label="Cerrar">×</button>';
+const fld=(id,lb,v,attrs)=>`<label class="ag-fl" for="${id}">${lb}<input id="${id}" value="${esc(v)}" ${attrs||'inputmode="decimal"'}></label>`;
+A.invSheet=(S,kind,arg)=>{const b=bod(S),st=A.stock(S);
+ if(kind==='ed'){const it=b.items.find(x=>x.k===arg),s=st.find(x=>x.k===arg);
+  return `<h2>${it?esc(it.n):'Nuevo ingrediente'}${X}</h2><div class="ag-form">${fld('ivN','Nombre',it?it.n:'','autocomplete="off" maxlength="40"')}
+  <label class="ag-fl" for="ivU">Unidad<select id="ivU">${UNI.map(u=>`<option ${it&&it.u===u?'selected':''}>${u}</option>`).join('')}</select></label>
+  ${fld('ivQ','Lo que tienes hoy',s?qf(s.qty):'')}${fld('ivM','Avísame cuando quede',it?qf(it.min):'')}${fld('ivF','Bodega llena',it?qf(it.full):'')}
+  <p class="ag-lk2">Lo que tienes hoy es tu conteo: desde ahora se descuenta con cada pedido.</p>
+  <button class="btn" data-aga="inv-save" data-k="${it?esc(it.k):''}">Guardar</button>${it?`<button class="btn soft" data-aga="inv-del" data-k="${esc(it.k)}">Quitar este ingrediente</button>`:''}</div>`}
+ if(kind==='buy'){const pre={};if(arg==='prov')(b.prov.list||[]).forEach(([k,q])=>pre[k]=q);
+  return `<h2>${arg==='prov'?'Llegó el pedido':'Registrar compra'}${X}</h2><p class="ag-sub">Pon cuánto llegó de cada cosa. Se suma a lo que tienes.</p><div class="ag-form">${b.items.map(it=>fld('ivB-'+it.k,`${esc(it.n)} <small>(${esc(it.u)})</small>`,pre[it.k]!=null?qf(pre[it.k]):'','inputmode="decimal" placeholder="0"')).join('')}
+  <button class="btn" data-aga="inv-buy-save" data-src="${arg==='prov'?'prov':''}">Sumar a la bodega</button></div>`}
+ if(kind==='rec'){const P=(window.BM_CARTA&&BM_CARTA.P)||[];
+  return `<h2>Recetas${X}</h2><p class="ag-sub">Cuánto gasta cada plato de cada ingrediente. Deja vacío lo que no lleva.</p><div class="ag-form">${P.filter(p=>p[1]!=='bebida').map(p=>{const r=b.rec[p[0]]||{};const n=Object.keys(r).length;
+   return `<details class="ag-rd"><summary>${esc(p[2])}<small>${n?n+' ingrediente'+(n>1?'s':''):'sin receta'}</small></summary>${b.items.map(it=>fld(`ivR-${p[0]}-${it.k}`,`${esc(it.n)} <small>(${esc(it.u)})</small>`,r[it.k]!=null?qf(r[it.k]):'','inputmode="decimal" placeholder="0"')).join('')}</details>`}).join('')}
+  <button class="btn" data-aga="inv-rec-save">Guardar recetas</button></div>`}
+ if(kind==='prov')return `<h2>Tu proveedor${X}</h2><div class="ag-form">${fld('ivPN','Nombre',b.prov.n||'','autocomplete="off" maxlength="40"')}${fld('ivPT','WhatsApp',telTxt(b.prov.tel),'inputmode="tel" autocomplete="off"')}<p class="ag-lk2">A este número se abre el pedido en WhatsApp.</p><button class="btn" data-aga="inv-prov-save">Guardar</button></div>`;
+ return ''};
 
 SH.turnos=S=>{const inc=S.ag.inc,td=dow();
  return head('turnos','Arma los turnos de la semana pensando en las horas pico y cubre las incapacidades solo.')+
@@ -234,8 +273,35 @@ A.act=(S,el)=>{A.ensure(S);const a=el.dataset.aga,id=el.dataset.id,r=S.reservas.
  case 'ext':{const o=S.ag.ext.find(x=>x.id===id);if(o){o.st='cocina';return {msg:'Pedido a la parrilla'}}break}
  case 'resp':{const v=S.resenas.find(x=>String(x.id)===String(id));if(v){v.resp=true;return {msg:`Reseña de ${v.n} respondida`}}break}
  case 'promo':S.ag.promo.sent=Date.now();return {msg:'Promo lista. En la versión real sale por WhatsApp'};
+ case 'inv-ed':return {sheet:A.invSheet(S,'ed',el.dataset.k||''),nosave:true};
+ case 'inv-buy':return {sheet:A.invSheet(S,'buy'),nosave:true};
+ case 'inv-arrive':return {sheet:A.invSheet(S,'buy','prov'),nosave:true};
+ case 'inv-rec':return {sheet:A.invSheet(S,'rec'),nosave:true};
+ case 'inv-prov':return {sheet:A.invSheet(S,'prov'),nosave:true};
+ case 'inv-save':{const b=bod(S),k=el.dataset.k,n=val('ivN').trim(),u=val('ivU')||'kg',q=num(val('ivQ')),mn=num(val('ivM')),fu=num(val('ivF'));
+  if(!n)return {msg:'Ponle nombre al ingrediente',nosave:true};if(!(q>=0))return {msg:'Escribe cuánto tienes hoy (puede ser 0)',nosave:true};
+  const now=Date.now();let it=b.items.find(x=>x.k===k);
+  if(!it){const nk='i'+now.toString(36);it={id:nk,k:nk,n,u,base:q,at:now,min:0,full:0};b.items.push(it)}
+  const cur=(A.stock(S).find(x=>x.k===it.k)||{}).qty;
+  it.n=n;it.u=u;if(cur==null||Math.abs(cur-q)>1e-6||it.at===now){it.base=q;it.at=now}
+  it.full=fu>0?fu:Math.max(q,it.full||0,1);it.min=mn>=0?mn:Math.round(it.full*.25*10)/10;b.counted=true;
+  return {msg:`${n}: ${qf(q)} ${u}`,close:true}}
+ case 'inv-del':{const b=bod(S),k=el.dataset.k,it=b.items.find(x=>x.k===k);if(!it)return null;
+  if(el.dataset.ok!=='1'){el.dataset.ok='1';el.textContent='Toca otra vez para quitarlo';return {nosave:true}}
+  b.items=b.items.filter(x=>x.k!==k);Object.values(b.rec).forEach(r=>delete r[k]);return {msg:`Quitamos ${it.n}`,close:true}}
+ case 'inv-buy-save':{const b=bod(S),lines={};let n=0;b.items.forEach(it=>{const q=num(val('ivB-'+it.k));if(q>0){lines[it.k]=q;n++}});
+  if(!n)return {msg:'Escribe cuánto llegó de al menos una cosa',nosave:true};
+  const now=Date.now();b.compras.unshift({id:now,at:now,lines});if(b.compras.length>300)b.compras.length=300;
+  if(el.dataset.src==='prov')b.prov=Object.assign({},b.prov,{st:'',at:0,list:[]});
+  return {msg:`Sumamos ${n} ${n===1?'cosa':'cosas'} a la bodega`,close:true}}
+ case 'inv-rec-save':{const b=bod(S),P=(window.BM_CARTA&&BM_CARTA.P)||[];P.filter(p=>p[1]!=='bebida').forEach(p=>{const r={};b.items.forEach(it=>{const q=num(val(`ivR-${p[0]}-${it.k}`));if(q>0)r[it.k]=q});if(Object.keys(r).length)b.rec[p[0]]=r;else delete b.rec[p[0]]});
+  return {msg:'Recetas guardadas',close:true}}
+ case 'inv-prov-save':{const b=bod(S);let t=val('ivPT').replace(/\D/g,'');if(t.length===10&&t[0]==='3')t='57'+t;
+  if(t.length<10)return {msg:'Revisa el número de WhatsApp',nosave:true};b.prov=Object.assign({},b.prov,{n:val('ivPN').trim()||'Proveedor',tel:t});return {msg:'Proveedor guardado',close:true}}
+ case 'inv-send':{const b=bod(S),l=provList(S);if(!l.length)return null;b.prov=Object.assign({},b.prov,{st:'enviado',at:Date.now(),list:l});return {msg:'Abriendo WhatsApp con el pedido'}}
+ case 'inv-cancel':{const b=bod(S);b.prov=Object.assign({},b.prov,{st:'',at:0,list:[]});return {msg:'Pedido cancelado'}}
  case 'aprobar':{const b=bajos(S);S.ag.prov={st:'aprobado',at:Date.now(),list:b.map(x=>[x.n,x.falta,x.u])};return {msg:'Pedido al proveedor aprobado'}}
- case 'agot':{const ks=(el.dataset.k||'').split(',');S.out=S.out||[];ks.forEach(k=>platosDe(k).forEach(p=>{if(!S.out.includes(p))S.out.push(p)}));return {msg:'Platos marcados agotados'}}
+ case 'agot':{const ks=(el.dataset.k||'').split(',');S.out=S.out||[];ks.forEach(k=>platosDe(S,k).forEach(p=>{if(!S.out.includes(p))S.out.push(p)}));return {msg:'Platos marcados agotados'}}
  case 'inc':{const p=el.dataset.p,dd=+el.dataset.d,key=p+'-'+dd;if(S.ag.inc[key]){delete S.ag.inc[key];return {msg:`${p} vuelve al turno del ${DIASL[dd]}`}}
   if(!works(p,dd))return {msg:`${p} descansa el ${DIASL[dd]}`};const c=cubre(S,p,dd);S.ag.inc[key]={p,d:dd,cover:c,ok:false};return {msg:c?`${c} cubre a ${p} el ${DIASL[dd]}`:`Nadie libre el ${DIASL[dd]}`}}
  case 'incok':{const c=S.ag.inc[el.dataset.k];if(c){c.ok=true;return {msg:`Le avisamos a ${c.cover}`}}break}
@@ -353,6 +419,16 @@ A.css=()=>{if(document.getElementById('agCss'))return;const s=document.createEle
 .ag-prov{margin:10px 0;padding:16px;border-radius:18px;background:linear-gradient(160deg,#f4ead8,#e6d6bb);color:#2a1d12;box-shadow:0 20px 40px -20px #000,inset 0 1px 0 #fff}
 .ag-pt{margin:0;font:400 24px/1.1 "Instrument Serif",Georgia,serif}.ag-prov small{color:#6b5a4a;font-size:12px}.ag-prov small .ag-ej{background:#0000001a;color:#6b5a4a}
 .ag-prov ul{margin:8px 0 12px;padding-left:18px;font-weight:600}
+.ag-inv>.ag-ir{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 42px;align-items:center;gap:10px;padding:9px 0;width:100%;text-align:left;border-bottom:1px solid #ffffff0d;min-height:44px}
+.ag-inv>.ag-ir:last-child{border-bottom:0}.ag-inv span small{display:block;color:#bfae98;font-weight:600;font-size:12px}
+.ag-ib{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ag-ib button{flex:1 1 30%;min-height:44px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff1a;font-weight:800;font-size:14px}
+a.ag-pb{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ag-lk{background:none;border:0;padding:4px 0;font-weight:800;text-decoration:underline;color:inherit;font-size:13px;min-height:32px}
+.ag-lk2{margin:8px 0 0;font-size:13px;color:#6b5a4a}.ag-form .ag-lk2{color:#bfae98}
+.ag-form{display:grid;gap:10px}.ag-form .btn{width:100%}
+.ag-fl{display:grid;gap:4px;font-weight:700;font-size:14px}.ag-fl small{color:#bfae98;font-weight:500}
+.ag-fl input,.ag-fl select{min-height:46px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff0d;padding:0 12px;font-size:16px;color:inherit}
+.ag-rd{border:1px solid #ffffff1a;border-radius:14px;padding:0 12px}.ag-rd summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;cursor:pointer}.ag-rd summary small{color:#bfae98;font-weight:600}.ag-rd[open]{padding-bottom:12px}.ag-rd .ag-fl{margin-top:8px}
 .ag-pb{min-height:46px;padding:0 22px;border-radius:999px;background:#1d1612;color:#f6ebdc;font-weight:800}
 .ag-tg{display:grid;grid-template-columns:78px repeat(7,minmax(0,1fr));gap:4px;align-items:center}
 .ag-tg>b{text-align:center;font-size:12px;color:#9c8b77;padding:4px 0;border-radius:8px}.ag-tg>b.pk{color:#ffcf7a;background:#ffb34714;box-shadow:inset 0 0 0 1px #ffb34755}.ag-tg>b.td{text-decoration:underline}
