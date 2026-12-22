@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Villa Temu">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Villa Temu · tecnología, hogar y tendencias</title>
+<meta name="theme-color" content="#141114">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141114;--card:#1d191d;--card2:#262126;--ink:#fff5ee;--soft:#c2b3ab;--or:#E45E3C;--or2:#FF8A4C;--sol:#ffb23d;--line:#fff5ee17;--spring:cubic-bezier(.2,1.5,.4,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(80% 45% at 85% 0,#5a2316,transparent 70%),radial-gradient(60% 40% at 0 40%,#3b1a12,transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+.w{max-width:980px;margin:0 auto;padding:0 16px}
+/* barra de arriba con el logo que brilla */
+header{position:sticky;top:0;z-index:30;background:#141114d9;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:10px;min-height:64px}
+.marca{position:relative;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:16px;background:linear-gradient(180deg,#EC6A47,#E45E3C 55%,#D9532F);box-shadow:0 4px 0 #9c3a1f,0 10px 24px -8px #E45E3Caa;overflow:hidden;animation:late 3.2s ease-in-out infinite}
+.marca svg{width:30px;height:30px}.marca b{font:800 15px/.95 'Bricolage Grotesque';color:#fff;letter-spacing:.02em}
+.marca::after{content:"";position:absolute;top:-10px;bottom:-10px;width:40px;left:-60px;background:linear-gradient(90deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:brillo 3.2s ease-in-out infinite}
+@keyframes brillo{0%,55%{left:-60px}85%,100%{left:120%}}@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+header .mis{margin-left:auto;min-height:44px;padding:0 14px;border-radius:14px;background:var(--card2);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+.demo{background:#ffb23d;color:#2b1407;text-align:center;font-weight:800;font-size:12.5px;padding:5px 10px}
+/* héroe con productos girando en 3D */
+.hero{padding:22px 0 8px;text-align:center}
+.hero h1{font-size:clamp(40px,11vw,86px);font-weight:800}
+.hero h1 .l{display:inline-block;animation:entra .8s var(--spring) both}
+.hero h1 em{font-style:normal}.hero h1 em .l{background:linear-gradient(100deg,var(--or2),var(--sol));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+[hidden]{display:none!important}
+@keyframes entra{from{opacity:0;transform:translateY(60%) rotate(8deg) scale(.6)}}
+.hero p{color:var(--soft);font-size:17px;margin:12px auto 0;max-width:34ch}
+.escena{height:300px;perspective:900px;display:grid;place-items:center;margin-top:4px;touch-action:pan-y;cursor:grab}
+.anillo{position:relative;width:150px;height:190px;transform-style:preserve-3d}
+.anillo figure{position:absolute;inset:0;margin:0;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 20px 40px -14px #000,0 0 0 3px #ffffff14;backface-visibility:hidden}
+.anillo figure img{width:100%;height:100%;object-fit:cover}
+.anillo figure figcaption{position:absolute;left:8px;right:8px;bottom:8px;padding:6px 8px;border-radius:12px;background:#141114d9;font-size:12px;font-weight:800;text-align:left;line-height:1.2}
+.piso{width:260px;height:40px;margin:-36px auto 0;border-radius:50%;background:radial-gradient(#E45E3C77,transparent 70%);filter:blur(4px)}
+/* cinta que corre */
+.cinta{overflow:hidden;background:var(--or);color:#fff;transform:rotate(-2deg);margin:18px -10px;box-shadow:0 10px 30px -10px #E45E3C}
+.cinta div{display:flex;gap:28px;white-space:nowrap;padding:10px 0;font:800 16px 'Bricolage Grotesque';letter-spacing:.04em;animation:corre 22s linear infinite;width:max-content}
+@keyframes corre{to{transform:translateX(-50%)}}
+/* ruleta: llamado */
+.gira{display:flex;align-items:center;gap:16px;margin:22px 0 6px;padding:18px;border-radius:26px;background:linear-gradient(135deg,#2a1610,#1d191d);border:1px solid #E45E3C55;text-align:left;width:100%;position:relative;overflow:hidden}
+.gira .mini{flex:none;width:76px;height:76px;animation:rueda 6s linear infinite}
+@keyframes rueda{to{transform:rotate(360deg)}}
+.gira h2{font-size:22px}.gira p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
+.gira .ir{margin-left:auto;flex:none;min-height:46px;padding:0 16px;border-radius:14px;background:var(--or);color:#fff;font-weight:800;display:flex;align-items:center;box-shadow:0 5px 0 #9c3a1f}
+.gira.ganado{border-color:#3ad1a0aa}.gira.ganado .ir{background:#3ad1a0;color:#062b20;box-shadow:0 5px 0 #1f8a69}
+/* categorías y productos */
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 8px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;display:flex;align-items:center;gap:8px;transition:transform .3s var(--spring),background .3s}
+.cats button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);transform:scale(1.05)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.p{position:relative;background:var(--card);border-radius:24px;padding:8px 8px 12px;border:1px solid var(--line);animation:aparece .6s var(--spring) both;transform-style:preserve-3d;transition:transform .4s var(--spring)}
+.grid.listo .p:not(.salta){animation:none}
+@keyframes aparece{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.p .foto{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#fff}
+.p .foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--spring)}
+.p:active .foto img{transform:scale(1.06)}
+.p .top1{position:absolute;z-index:2;top:14px;left:14px;padding:4px 9px;border-radius:999px;background:var(--sol);color:#2b1407;font-size:11px;font-weight:800}
+.p .agot{position:absolute;z-index:2;inset:8px 8px auto;aspect-ratio:1;border-radius:18px;background:#141114bb;display:grid;place-items:center;font:800 18px 'Bricolage Grotesque'}
+.p b{display:block;margin:10px 4px 2px;font-size:15px;line-height:1.25}.p small{display:block;margin:0 4px;color:var(--soft);font-size:12.5px;line-height:1.3}
+.p .pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 4px 0;gap:6px}.p .pie .q{margin-left:auto}.p.con .pie .precio{flex-basis:100%}
+.p .precio{font:800 18px 'Bricolage Grotesque'}
+.mas{width:44px;height:44px;border-radius:14px;background:var(--or);color:#fff;font-size:24px;font-weight:800;box-shadow:0 4px 0 #9c3a1f;transition:transform .25s var(--spring)}
+.mas:active{transform:translateY(3px) scale(.92);box-shadow:0 1px 0 #9c3a1f}
+.q{display:flex;align-items:center;gap:6px}.q b{margin:0;min-width:18px;text-align:center;font-size:16px}
+.q button:not(.mas){width:38px;height:38px;border-radius:12px;background:var(--card2);font-size:20px;font-weight:800}
+.p.sin{opacity:.6}.p.salta{animation:salta .7s var(--spring)}
+@keyframes salta{30%{transform:translateY(-12px) rotate(-2deg) scale(1.03)}}
+.vuela{position:fixed;z-index:60;width:44px;height:44px;border-radius:12px;overflow:hidden;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s;box-shadow:0 8px 20px #0008}
+.vuela img{width:100%;height:100%;object-fit:cover}
+/* visítanos */
+.visita{display:grid;gap:14px;margin:34px 0 10px;align-items:center}
+@media(min-width:760px){.visita{grid-template-columns:1fr 1fr}}
+.visita img{width:100%;max-height:420px;object-fit:cover;border-radius:26px;transform:rotate(-2deg);box-shadow:0 20px 40px -16px #000}
+.visita h2{font-size:34px}.visita p{color:var(--soft)}
+.jc{display:block;width:max-content;margin:24px auto 0;padding:9px 14px;border-radius:999px;background:var(--card2);color:var(--soft);font-size:13px;font-weight:700;text-decoration:none}
+/* barra del carrito */
+.barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:22px;background:var(--ink);color:var(--bg);box-shadow:0 20px 40px -10px #000;transform:translateY(160%);transition:transform .5s var(--spring)}
+.barra.ver{transform:none}.barra.bump{animation:bump .5s var(--spring)}@keyframes bump{40%{transform:scale(1.04)}}
+.barra .n{width:40px;height:40px;border-radius:12px;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.barra b{display:block;font:800 19px 'Bricolage Grotesque'}.barra small{display:block;font-size:12.5px;color:#6b5b54;font-weight:700}
+.barra .ver-p{margin-left:auto;min-height:48px;padding:0 18px;border-radius:15px;background:var(--bg);color:var(--ink);font-weight:800}
+/* hojas */
+.hoja{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.hoja.on{opacity:1;pointer-events:auto}
+.panel{width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--card);border-radius:28px 28px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .45s var(--spring)}
+.hoja.on .panel{transform:none}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hd h2{font-size:26px}.cerrar{margin-left:auto;min-height:42px;padding:0 14px;border-radius:12px;background:var(--card2);font-weight:800;font-size:14px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.it img{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none}.it b{display:block;font-size:15px;line-height:1.2}.it small{color:var(--soft)}.it .q{margin-left:auto}
+.lbl{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.campo{width:100%;min-height:52px;border-radius:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px}
+.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.op.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.op button{min-height:58px;border-radius:15px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:15px;line-height:1.15;transition:transform .25s var(--spring)}
+.op button small{display:block;font-weight:600;font-size:12px;color:var(--soft)}.op button.on{border-color:var(--or);background:#E45E3C22;transform:scale(1.03)}
+.cuentas{margin:16px 0 0;padding:14px;border-radius:18px;background:var(--bg)}.cuentas div{display:flex;justify-content:space-between;padding:4px 0}
+.cuentas .tot{font:800 22px 'Bricolage Grotesque';border-top:1px solid var(--line);margin-top:6px;padding-top:10px}.verde{color:#3ad1a0;font-weight:800}
+.err{color:#ff7a7a;font-weight:800;margin:12px 0 0}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:16px;border-radius:18px;background:#25D366;color:#063b1c;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 0 #149447;border:0;cursor:pointer;transition:transform .25s var(--spring)}
+.wa:active{transform:translateY(4px);box-shadow:0 2px 0 #149447}.wa svg{width:24px;height:24px}
+.nota{color:var(--soft);font-size:14px;text-align:center;margin:10px 0 0}
+.ok{text-align:center;padding:10px 0}.ok .chk{width:86px;height:86px;margin:6px auto 14px;border-radius:50%;background:#3ad1a0;display:grid;place-items:center;animation:salta .8s var(--spring)}
+.ok .chk svg{width:44px;height:44px}.ok h2{font-size:28px}
+/* ruleta */
+.ruleta{position:relative;width:min(320px,82vw);aspect-ratio:1;margin:6px auto 0}
+.ruleta svg.r{width:100%;height:100%;filter:drop-shadow(0 16px 30px #000a);transition:transform 4.6s cubic-bezier(.12,.82,.12,1)}
+.ruleta .aguja{position:absolute;left:50%;top:-10px;width:34px;height:44px;margin-left:-17px;z-index:2;filter:drop-shadow(0 4px 4px #0008);transform-origin:50% 20%}
+.ruleta .aguja.tic{animation:tic .12s}@keyframes tic{50%{transform:rotate(-14deg)}}
+.ruleta .centro{position:absolute;inset:36%;border-radius:50%;background:linear-gradient(180deg,#EC6A47,#D9532F);display:grid;place-items:center;box-shadow:0 0 0 6px #141114,0 6px 0 6px #9c3a1f}
+.ruleta .centro svg{width:56%}
+.chk2{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--soft);text-align:left}.chk2 input{width:22px;height:22px;margin-top:1px;accent-color:#E45E3C;flex:none}
+.premio{margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#E45E3C,#ff8a4c);color:#fff;text-align:center}
+.premio b{display:block;font:800 44px 'Bricolage Grotesque'}.premio code{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:#0003;font:800 18px Manrope;letter-spacing:.12em}
+.confeti{position:fixed;z-index:80;top:-12px;width:10px;height:16px;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(720deg)}}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:17px;font-weight:800;font-size:17px;margin-top:14px}
+.btn.p{background:var(--or);color:#fff;box-shadow:0 5px 0 #9c3a1f}.btn.p:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><span class="marca" id="marca"></span><button class="mis" id="mis-b" hidden>Mi pedido</button></div></header>
+<div class="demo">Demo hecha por JC Motion para Villa Temu · precios de ejemplo</div>
+<main class="w">
+  <section class="hero">
+    <h1 id="titular" aria-label="Lo que está de moda, aquí."></h1>
+    <p>Tecnología, hogar y tendencias en Villa del Río. Arma tu pedido y te lo apartamos por WhatsApp.</p>
+    <div class="escena" id="escena" aria-label="Productos girando. Arrastra para verlos."><div class="anillo" id="anillo"></div></div>
+    <div class="piso"></div>
+  </section>
+  <div class="cinta" aria-hidden="true"><div id="cinta"></div></div>
+  <button class="gira" id="gira"></button>
+  <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+  <div class="grid" id="grid"></div>
+  <section class="visita">
+    <img src="img/toldo.jpg" alt="El toldo de Villa Temu en la calle" loading="lazy">
+    <div><h2>Ven a la tienda</h2><p>Estamos en Villa del Río, al lado de la panadería Jumbo Pan. Pides aquí, te lo apartamos y lo recoges, o te lo llevamos.</p><img src="img/tienda.jpg" alt="Por dentro de Villa Temu" loading="lazy" style="transform:rotate(2deg);max-height:300px;margin-top:10px"></div>
+  </section>
+  <a class="jc" id="jc" target="_blank" rel="noopener">Hecha por JC Motion · Cotiza la tuya</a>
+</main>
+<div class="barra" id="barra"><span class="n" id="b-n">0</span><span><b id="b-t">$0</b><small id="b-s"></small></span><button class="ver-p" id="ver">Ver pedido</button></div>
+<div class="hoja" id="hoja"><div class="panel" id="panel"></div></div>
+<div class="hoja" id="hoja-r"><div class="panel" id="panel-r"></div></div>
+
+<script src="sonido.js"></script>
+<script src="jcvivo.js"></script>
+<script src="almacen.js"></script>
+<script src="datos.js"></script>
+<script>
+{
+const T = window.VT, A = JCAlmacen(T.clave, T.semilla), $ = id => document.getElementById(id), esc = T.esc, pesos = T.pesos;
+const snd = k => { try { window.JCSound && JCSound[k] && JCSound[k](); } catch (e) {} };
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let cat = 'todo', carro = LS.get('vt-carro', {}), pago = 'Efectivo', entrega = 'recoger', yo = LS.get('vt-yo', {}), premio = LS.get('vt-premio', null);
+const prod = id => T.productos.find(p => p.id === id);
+const precio = p => (A.get().precios || {})[p.id] || p.p;
+const stock = id => (A.get().stock || {})[id] ?? 0;
+const vigente = () => premio && !premio.usado && Date.now() - premio.ts < T.diasPremio * 864e5;
+const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cod = p => p + '-' + Array.from({ length: 4 }, () => AB[Math.floor(Math.random() * AB.length)]).join('');
+
+/* marca, titular, cinta y JC Motion */
+$('marca').innerHTML = `${T.caja()}<b>VILLA<br>TEMU</b>`;
+{ const t = $('titular'); let k = 0; const fila = (txt, em) => `<span style="display:block">${[...txt].map(c => c === ' ' ? ' ' : `<span class="l" style="animation-delay:${(.1 + k++ * .03).toFixed(2)}s">${esc(c)}</span>`).join('')}</span>`;
+  t.innerHTML = fila('Lo que está') + `<em>${fila('de moda, aquí.')}</em>`; }
+{ const f = ['DESCUENTOS DEL 10 % AL 70 % EN TIENDA', 'VILLA DEL RÍO', 'AL LADO DE JUMBO PAN', 'PIDE POR WHATSAPP', 'TECNOLOGÍA · HOGAR · TENDENCIAS'].join('  ✦  ') + '  ✦  ';
+  $('cinta').innerHTML = `<span>${f}</span><span>${f}</span>`; }
+$('jc').href = 'https://wa.me/' + T.jcmotion + '?text=' + encodeURIComponent('Hola JC Motion, vi el catálogo de Villa Temu y quiero uno así para mi negocio.');
+
+/* productos girando en 3D: giran solos, se arrastran y suenan */
+{ const L = T.productos, R = Math.max(170, Math.min(230, innerWidth * .5)), an = $('anillo'); let ang = 0, drag = false, x0 = 0, a0 = 0, auto = true, ult = -1;
+  an.innerHTML = L.map((p, i) => `<figure style="transform:rotateY(${i * 360 / L.length}deg) translateZ(${R}px)"><img src="${p.img}" alt="${esc(p.n)}"><figcaption>${esc(p.n)}</figcaption></figure>`).join('');
+  const pinta = () => { an.style.transform = `rotateX(-8deg) rotateY(${ang}deg)`; const f = ((Math.round(-ang / (360 / L.length)) % L.length) + L.length) % L.length; if (f !== ult) { if (ult >= 0 && !auto) snd('tic'); ult = f; } };
+  const red = matchMedia('(prefers-reduced-motion: reduce)').matches; let t0 = performance.now();
+  const loop = t => { if (auto && !drag && !red) { ang -= (t - t0) * .018; pinta(); } t0 = t; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  const e = $('escena');
+  e.addEventListener('pointerdown', ev => { drag = true; auto = false; x0 = ev.clientX; a0 = ang; snd('desbloquear'); });
+  addEventListener('pointermove', ev => { if (drag) { ang = a0 + (ev.clientX - x0) * .5; pinta(); } });
+  addEventListener('pointerup', () => { if (drag) { drag = false; snd('pop'); setTimeout(() => auto = true, 2500); } });
+}
+
+/* cuentas: siempre las mismas en la barra, la hoja y el WhatsApp */
+function cuentas() {
+  const items = Object.entries(carro).filter(([id, q]) => q > 0 && prod(id));
+  const sub = items.reduce((s, [id, q]) => s + precio(prod(id)) * q, 0), n = items.reduce((s, [, q]) => s + q, 0);
+  const desc = vigente() && n ? Math.min(T.topeDescuento, Math.round(sub * premio.pct / 100 / 100) * 100) : 0;
+  return { items, sub, desc, total: sub - desc, n };
+}
+const guardar = () => LS.set('vt-carro', carro);
+
+/* ruleta: llamado */
+function pintarGira() {
+  const g = $('gira'), mini = `<svg class="mini" viewBox="0 0 100 100">${T.ruleta.map((s, i) => { const a = i / T.ruleta.length * 2 * Math.PI, b = (i + 1) / T.ruleta.length * 2 * Math.PI; return `<path d="M50 50 L${50 + 48 * Math.sin(a)} ${50 - 48 * Math.cos(a)} A48 48 0 0 1 ${50 + 48 * Math.sin(b)} ${50 - 48 * Math.cos(b)} Z" fill="${s.c}" stroke="#141114" stroke-width="1.5"/>`; }).join('')}<circle cx="50" cy="50" r="14" fill="#E45E3C" stroke="#141114" stroke-width="3"/></svg>`;
+  if (vigente()) { g.className = 'gira ganado'; g.innerHTML = `${mini}<span><h2>Ganaste ${premio.pct} % menos</h2><p>Código ${esc(premio.code)} · se resta solo en tu pedido.</p></span><span class="ir">Ver</span>`; }
+  else if (premio && premio.usado) { g.className = 'gira'; g.innerHTML = `${mini}<span><h2>Ya usaste tu premio</h2><p>Gracias por comprar en Villa Temu.</p></span>`; }
+  else { g.className = 'gira'; g.innerHTML = `${mini}<span><h2>Gira y gana</h2><p>Hasta 20 % menos en tu compra. Un giro por persona.</p></span><span class="ir">Girar</span>`; }
+}
+$('gira').onclick = () => { snd('pop'); abrirRuleta(); };
+
+/* categorías y productos */
+function pintarCats() { $('cats').innerHTML = [{ id: 'todo', n: 'Todo', c: '#fff5ee' }, ...T.categorias].map(c => `<button data-cat="${c.id}" aria-pressed="${c.id === cat}" style="--c:${c.c}"><i></i>${esc(c.n)}</button>`).join(''); }
+$('cats').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; snd('tic'); pintarCats(); pintarGrid(true); };
+function tarjeta(p, i) {
+  const q = carro[p.id] || 0, s = stock(p.id);
+  return `<article class="p ${s ? '' : 'sin'} ${q ? 'con' : ''}" data-id="${p.id}" style="animation-delay:${i * .05}s">${p.top ? '<span class="top1">EL MÁS PEDIDO</span>' : ''}${s ? '' : '<span class="agot">AGOTADO</span>'}
+    <div class="foto"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></div><b>${esc(p.n)}</b><small>${esc(p.d)}</small>
+    <div class="pie"><span class="precio">${pesos(precio(p))}</span>${q ? `<span class="q"><button data-menos="${p.id}" aria-label="Quitar uno">−</button><b>${q}</b><button class="mas" data-mas="${p.id}" aria-label="Agregar uno">+</button></span>` : `<button class="mas" data-mas="${p.id}" aria-label="Agregar ${esc(p.n)}">+</button>`}</div></article>`;
+}
+let entro = false;
+function pintarGrid(nueva) { const g = $('grid'); g.classList.toggle('listo', entro && !nueva); g.innerHTML = T.productos.filter(p => cat === 'todo' || p.cat === cat).map(tarjeta).join(''); setTimeout(() => entro = true, 900); }
+function pintarBarra(bump) {
+  const c = cuentas(), b = $('barra');
+  b.classList.toggle('ver', c.n > 0);
+  $('b-n').textContent = c.n; $('b-t').textContent = pesos(c.total);
+  $('b-s').textContent = c.desc ? `Tu premio te resta ${pesos(c.desc)}` : vigente() ? '' : 'Gira la ruleta y paga menos';
+  if (bump) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+}
+function todo(bump) { pintarGrid(); pintarBarra(bump); pintarGira(); $('mis-b').hidden = !LS.get('vt-ult', null); }
+/* inclinación 3D de las tarjetas al pasar el dedo */
+$('grid').addEventListener('pointermove', e => { const c = e.target.closest('.p'); if (!c || e.pointerType === 'touch') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`; });
+$('grid').addEventListener('pointerleave', () => document.querySelectorAll('.p').forEach(c => c.style.transform = ''), true);
+$('grid').addEventListener('click', e => {
+  const mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]');
+  if (mas) { const id = mas.dataset.mas, card = mas.closest('.p');
+    if ((carro[id] || 0) >= stock(id)) { card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 }); snd('error'); return; }
+    carro[id] = (carro[id] || 0) + 1; guardar(); snd('pop');
+    const r = card.querySelector('.foto').getBoundingClientRect(), d = document.createElement('div'); d.className = 'vuela'; d.innerHTML = `<img src="${prod(id).img}" alt="">`;
+    d.style.left = r.left + r.width / 2 - 22 + 'px'; d.style.top = r.top + r.height / 2 - 22 + 'px'; document.body.appendChild(d);
+    const bb = $('barra').getBoundingClientRect(); requestAnimationFrame(() => { d.style.transform = `translate(${bb.left + 36 - (r.left + r.width / 2)}px,${(bb.top || innerHeight - 70) + 20 - (r.top + r.height / 2)}px) scale(.5) rotate(540deg)`; d.style.opacity = '.3'; });
+    setTimeout(() => d.remove(), 750);
+    todo(true); const nc = $('grid').querySelector(`[data-id="${id}"]`); if (nc) { nc.classList.add('salta'); setTimeout(() => nc.classList.remove('salta'), 800); }
+    return; }
+  if (menos) { const id = menos.dataset.menos; carro[id] = (carro[id] || 0) - 1; if (carro[id] <= 0) delete carro[id]; guardar(); snd('quitar'); todo(); }
+});
+
+/* hoja del pedido */
+let codigo = null;
+function hoja() {
+  const c = cuentas(); if (!c.n) { $('hoja').classList.remove('on'); return; }
+  codigo = codigo || cod('VT');
+  $('panel').innerHTML = `<div class="hd"><h2>Tu pedido</h2><button class="cerrar" id="cerrar">Seguir viendo</button></div>
+   <div>${c.items.map(([id, q]) => { const p = prod(id); return `<div class="it"><img src="${p.img}" alt=""><span><b>${esc(p.n)}</b><small>${q} × ${pesos(precio(p))}</small></span><span class="q"><button data-menos="${id}" aria-label="Quitar uno">−</button><b>${q}</b><button class="mas" data-mas="${id}" aria-label="Agregar uno">+</button></span></div>`; }).join('')}</div>
+   <label class="lbl" for="f-n">Tu nombre</label><input class="campo" id="f-n" autocomplete="name" value="${esc(yo.n || '')}" placeholder="Ej: Andrea">
+   <label class="lbl" for="f-c">Celular</label><input class="campo" id="f-c" type="tel" inputmode="numeric" autocomplete="tel" value="${esc(yo.c || '')}" placeholder="Ej: 300 123 4567">
+   <span class="lbl">¿Cómo lo quieres?</span>
+   <div class="op dos" id="entrega">${[['recoger', 'Lo recojo', 'en la tienda'], ['domicilio', 'Domicilio', 'te decimos el valor']].map(([k, t, s]) => `<button data-entrega="${k}" class="${k === entrega ? 'on' : ''}">${t}<small>${s}</small></button>`).join('')}</div>
+   <div id="dir" ${entrega === 'domicilio' ? '' : 'hidden'}><label class="lbl" for="f-d">Dirección y barrio</label><input class="campo" id="f-d" autocomplete="street-address" value="${esc(yo.d || '')}" placeholder="Ej: Calle 57 sur # 60-20, Villa del Río"></div>
+   <span class="lbl">¿Cómo vas a pagar?</span>
+   <div class="op" id="pagos">${[['Efectivo', 'al recibir'], ['Nequi', 'transferencia'], ['Bre-B', 'llave']].map(([k, t]) => `<button data-pago="${k}" class="${k === pago ? 'on' : ''}">${k}<small>${t}</small></button>`).join('')}</div>
+   <div class="cuentas"><div><span>Productos</span><span>${pesos(c.sub)}</span></div>${c.desc ? `<div class="verde"><span>Ruleta ${premio.pct} % · ${esc(premio.code)}</span><span>−${pesos(c.desc)}</span></div>` : ''}${entrega === 'domicilio' ? '<div><span>Domicilio</span><span>te lo confirmamos</span></div>' : ''}<div class="tot"><span>Total</span><span>${pesos(c.total)}</span></div></div>
+   ${vigente() ? '' : '<button class="cerrar" id="ir-ruleta" style="margin-top:12px;width:100%;min-height:48px">🎡 Gira la ruleta antes y paga menos</button>'}
+   <p class="err" id="err" hidden>Escribe tu nombre y un celular de 10 dígitos${entrega === 'domicilio' ? ', y la dirección' : ''}.</p>
+   <a class="wa" id="enviar" href="#" target="_blank" rel="noopener">${WA}Enviar pedido por WhatsApp</a>
+   <p class="nota">Pedido ${codigo}. Se abre WhatsApp con todo listo: solo dale enviar.</p>`;
+  $('hoja').classList.add('on'); armarWa();
+}
+const datos = () => { const v = id => ($(id) ? $(id).value.trim() : ''); return { n: v('f-n'), c: v('f-c').replace(/\D/g, ''), d: v('f-d') }; };
+function armarWa() {
+  const c = cuentas(), y = datos();
+  const txt = `Hola ${T.nombre} 👋\n*Pedido* · ${codigo}\n\n` + c.items.map(([id, q]) => { const p = prod(id); return `• ${q} × ${p.n} · ${pesos(precio(p) * q)}`; }).join('\n')
+    + `\n\nProductos: ${pesos(c.sub)}${c.desc ? `\nPremio de la ruleta ${premio.pct} % (${premio.code}): −${pesos(c.desc)}` : ''}\n*Total: ${pesos(c.total)}*\n\n${entrega === 'domicilio' ? `Domicilio a: ${y.d}\n` : 'Lo recojo en la tienda\n'}Pago: ${pago}\nNombre: ${y.n}\nCelular: ${y.c}`;
+  $('enviar').href = 'https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent(txt);
+}
+$('ver').onclick = () => { snd('whoosh'); hoja(); };
+$('mis-b').onclick = () => { const u = LS.get('vt-ult', null); if (!u) return; $('panel').innerHTML = `<div class="hd"><h2>Tu último pedido</h2><button class="cerrar" id="cerrar">Cerrar</button></div><p style="font-size:17px">${esc(u.id)} · ${esc(T.fecha(u.ts))}, ${esc(T.hora(u.ts))}</p><div class="cuentas">${u.lineas.map(l => `<div><span>${esc(l)}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${pesos(u.total)}</span></div></div><p class="nota">Si tienes dudas, escríbenos por WhatsApp con el código de tu pedido.</p>`; $('hoja').classList.add('on'); };
+$('hoja').addEventListener('click', e => {
+  if (e.target.id === 'hoja' || e.target.id === 'cerrar') { $('hoja').classList.remove('on'); return; }
+  if (e.target.closest('#ir-ruleta')) { $('hoja').classList.remove('on'); abrirRuleta(); return; }
+  const mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]'), pg = e.target.closest('[data-pago]'), en = e.target.closest('[data-entrega]');
+  const recordar = () => { const y = datos(); yo = { n: y.n, c: $('f-c') ? $('f-c').value : '', d: y.d || yo.d }; };
+  if (mas || menos) { recordar();
+    if (mas) { const id = mas.dataset.mas; if ((carro[id] || 0) >= stock(id)) { snd('error'); return; } carro[id] = (carro[id] || 0) + 1; snd('pop'); }
+    else { const id = menos.dataset.menos; carro[id] = (carro[id] || 0) - 1; if (carro[id] <= 0) delete carro[id]; snd('quitar'); }
+    guardar(); todo(); hoja(); return; }
+  if (pg) { pago = pg.dataset.pago; snd('tic'); document.querySelectorAll('#pagos button').forEach(b => b.classList.toggle('on', b === pg)); armarWa(); return; }
+  if (en) { recordar(); entrega = en.dataset.entrega; snd('tic'); hoja(); return; }
+  if (e.target.closest('#enviar')) {
+    const y = datos();
+    if (!y.n || y.c.length !== 10 || (entrega === 'domicilio' && !y.d)) { e.preventDefault(); $('err').hidden = false; snd('error'); return; }
+    armarWa(); const c = cuentas(), id = codigo;
+    yo = { n: y.n, c: $('f-c').value, d: y.d || yo.d }; LS.set('vt-yo', yo);
+    const usa = c.desc ? premio.code : null;
+    A.save(s => { s.pedidos.push({ id, ts: Date.now(), nombre: y.n, cel: $('f-c').value.trim(), entrega, dir: entrega === 'domicilio' ? y.d : '', pago, items: c.items, sub: c.sub, desc: c.desc, premio: usa, total: c.total, estado: 'nuevo' });
+      if (usa) { const pr = (s.premios || []).find(x => x.id === usa); if (pr) pr.usado = id; } });
+    if (usa) { premio.usado = true; LS.set('vt-premio', premio); }
+    LS.set('vt-ult', { id, ts: Date.now(), total: c.total, lineas: c.items.map(([pid, q]) => `${q} × ${prod(pid).n}`) });
+    carro = {}; guardar(); codigo = null; todo();
+    setTimeout(() => { $('panel').innerHTML = `<div class="ok"><div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#062b20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-11"/></svg></div><h2>¡Pedido ${esc(id)} listo!</h2><p class="nota" style="font-size:16px">Dale enviar en WhatsApp y te confirmamos. ${entrega === 'domicilio' ? 'Te decimos el valor del domicilio por ahí.' : 'Te avisamos cuando esté listo para recoger.'}</p><button class="cerrar" id="cerrar" style="margin-top:14px">Volver al catálogo</button></div>`; snd('enviar'); confeti(40); }, 150);
+  }
+});
+$('hoja').addEventListener('input', e => { if (e.target.classList.contains('campo')) { $('err').hidden = true; armarWa(); } });
+
+/* ruleta */
+let girando = false, angR = 0;
+function ruedaSVG() {
+  const N = T.ruleta.length;
+  return `<svg class="r" id="rueda" viewBox="0 0 200 200">${T.ruleta.map((s, i) => { const a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI, m = (a + b) / 2;
+    return `<path d="M100 100 L${100 + 96 * Math.sin(a)} ${100 - 96 * Math.cos(a)} A96 96 0 0 1 ${100 + 96 * Math.sin(b)} ${100 - 96 * Math.cos(b)} Z" fill="${s.c}" stroke="#141114" stroke-width="2"/>
+      <text x="${100 + 64 * Math.sin(m)}" y="${100 - 64 * Math.cos(m)}" transform="rotate(${m * 180 / Math.PI} ${100 + 64 * Math.sin(m)} ${100 - 64 * Math.cos(m)})" text-anchor="middle" dominant-baseline="middle" font-family="Bricolage Grotesque,system-ui" font-weight="800" font-size="17" fill="${s.c === '#1c1a20' ? '#fff5ee' : '#1a0d08'}">${s.t}</text>`; }).join('')}
+    ${Array.from({ length: N }, (_, i) => { const a = i / N * 2 * Math.PI; return `<circle cx="${100 + 92 * Math.sin(a)}" cy="${100 - 92 * Math.cos(a)}" r="3.4" fill="#ffd9a8"/>`; }).join('')}
+    <circle cx="100" cy="100" r="97" fill="none" stroke="#E45E3C" stroke-width="5"/></svg>`;
+}
+function abrirRuleta() {
+  const P = $('panel-r');
+  if (vigente()) { P.innerHTML = `<div class="hd"><h2>Tu premio</h2><button class="cerrar" data-cerrar-r>Cerrar</button></div><div class="premio"><span>Ganaste</span><b>${premio.pct} % menos</b><span>en tu compra en Villa Temu</span><br><code>${esc(premio.code)}</code></div><p class="nota">Se resta solo cuando haces tu pedido aquí (hasta ${pesos(T.topeDescuento)}). Vence el ${esc(T.fecha(premio.ts + T.diasPremio * 864e5))}.</p><button class="btn p" data-cerrar-r>Ver productos</button>`; }
+  else if (premio && premio.usado) { P.innerHTML = `<div class="hd"><h2>Ruleta</h2><button class="cerrar" data-cerrar-r>Cerrar</button></div><p>Ya usaste tu premio en un pedido. ¡Gracias por comprar en Villa Temu!</p>`; }
+  else {
+    P.innerHTML = `<div class="hd"><h2>Gira y gana</h2><button class="cerrar" data-cerrar-r>Cerrar</button></div>
+      <div class="ruleta"><svg class="aguja" id="aguja" viewBox="0 0 34 44"><path d="M17 44 L3 10 A15 15 0 1 1 31 10 Z" fill="#fff5ee" stroke="#141114" stroke-width="3"/><circle cx="17" cy="15" r="6" fill="#E45E3C"/></svg>${ruedaSVG()}<div class="centro">${T.caja()}</div></div>
+      <div id="r-form"><label class="lbl" for="r-n">Tu nombre</label><input class="campo" id="r-n" autocomplete="name" value="${esc(yo.n || '')}" placeholder="Ej: Andrea">
+      <label class="lbl" for="r-c">Tu WhatsApp</label><input class="campo" id="r-c" type="tel" inputmode="numeric" autocomplete="tel" value="${esc(yo.c || '')}" placeholder="Ej: 300 123 4567">
+      <label class="chk2"><input type="checkbox" id="r-ok"><span>Autorizo a Villa Temu a guardar mi nombre y WhatsApp para enviarme mi premio y promociones (Ley 1581 de 2012). Puedo pedir que me borren cuando quiera.</span></label>
+      <p class="err" id="r-err" hidden>Escribe tu nombre, un WhatsApp de 10 dígitos y marca la autorización.</p>
+      <button class="btn p" id="r-girar">Girar la ruleta</button></div>`;
+    $('rueda').style.transform = `rotate(${angR}deg)`;
+  }
+  $('hoja-r').classList.add('on');
+}
+function girar() {
+  if (girando) return;
+  const n = $('r-n').value.trim(), cel = $('r-c').value.replace(/\D/g, '');
+  if (!n || cel.length !== 10 || !$('r-ok').checked) { $('r-err').hidden = false; snd('error'); return; }
+  girando = true; $('r-girar').disabled = true; $('r-girar').textContent = 'Girando…'; snd('desbloquear');
+  const N = T.ruleta.length, tot = T.ruleta.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, k = 0;
+  for (; k < N; k++) { r -= T.ruleta[k].w; if (r <= 0) break; } k = Math.min(k, N - 1);
+  const seg = 360 / N, dentro = (Math.random() * .6 + .2) * seg, destino = 360 * 6 + (360 - (k * seg + dentro));
+  angR = angR - (angR % 360) + destino; const rueda = $('rueda'); rueda.style.transform = `rotate(${angR}deg)`;
+  /* tic de la aguja cada vez que pasa una casilla: se frena con la rueda */
+  const t0 = performance.now(), D = 4600, ease = x => 1 - Math.pow(1 - x, 3.2); let ultimo = 0;
+  const tic = t => { const p = Math.min(1, (t - t0) / D), casillas = Math.floor(ease(p) * destino / seg); if (casillas > ultimo) { ultimo = casillas; snd('tic'); const a = $('aguja'); if (a) { a.classList.remove('tic'); void a.offsetWidth; a.classList.add('tic'); } } if (p < 1) requestAnimationFrame(tic); };
+  requestAnimationFrame(tic);
+  setTimeout(() => {
+    const s = T.ruleta[k], code = cod('RV');
+    premio = { code, pct: s.pct, ts: Date.now(), usado: false }; LS.set('vt-premio', premio);
+    yo = Object.assign({}, yo, { n, c: $('r-c').value.trim() }); LS.set('vt-yo', yo);
+    A.save(st => { (st.premios = st.premios || []).push({ id: code, ts: premio.ts, pct: s.pct, nombre: n, cel: $('r-c').value.trim(), autoriza: true, usado: null }); });
+    snd('ok'); confeti(90); girando = false; todo(); abrirRuleta();
+  }, D + 150);
+}
+$('hoja-r').addEventListener('click', e => {
+  if (e.target.id === 'hoja-r' || e.target.closest('[data-cerrar-r]')) { $('hoja-r').classList.remove('on'); return; }
+  if (e.target.closest('#r-girar')) girar();
+});
+$('hoja-r').addEventListener('input', () => { const er = $('r-err'); if (er) er.hidden = true; });
+function confeti(n) { const col = ['#E45E3C', '#ffb23d', '#fff5ee', '#3ad1a0', '#ff5c8a']; for (let i = 0; i < n; i++) { const c = document.createElement('i'); c.className = 'confeti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = col[i % col.length]; c.style.animationDuration = 1.6 + Math.random() * 1.8 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4200); } }
+
+A.on(() => todo());
+pintarCats(); todo();
+}
+</script>
+</body>
+</html>
