@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>/* QR y botones de la Vitrina: #cliente abre la página del alumno, #dueno la app del profe */
+{const h=location.hash;if(h==='#cliente')location.replace('alumno.html');else if(h==='#dueno')location.replace('profe.html');}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forja Gym · demo de app para gimnasios</title>
+<meta name="claude:search" content="Demo de JC Motion para gimnasios: el alumno escanea un QR en la recepción, la página lo saluda por su nombre y le muestra su rutina con una figura 3D que hace cada ejercicio; el profe, desde su app, ve quién entró, arma rutinas, ve el avance y controla las mensualidades. Desde aquí se abren los dos lados, o los dos a la vez en dos celulares. Estilo oscuro de gimnasio con verde limón y coral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:center;min-height:min(78vh,700px)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;margin-top:14px}.hero .escena{order:-1;height:50vh;min-height:300px}.top .chip{font-size:11px}}
+.hero h1{font-size:clamp(50px,8.5vw,104px);line-height:.92}
+.hero h1 em{font-style:normal;color:var(--volt);display:inline-block;animation:salta 2.4s var(--spring) infinite}
+@keyframes salta{0%,70%,100%{transform:none}80%{transform:translateY(-14px) rotate(-3deg) scale(1.06)}}
+.hero p.l{font-size:19px;color:#dfe4ec;max-width:30em;margin:16px 0 22px}
+.botones{display:flex;flex-wrap:wrap;gap:12px}
+.escena{position:relative;height:min(68vh,600px);min-height:380px;border-radius:32px;background:radial-gradient(70% 60% at 50% 35%,#2f3747,#0f1116 72%);border:1px solid var(--line);overflow:hidden;box-shadow:0 40px 80px -30px #000}
+.escena canvas{width:100%;height:100%;display:block}
+.escena .eti{position:absolute;left:16px;top:16px;right:16px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.escena .eti b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.05;max-width:12em;transition:transform .5s var(--spring)}
+.escena .nota{position:absolute;left:16px;right:16px;bottom:14px;font-size:13px;color:#e8f6c0;padding:8px 12px;border-radius:12px;background:#000a;border:1px dashed #d4ff3a88}
+h2.sec{font-size:clamp(38px,6vw,64px);margin:70px 0 8px}
+.sub{color:var(--soft);font-size:18px;max-width:40em;margin:0 0 22px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;justify-items:center}
+@media(max-width:820px){.dos{display:none}}
+.solo-movil{display:none}
+@media(max-width:820px){.solo-movil{display:grid}}
+.tel{width:min(100%,390px);aspect-ratio:390/800;border-radius:46px;padding:12px;background:linear-gradient(160deg,#2c313c,#0c0e12);box-shadow:0 40px 80px -30px #000,inset 0 0 0 2px #3a404c}
+.tel iframe{width:100%;height:100%;border:0;border-radius:36px;background:var(--bg)}
+.tel-t{text-align:center;margin:12px 0 0;font-weight:800}
+.ganas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.ganas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ganas{grid-template-columns:minmax(0,1fr)}}
+.gana{padding:20px;border-radius:26px;background:linear-gradient(160deg,#1b1f27,#14171d);border:1px solid var(--line);transition:transform .5s var(--spring)}
+.gana:hover{transform:translateY(-8px) rotate(-1deg)}
+.gana b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.05;margin:10px 0 6px}
+.gana .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--volt)}
+.gana:nth-child(2) .ic{background:var(--coral)}.gana:nth-child(3) .ic{background:var(--cyan)}.gana:nth-child(4) .ic{background:var(--amber)}
+.gana .ic svg{width:28px;height:28px}
+.pasos{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.pasos{grid-template-columns:minmax(0,1fr)}}
+.paso{position:relative;padding:20px;border-radius:26px;background:var(--s1);border:1px solid var(--line)}
+.paso .n{position:absolute;top:-16px;left:18px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--volt);color:#111;font-family:Anton,Impact,sans-serif;font-size:22px}
+.paso b{display:block;font-size:19px;margin:12px 0 6px}
+.cartel{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;background:#d4ff3a;color:#10130a}
+.cartel svg{flex:none;width:86px;height:86px}
+.cartel b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;line-height:1;margin:0}
+.pie{margin-top:60px;padding:22px;border-radius:26px;background:var(--s1);border:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="marca"><span class="logo" id="logo"></span><b data-m="corto">FORJA GYM</b></div>
+    <span class="chip">Demo de JC Motion</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>TUS ALUMNOS ENTRENAN <em>CON RUTINA.</em><br>TÚ VES TODO.</h1>
+      <p class="l">Escanean el QR de la recepción, la página los saluda por su nombre y les muestra qué les toca hoy, cómo se hace cada ejercicio y cuánto peso subir. Tú lo ves en vivo desde tu celular.</p>
+      <div class="botones">
+        <a class="btn" href="alumno.html">Abrir como alumno</a>
+        <a class="btn alt" href="profe.html">App del profe</a>
+      </div>
+      <p class="ejemplo" style="margin-top:14px">Sin descargar nada: es una página web. PIN de la app del profe en la demo: 1234.</p>
+      <p class="chip" id="propuesta" hidden style="margin-top:10px"></p>
+    </div>
+    <div class="escena">
+      <canvas id="c3d" aria-label="Figura 3D haciendo ejercicios"></canvas>
+      <div class="eti"><b id="ej-n">Press de banca con barra</b><span class="chip" id="ej-g">Pecho</span></div>
+      <div class="nota">Animación hecha con código. En tu gym va el video grabado con tu profe.</div>
+    </div>
+  </section>
+
+  <h2 class="sec">LOS DOS LADOS A LA VEZ</h2>
+  <p class="sub">Entra como Miguel en el celular de la izquierda y mira cómo le llega al profe en el de la derecha: la entrada, cada serie y el récord.</p>
+  <div class="dos">
+    <div><div class="tel"><iframe src="alumno.html?embed" title="Página del alumno"></iframe></div><p class="tel-t">Celular del alumno</p></div>
+    <div><div class="tel"><iframe src="profe.html?embed&amp;pin" title="App del profe"></iframe></div><p class="tel-t">Celular del profe</p></div>
+  </div>
+  <div class="solo-movil" style="gap:12px">
+    <a class="btn w" href="alumno.html">Abrir como alumno</a>
+    <a class="btn alt w" href="profe.html">Abrir la app del profe</a>
+    <p class="ejemplo">En el celular se abre uno a la vez. Abre los dos en pestañas distintas y se hablan entre sí.</p>
+  </div>
+
+  <section id="sede-sec" hidden>
+    <h2 class="sec">TU SEDE</h2>
+    <div class="card" style="display:grid;gap:10px;max-width:640px"><b style="font-size:20px" id="sede-n"></b><span class="soft" data-m="direccion"></span><div id="sede-h"></div><span class="ejemplo" id="sede-ej"></span></div>
+  </section>
+
+  <h2 class="sec">LO QUE GANA EL DUEÑO</h2>
+  <div class="ganas" id="ganas"></div>
+
+  <h2 class="sec">ASÍ LO MONTAMOS</h2>
+  <div class="pasos">
+    <div class="paso"><span class="n">1</span><b>El QR en la recepción</b><span class="soft">Un cartel con el QR de tu gym. El alumno lo escanea al llegar y queda registrada su entrada.</span>
+      <div class="cartel"><svg viewBox="0 0 100 100" id="qr"></svg><div><b>ESCANEA Y ENTRENA</b><div style="font-size:13px;font-weight:600">QR de ejemplo</div></div></div></div>
+    <div class="paso"><span class="n">2</span><b>Grabamos tus ejercicios</b><span class="soft">Vamos a tu gym y grabamos a tu profe haciendo cada ejercicio, con tus máquinas. Esos videos reemplazan la animación.</span></div>
+    <div class="paso"><span class="n">3</span><b>Tu app en el celular</b><span class="soft">Armas rutinas, ves quién vino, quién dejó de venir y quién debe la mensualidad. Te suena cuando alguien rompe un récord.</span></div>
+  </div>
+
+  <div class="pie">
+    <div class="marca jcm"><span class="logo" id="logo2"></span><div><b>JC MOTION</b><div class="tag">Páginas y apps para negocios de barrio</div></div></div>
+    <a class="btn" href="https://wa.me/573134415153" target="_blank" rel="noopener">Quiero una para mi gym</a>
+  </div>
+</div>
+
+<script src="marca.js"></script>
+<script src="ejercicios.js"></script>
+<script src="alimentos.js"></script>
+<script src="nutricion.js"></script>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script type="module">
+import { crearFigura } from './figura.js';
+{
+const F = window.FORJA, U = window.UI, $ = id => document.getElementById(id);
+$('logo').innerHTML = $('logo2').innerHTML = U.LOGO;
+U.aplicarMarca();
+{ const M = window.MARCA; if (M.sede) { $('propuesta').hidden = false; $('propuesta').textContent = `Propuesta de JC Motion para ${M.nombre} · Sede ${M.sede}`; $('sede-sec').hidden = false; $('sede-n').textContent = M.nombre + ' · ' + M.sede + (M.lema ? ' · ' + M.lema : ''); $('sede-h').innerHTML = (M.horarios || []).map(([d, h]) => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${F.esc(d)}</span><b>${F.esc(h)}</b></div>`).join(''); $('sede-ej').textContent = M.horariosEjemplo ? 'Horarios de ejemplo: se ponen los reales de la sede.' : ''; } }
+const ic = {
+  ojo: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  plata: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  lista: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>',
+  copa: '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4"><path d="M7 4h10v5a5 5 0 0 1-10 0zM5 5H3a3 3 0 0 0 4 4M19 5h2a3 3 0 0 1-4 4M12 14v4M8 20h8"/></svg>'
+};
+$('ganas').innerHTML = [
+  ['ojo', 'Sabes quién se está yendo', 'La app te muestra quién no viene hace una semana y te deja el mensaje listo para escribirle.'],
+  ['plata', 'Cobras a tiempo', 'Ves quién debe y a quién le vence esta semana, y le recuerdas con un toque.'],
+  ['lista', 'Rutinas sin papelitos', 'Armas la rutina una vez y le llega a todos tus alumnos al escanear el QR.'],
+  ['copa', 'Alumnos que vuelven', 'Récords, racha de semanas y festejo al terminar. Entrenar se vuelve un juego.']
+].map(([i, t, d]) => `<div class="gana entra"><span class="ic">${ic[i]}</span><b>${t}</b><span class="soft">${d}</span></div>`).join('');
+
+/* QR decorativo del cartel */
+{
+  let h = '<rect width="100" height="100" fill="#fff" rx="8"/>';
+  const fin = (x, y) => `<rect x="${x}" y="${y}" width="24" height="24" fill="#10130a"/><rect x="${x + 4}" y="${y + 4}" width="16" height="16" fill="#fff"/><rect x="${x + 8}" y="${y + 8}" width="8" height="8" fill="#10130a"/>`;
+  let r = 3; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let y = 8; y < 92; y += 6) for (let x = 8; x < 92; x += 6) if (!((x < 34 && y < 34) || (x > 62 && y < 34) || (x < 34 && y > 62)) && rnd() > .5) h += `<rect x="${x}" y="${y}" width="5" height="5" fill="#10130a"/>`;
+  $('qr').innerHTML = h + fin(8, 8) + fin(68, 8) + fin(8, 68);
+}
+
+/* la figura del héroe va cambiando de ejercicio y festeja entre uno y otro */
+const fig = await crearFigura($('c3d'), { girar: true, zoom: 1.2 });
+const orden = ['banca', 'sentadilla', 'lateral_manc', 'remo', 'militar', 'rumano', 'curl', 'inclinado', 'flexiones'];
+let i = 0;
+function sig() {
+  const id = orden[i++ % orden.length];
+  fig.poner(id); fig.play();
+  $('ej-n').textContent = F.EJ[id].n; $('ej-g').textContent = F.EJ[id].g;
+  $('ej-n').classList.remove('pop'); void $('ej-n').offsetWidth; $('ej-n').classList.add('pop');
+}
+sig();
+setInterval(() => { fig.festejar(); setTimeout(sig, 2400); }, 9000);
+window.listo = true;
+}
+</script>
+</body>
+</html>

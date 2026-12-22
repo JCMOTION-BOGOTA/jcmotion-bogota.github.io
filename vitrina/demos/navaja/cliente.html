@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Navaja Barber Club · agenda tu cita</title>
+<meta name="claude:search" content="Página para agendar citas en una barbería de marca inventada: el cliente escanea un QR, ve un poste de barbero girando, escoge el servicio, el barbero, el día y la hora libre, y confirma la cita por WhatsApp; también ve su tarjeta de sellos. Fondo negro con dorado, rojo y azul. Es como una app de reservas o un agendador de turnos.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0f;--card:#17171b;--card2:#202026;--ink:#f6efe4;--soft:#a9a196;--oro:#d9a441;--oro2:#f3cf7a;--rojo:#e23b3b;--azul:#2f6bff;--line:#f6efe41a;--spring:cubic-bezier(.2,1.5,.4,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.95;margin:0;letter-spacing:.01em;text-transform:uppercase}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.w{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.top{position:sticky;top:0;z-index:20;background:#0d0d0fdd;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;gap:10px;min-height:60px}
+.marca{font-family:"Big Shoulders Display";font-weight:900;font-size:21px;letter-spacing:.04em;white-space:nowrap}
+.marca span{color:var(--oro)}
+.mis{margin-left:auto;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card2);font-weight:700;font-size:14px}
+/* héroe con poste que gira */
+.hero{position:relative;overflow:hidden;padding:24px 0 30px;background:radial-gradient(80% 70% at 85% 20%,#3a2a10,transparent 65%),radial-gradient(60% 60% at 0 100%,#1a2550,transparent 70%)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:14px;align-items:center}
+.hero h1{font-size:clamp(50px,15vw,92px)}
+.hero h1 em{font-style:normal;color:var(--oro);display:block}
+.hero p{color:var(--soft);font-size:17px;margin:12px 0 18px;max-width:30ch}
+.poste{justify-self:center;display:grid;justify-items:center}
+.poste .tapa{width:64px;height:22px;border-radius:14px 14px 6px 6px;background:linear-gradient(90deg,#8a6a2a,var(--oro2),#8a6a2a);box-shadow:0 4px 10px #0008}
+.poste .tubo{width:50px;height:190px;border-radius:26px;position:relative;overflow:hidden;background:repeating-linear-gradient(-45deg,var(--rojo) 0 16px,#f6efe4 16px 32px,var(--azul) 32px 48px,#f6efe4 48px 64px);background-size:100% 181px;animation:poste 1.6s linear infinite;box-shadow:inset 0 0 0 3px #ffffff22}
+.poste .tubo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#fff5 30%,#fff0 45%,#0007)}
+@keyframes poste{to{background-position:0 181px}}
+.poste .base{width:64px;height:28px;border-radius:6px 6px 14px 14px;background:linear-gradient(90deg,#8a6a2a,var(--oro2),#8a6a2a)}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 24px;border-radius:18px;background:linear-gradient(120deg,var(--oro),var(--oro2));color:#1a1206;font-weight:900;font-size:18px;box-shadow:0 8px 0 #8a6a2a,0 20px 40px -14px #d9a441;transition:transform .3s var(--spring)}
+.cta:active{transform:translateY(5px);box-shadow:0 3px 0 #8a6a2a}
+/* sellos */
+.sellos{margin:6px 0 22px;padding:16px;border-radius:24px;background:linear-gradient(135deg,#221a0c,#17171b);border:1px solid #d9a44155}
+.sellos h3{font-size:24px}.sellos p{margin:2px 0 10px;color:var(--soft);font-size:14.5px}
+.cuadros{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cuadros i{aspect-ratio:1;border-radius:50%;border:2px dashed #d9a44166;display:grid;place-items:center;font-style:normal;font-size:12px}
+.cuadros i.on{border:0;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro));color:#1a1206;animation:sello .5s var(--spring) both}
+.cuadros i:last-child{border-color:var(--rojo)}
+@keyframes sello{from{transform:scale(0) rotate(-120deg)}}
+/* pasos */
+.pasos{display:flex;gap:6px;margin:4px 0 12px}
+.pasos i{flex:1;height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.pasos i.on{background:linear-gradient(90deg,var(--oro),var(--oro2))}
+.paso{animation:paso .45s var(--spring) both}
+@keyframes paso{from{opacity:0;transform:translateX(30px)}}
+.paso h2{font-size:38px;margin:2px 0 12px}
+.atras{min-height:40px;padding:0 12px;border-radius:12px;background:var(--card2);font-weight:700;font-size:14px;margin-bottom:8px}
+.servs{display:grid;gap:10px}
+.serv{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:20px;background:var(--card);border:2px solid var(--line);transition:transform .3s var(--spring),border-color .2s;animation:entra .5s var(--spring) both;position:relative}
+.serv:active{transform:scale(.97)}
+.serv.on{border-color:var(--oro);background:linear-gradient(135deg,#2a2112,var(--card))}
+@keyframes entra{from{opacity:0;transform:translateY(18px)}}
+.ic{width:54px;height:54px;border-radius:16px;background:radial-gradient(circle at 30% 25%,#3a3a44,#1d1d23);display:grid;place-items:center}
+.ic svg{width:30px;height:30px;stroke:var(--oro2);animation:balancea 3s ease-in-out infinite}
+@keyframes balancea{50%{transform:rotate(-12deg) scale(1.08)}}
+.serv b{display:block;font-size:17px}.serv small{color:var(--soft);font-size:13.5px}
+.serv .pr{text-align:right;font-weight:900;font-size:17px}.serv .pr small{display:block;font-weight:600}
+.top1{position:absolute;top:-9px;right:14px;font-size:11.5px;font-weight:900;background:var(--rojo);color:#fff;padding:2px 9px;border-radius:99px}
+.barbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.barb{padding:16px 10px;border-radius:22px;background:var(--card);border:2px solid var(--line);text-align:center;transition:transform .3s var(--spring),border-color .2s;animation:entra .5s var(--spring) both}
+.barb.on{border-color:var(--oro);transform:scale(1.03)}
+.ava{width:78px;height:78px;margin:0 auto 10px;border-radius:50%;position:relative;display:grid;place-items:center}
+.ava::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--c),transparent 40%,var(--c) 70%,transparent);animation:gira 3s linear infinite}
+.ava::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--card)}
+.ava b{position:relative;z-index:1;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-family:"Big Shoulders Display";font-size:36px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#140f06}
+@keyframes gira{to{transform:rotate(360deg)}}
+.barb strong{display:block;font-size:17px}.barb small{color:var(--soft);font-size:13px}
+.dias{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:none;width:68px;padding:10px 0;border-radius:18px;background:var(--card);border:2px solid var(--line);text-align:center;scroll-snap-align:start;transition:transform .3s var(--spring)}
+.dia small{display:block;color:var(--soft);font-size:12.5px;font-weight:700}.dia b{display:block;font-family:"Big Shoulders Display";font-size:30px;line-height:1}
+.dia.on{background:linear-gradient(160deg,var(--oro),var(--oro2));color:#1a1206;border-color:transparent;transform:translateY(-3px)}.dia.on small{color:#3a2a0a}
+.dia:disabled{opacity:.3}
+.horas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hora{min-height:50px;border-radius:15px;background:var(--card);border:2px solid var(--line);font-weight:800;transition:transform .25s var(--spring);animation:entra .4s var(--spring) both}
+.hora:disabled{opacity:.25;text-decoration:line-through}
+.hora.on{border-color:var(--oro);background:#2a2112;transform:scale(1.05)}
+.franja{color:var(--soft);font-weight:700;font-size:13.5px;margin:14px 0 6px}
+.lbl{display:block;font-weight:700;margin:14px 0 6px}
+.campo{width:100%;min-height:52px;border-radius:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:16px Inter,system-ui}
+.campo:focus{outline:none;border-color:var(--oro)}
+.resumen{margin-top:16px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#221a0c,var(--card));border:1px solid #d9a44155}
+.resumen div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.resumen .t{font-weight:900;font-size:22px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.err{color:#ff7a7a;font-weight:700;margin:10px 0 0}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:14px;border-radius:18px;background:#25D366;color:#063b1c;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 7px 0 #149447,0 16px 30px #25d36633;transition:transform .3s var(--spring)}
+.wa:active{transform:translateY(4px);box-shadow:0 3px 0 #149447}
+.wa svg{width:24px;height:24px}
+.nota{text-align:center;color:var(--soft);font-size:13.5px;margin:10px 0 0}
+.listo{text-align:center;padding:20px 0}
+.tijera{width:110px;height:110px;margin:0 auto 12px;animation:corta 1s var(--spring)}
+@keyframes corta{0%{transform:scale(0) rotate(-180deg)}100%{transform:none}}
+.listo h2{font-size:48px;color:var(--oro)}
+.cita{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+.cita b{display:block}.cita small{color:var(--soft)}
+.sec-btn{min-height:44px;padding:0 14px;border-radius:13px;background:var(--card2);font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.jc{display:block;width:max-content;margin:30px auto 0;padding:8px 14px;border-radius:99px;background:#17171b;border:1px solid var(--line);color:var(--ink);font-size:13px;text-decoration:none}
+.jc b{background:linear-gradient(120deg,#FF3D57,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{padding:18px 0 calc(60px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><span class="marca">NAVAJA <span>BARBER CLUB</span></span><button class="mis" id="mis">Mis citas</button></div></header>
+<section class="hero"><div class="w">
+  <div><h1>Tu corte <em>sin hacer fila</em></h1><p>Escoge tu barbero y tu hora. Llegas, te sientas y listo.</p><button class="cta" id="cta">Agendar mi cita</button></div>
+  <div class="poste" aria-hidden="true"><span class="tapa"></span><span class="tubo"></span><span class="base"></span></div>
+</div></section>
+<main class="w"><div id="flujo"></div><a class="jc" id="jc" href="#" target="_blank" rel="noopener">Hecha por <b>JC Motion</b> · Cotiza la tuya</a></main>
+<script src="sonido.js"></script>
+<script src="almacen.js"></script>
+<script src="datos.js"></script>
+<script>
+{
+const B = window.BARBER, A = JCAlmacen(B.clave, B.semilla), $ = id => document.getElementById(id), esc = B.esc, pesos = B.pesos;
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const snd = k => window.JCSound && JCSound[k] && JCSound[k]();
+const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const ICS = { tijera: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>', rayo: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', corona: '<path d="M3 18h18M4 18l-1-10 5 4 4-7 4 7 5-4-1 10"/>', navaja: '<path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l4 4"/>', estrella: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', gota: '<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>' };
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICS[k]}</svg>`;
+let paso = 0, sel = { serv: null, barb: null, dia: null, ts: null, asignado: null }, yo = LS.get('nv-yo', {});
+$('jc').href = 'https://wa.me/' + B.jcmotion + '?text=' + encodeURIComponent('Hola JC Motion, vi la agenda de Navaja Barber Club y quiero una así para mi negocio.');
+
+const dias = () => { const out = []; for (let i = 0; out.length < 7; i++) { const t = B.dia0(i); if (new Date(t).getDay() !== B.cerradoDia) out.push(t); } return out; };
+function horasDe(dia) {
+  const s = A.get(), sv = B.serv(sel.serv), out = [];
+  for (let m = B.abre * 60; m + sv.min <= B.cierra * 60; m += B.paso) {
+    const ts = dia + m * 60000; if (ts < Date.now() + 15 * 60000) { out.push({ ts, libre: false }); continue; }
+    const quien = sel.barb === 'cualquiera' ? B.barberos.map(b => b.id).find(id => B.libre(s, id, ts, sv.min)) : (B.libre(s, sel.barb, ts, sv.min) ? sel.barb : null);
+    out.push({ ts, libre: !!quien, quien });
+  }
+  return out;
+}
+const sellosDe = cel => (A.get().sellos || {})[String(cel).replace(/\D/g, '').slice(-10)] || 0;
+function tarjetaSellos(cel) {
+  const n = cel ? sellosDe(cel) : 0, M = B.sellosMeta;
+  return `<div class="sellos"><h3>${n >= M ? '¡Tu próximo corte es gratis!' : 'Tarjeta de sellos'}</h3><p>${cel ? `Llevas ${n} de ${M}. ` : ''}Cada corte suma un sello. A los ${M}, el siguiente va por la casa.</p><div class="cuadros">${Array.from({ length: M }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="animation-delay:${i * .06}s">${i === M - 1 ? '★' : i < n ? '✓' : ''}</i>`).join('')}</div></div>`;
+}
+const barraPasos = () => `<div class="pasos">${[0, 1, 2, 3].map(i => `<i class="${i <= paso ? 'on' : ''}"></i>`).join('')}</div>`;
+const atras = () => paso ? '<button class="atras" data-atras>← Atrás</button>' : '';
+
+function pintar(scroll) {
+  const s = A.get(); let h = '';
+  if (paso === 0) h = `${tarjetaSellos(yo.c)}${barraPasos()}<div class="paso"><h2>¿Qué te hacemos?</h2><div class="servs">${B.servicios.map((v, i) => `<button class="serv ${sel.serv === v.id ? 'on' : ''}" data-serv="${v.id}" style="animation-delay:${i * .05}s">${v.top ? '<span class="top1">EL MÁS PEDIDO</span>' : ''}<span class="ic">${icon(v.ic)}</span><span><b>${esc(v.n)}</b><small>${esc(v.d)}</small></span><span class="pr">${pesos(v.p)}<small>${v.min} min</small></span></button>`).join('')}</div></div>`;
+  if (paso === 1) h = `${barraPasos()}<div class="paso">${atras()}<h2>¿Con quién?</h2><div class="barbs">${B.barberos.map((b, i) => `<button class="barb ${sel.barb === b.id ? 'on' : ''}" data-barb="${b.id}" style="--c:${b.c};animation-delay:${i * .06}s"><span class="ava"><b>${b.ini}</b></span><strong>${esc(b.n)}</strong><small>${esc(b.t)}</small></button>`).join('')}<button class="barb ${sel.barb === 'cualquiera' ? 'on' : ''}" data-barb="cualquiera" style="--c:#f6efe4;animation-delay:.2s"><span class="ava"><b>?</b></span><strong>El que esté libre</strong><small>Te damos la hora más cercana</small></button></div></div>`;
+  if (paso === 2) { const ds = dias(); if (sel.dia == null) sel.dia = ds[0]; const hs = horasDe(sel.dia), fr = [['Mañana', 0, 12], ['Tarde', 12, 17], ['Noche', 17, 24]];
+    h = `${barraPasos()}<div class="paso">${atras()}<h2>¿Qué día y a qué hora?</h2><div class="dias" id="dias">${ds.map(t => { const d = new Date(t); return `<button class="dia ${t === sel.dia ? 'on' : ''}" data-dia="${t}"><small>${t === B.dia0(0) ? 'Hoy' : t === B.dia0(1) ? 'Mañana' : B.DIAS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>
+      ${fr.map(([n, a, z]) => { const L = hs.filter(x => { const hh = new Date(x.ts).getHours(); return hh >= a && hh < z; }); return L.length ? `<p class="franja">${n}</p><div class="horas">${L.map((x, i) => `<button class="hora ${x.ts === sel.ts ? 'on' : ''}" data-ts="${x.ts}" data-quien="${x.quien || ''}" ${x.libre ? '' : 'disabled'} style="animation-delay:${i * .02}s">${B.hora(x.ts)}</button>`).join('')}</div>` : ''; }).join('')}
+      ${hs.some(x => x.libre) ? '' : '<p class="nota">Ese día ya no quedan horas. Prueba otro día.</p>'}</div>`; }
+  if (paso === 3) { const sv = B.serv(sel.serv), bb = B.barb(sel.asignado);
+    h = `${barraPasos()}<div class="paso">${atras()}<h2>Tus datos</h2>
+      <label class="lbl" for="f-n">Tu nombre</label><input class="campo" id="f-n" autocomplete="name" value="${esc(yo.n || '')}" placeholder="Ej: Santiago">
+      <label class="lbl" for="f-c">Celular</label><input class="campo" id="f-c" type="tel" inputmode="numeric" autocomplete="tel" value="${esc(yo.c || '')}" placeholder="Ej: 300 123 4567">
+      <div class="resumen"><div><span>Servicio</span><b>${esc(sv.n)}</b></div><div><span>Barbero</span><b>${esc(bb.n)}</b></div><div><span>Cuándo</span><b>${esc(B.fecha(sel.ts))}, ${B.hora(sel.ts)}</b></div><div><span>Dura</span><b>${sv.min} min</b></div><div class="t"><span>Total</span><span>${pesos(sv.p)}</span></div></div>
+      <p class="err" id="err" hidden>Escribe tu nombre y un celular de 10 dígitos.</p>
+      <a class="wa" id="confirmar" href="#" target="_blank" rel="noopener">${WA}Confirmar mi cita por WhatsApp</a>
+      <p class="nota">Pagas en la barbería: efectivo, Nequi o tarjeta. Te recordamos 2 horas antes.</p></div>`; }
+  if (paso === 4) { const c = s.citas.find(x => x.id === sel.hecha), bb = B.barb(c.barbero);
+    h = `<div class="listo paso"><svg class="tijera" viewBox="0 0 24 24" fill="none" stroke="#f3cf7a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICS.tijera}</svg><h2>¡Cita apartada!</h2><p style="font-size:18px;margin:10px 0 0">${esc(c.nombre.split(' ')[0])}, te esperamos el <b>${esc(B.fecha(c.ts))}</b> a las <b>${B.hora(c.ts)}</b> con <b>${esc(bb.n)}</b>.</p><p class="nota">Dale enviar en WhatsApp para que te llegue la confirmación. Código ${esc(c.id)}.</p>${tarjetaSellos(c.cel)}<button class="cta" data-otra style="margin-top:4px">Agendar otra cita</button></div>`; }
+  if (paso === 9) { const mis = LS.get('nv-mis', []), L = s.citas.filter(c => mis.includes(c.id) && c.ts + c.min * 60000 > Date.now()).sort((a, b) => a.ts - b.ts);
+    h = `<div class="paso"><button class="atras" data-inicio>← Volver</button><h2>Mis citas</h2>${L.map(c => `<div class="cita"><span><b>${esc(B.serv(c.serv).n)} con ${esc(B.barb(c.barbero).n)}</b><small>${esc(B.fecha(c.ts))}, ${B.hora(c.ts)} · ${c.estado === 'cancelada' ? 'Cancelada' : 'Confirmada'}</small></span>${c.estado === 'cancelada' ? '' : `<a class="sec-btn" data-cancelar="${c.id}" href="${waCancel(c)}" target="_blank" rel="noopener">Cancelar</a>`}</div>`).join('') || '<p class="nota" style="font-size:16px">No tienes citas próximas.</p>'}${tarjetaSellos(yo.c)}</div>`; }
+  $('flujo').innerHTML = h;
+  if (paso === 3) armarWa();
+  if (scroll) $('flujo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cod = () => 'NV-' + Array.from({ length: 4 }, () => AB[Math.floor(Math.random() * AB.length)]).join('');
+let codigo = null;
+function armarWa() {
+  codigo = codigo || cod();
+  const sv = B.serv(sel.serv), bb = B.barb(sel.asignado), n = ($('f-n') || {}).value || '', c = ($('f-c') || {}).value || '';
+  const txt = `Hola ${B.nombre} 💈\n*Nueva cita* · ${codigo}\n\nServicio: ${sv.n} (${sv.min} min)\nBarbero: ${bb.n}\nDía: ${B.fecha(sel.ts)}\nHora: ${B.hora(sel.ts)}\nValor: ${pesos(sv.p)}\n\nNombre: ${n.trim()}\nCelular: ${c.trim()}`;
+  $('confirmar').href = 'https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(txt);
+}
+const waCancel = c => 'https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(`Hola ${B.nombre}, necesito cancelar mi cita ${c.id} del ${B.fecha(c.ts)} a las ${B.hora(c.ts)} con ${B.barb(c.barbero).n}. Gracias.`);
+
+$('cta').onclick = () => { paso = 0; pintar(true); };
+$('mis').onclick = () => { paso = 9; pintar(true); };
+$('flujo').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-atras]')) { paso = Math.max(0, paso - 1); pintar(); return; }
+  if (t.closest('[data-inicio]') || t.closest('[data-otra]')) { paso = 0; sel = { serv: null, barb: null, dia: null, ts: null, asignado: null }; codigo = null; pintar(true); return; }
+  const sv = t.closest('[data-serv]'); if (sv) { sel.serv = sv.dataset.serv; sel.ts = null; snd('pop'); pintar(); setTimeout(() => { paso = 1; pintar(); }, 260); return; }
+  const bb = t.closest('[data-barb]'); if (bb) { sel.barb = bb.dataset.barb; sel.ts = null; snd('pop'); pintar(); setTimeout(() => { paso = 2; pintar(); }, 260); return; }
+  const d = t.closest('[data-dia]'); if (d) { sel.dia = +d.dataset.dia; sel.ts = null; const x = $('dias').scrollLeft; pintar(); $('dias').scrollLeft = x; return; }
+  const hr = t.closest('[data-ts]'); if (hr && !hr.disabled) { sel.ts = +hr.dataset.ts; sel.asignado = hr.dataset.quien; snd('pop'); pintar(); setTimeout(() => { paso = 3; codigo = null; pintar(); }, 260); return; }
+  const cn = t.closest('[data-cancelar]'); if (cn) { A.save(s => { const c = s.citas.find(x => x.id === cn.dataset.cancelar); if (c) c.estado = 'cancelada'; }); snd('quitar'); setTimeout(pintar, 50); return; }
+  const cf = t.closest('#confirmar');
+  if (cf) {
+    const n = $('f-n').value.trim(), c = $('f-c').value.replace(/\D/g, '');
+    if (!n || c.length !== 10) { e.preventDefault(); $('err').hidden = false; snd('error'); return; }
+    const s = A.get(), sv = B.serv(sel.serv);
+    if (!B.libre(s, sel.asignado, sel.ts, sv.min)) { e.preventDefault(); snd('error'); alertaOcupado(); return; }
+    armarWa(); const id = codigo;
+    yo = { n, c: $('f-c').value.trim() }; LS.set('nv-yo', yo); LS.set('nv-mis', [...LS.get('nv-mis', []), id].slice(-20));
+    A.save(st => st.citas.push({ id, ts: sel.ts, min: sv.min, serv: sv.id, barbero: sel.asignado, nombre: n, cel: yo.c, estado: 'confirmada', total: sv.p, creada: Date.now() }));
+    sel.hecha = id; codigo = null; setTimeout(() => { paso = 4; pintar(true); snd('enviar'); }, 120);
+  }
+});
+function alertaOcupado() { paso = 2; sel.ts = null; pintar(); const p = document.createElement('p'); p.className = 'err'; p.textContent = 'Alguien acaba de tomar esa hora. Escoge otra.'; $('flujo').querySelector('.paso').prepend(p); }
+$('flujo').addEventListener('input', e => { if (e.target.classList.contains('campo')) { $('err').hidden = true; armarWa(); } });
+A.on(o => { if (o === 'otro' && (paso === 2 || paso === 9 || paso === 0)) { const x = $('dias') && $('dias').scrollLeft; pintar(); if ($('dias')) $('dias').scrollLeft = x; } });
+pintar();
+}
+</script>
+</body>
+</html>

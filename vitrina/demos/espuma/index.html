@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>/* QR y botones de la Vitrina: #cliente abre el catálogo, #dueno la app del dueño */
+{const h=location.hash;if(h==='#cliente')location.replace('cliente.html');else if(h==='#dueno')location.replace('dueno.html');}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espuma Viva · catálogo con pedidos por WhatsApp</title>
+<meta name="claude:search" content="Demo de JC Motion para tiendas con catálogo: a la izquierda el celular del cliente con frascos de aseo que giran y un carrito que envía el pedido por WhatsApp, a la derecha el celular del dueño donde el pedido llega y suena. Fondo menta con burbujas. Es como una tienda en línea con panel de pedidos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9faf5;--ink:#073635;--soft:#4a6d69;--mint:#14c79a;--deep:#063b3b;--spring:cubic-bezier(.2,1.5,.4,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 60% at 85% 0,#bff5e6,transparent 60%),radial-gradient(70% 60% at 0 100%,#d6e8ff,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.w{max-width:1100px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}
+h1{font-family:Outfit;font-weight:900;font-size:clamp(38px,8vw,64px);line-height:1;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint),#2aa7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:44ch;margin:14px 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 22px;border-radius:18px;font-weight:800;text-decoration:none;font-size:17px;transition:transform .3s var(--spring)}
+.btn:active{transform:scale(.94)}
+.btn.p{background:var(--deep);color:#fff;box-shadow:0 14px 30px -12px #063b3b}
+.btn.s{background:#fff;color:var(--deep)}
+.tels{display:grid;gap:24px;margin-top:34px;justify-content:center;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),340px))}
+.tel{aspect-ratio:9/19;border-radius:46px;padding:10px;background:linear-gradient(160deg,#2b4a48,#06201f);box-shadow:0 40px 70px -30px #063b3bcc,inset 0 0 0 2px #ffffff22;animation:flota 6s ease-in-out infinite}
+.tels>div:nth-child(2) .tel{animation-delay:-3s}
+@keyframes flota{50%{transform:translateY(-10px) rotate(.6deg)}}
+.tel iframe{width:100%;height:100%;border:0;border-radius:37px;background:#fff}
+.tel-t{text-align:center;font-weight:800;margin-top:12px}
+.pasos{display:grid;gap:10px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.pasos div{background:#fff;border-radius:22px;padding:18px;box-shadow:0 14px 30px -22px #07363588}
+.pasos b{font-family:Outfit;font-size:20px;display:block;margin-bottom:4px}
+.pasos span{color:var(--soft)}
+.jc{display:block;width:max-content;margin:34px auto 0;padding:10px 16px;border-radius:99px;background:#063b3b;color:#e9fffa;text-decoration:none;font-weight:700}
+.jc b{background:linear-gradient(120deg,#FF3D57,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>El catálogo que <em>vende solo</em> por WhatsApp</h1>
+  <p class="lead">El cliente escanea el QR, arma su pedido con los productos girando en 3D y lo envía por WhatsApp. Al dueño le llega a su app con dirección, forma de pago y total.</p>
+  <div class="row"><a class="btn p" href="cliente.html">Abrir como cliente</a><a class="btn s" href="dueno.html">App del dueño</a></div>
+  <div class="tels">
+    <div><div class="tel"><iframe src="cliente.html?embed" title="Celular del cliente"></iframe></div><p class="tel-t">Celular del cliente</p></div>
+    <div><div class="tel"><iframe src="dueno.html?embed" title="Celular del dueño"></iframe></div><p class="tel-t">Celular del dueño</p></div>
+  </div>
+  <div class="pasos">
+    <div><b>1. Escanea</b><span>QR en la bolsa, el volante o las redes. Sin descargar nada.</span></div>
+    <div><b>2. Arma su pedido</b><span>Con kit de 3 productos tiene 5 % menos y ve cuánto le falta para el domicilio gratis.</span></div>
+    <div><b>3. Llega por WhatsApp</b><span>El pedido sale con código, dirección y pago, y suena en la app del dueño.</span></div>
+    <div><b>4. El dueño despacha</b><span>Alistando, en camino, entregado. El inventario se descuenta solo.</span></div>
+  </div>
+  <a class="jc" href="https://wa.me/573134415153?text=Hola%20JC%20Motion%2C%20quiero%20un%20cat%C3%A1logo%20as%C3%AD%20para%20mi%20negocio" target="_blank" rel="noopener">Hecha por <b>JC Motion</b> · Cotiza la tuya</a>
+</div>
+</body>
+</html>

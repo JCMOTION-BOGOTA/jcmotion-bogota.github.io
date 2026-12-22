@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>/* QR y botones de la Vitrina: #cliente abre la agenda del cliente, #dueno la app del dueño */
+{const h=location.hash;if(h==='#cliente')location.replace('cliente.html');else if(h==='#dueno')location.replace('dueno.html');}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Navaja Barber Club · citas por WhatsApp</title>
+<meta name="claude:search" content="Demo de JC Motion para barberías: a la izquierda el celular del cliente que agenda su cita escogiendo servicio, barbero y hora, a la derecha la app del dueño con la agenda del día por barbero. Fondo negro con dorado y un poste de barbero que gira. Es como una app de reservas con agenda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0f;--ink:#f6efe4;--soft:#a9a196;--mint:#d9a441;--deep:#d9a441;--spring:cubic-bezier(.2,1.5,.4,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 60% at 85% 0,#3a2a10,transparent 60%),radial-gradient(70% 60% at 0 100%,#1a2550,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.w{max-width:1100px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}
+h1{font-family:"Big Shoulders Display",Impact;font-weight:900;text-transform:uppercase;font-size:clamp(38px,8vw,64px);line-height:1;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(100deg,#d9a441,#f3cf7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:44ch;margin:14px 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 22px;border-radius:18px;font-weight:800;text-decoration:none;font-size:17px;transition:transform .3s var(--spring)}
+.btn:active{transform:scale(.94)}
+.btn.p{background:linear-gradient(120deg,#d9a441,#f3cf7a);color:#1a1206;box-shadow:0 14px 30px -12px #d9a441}
+.btn.s{background:#17171b;color:#f6efe4;border:1px solid #f6efe41a}
+.tels{display:grid;gap:24px;margin-top:34px;justify-content:center;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),340px))}
+.tel{aspect-ratio:9/19;border-radius:46px;padding:10px;background:linear-gradient(160deg,#3a3326,#0b0b0d);box-shadow:0 40px 70px -30px #d9a44166,inset 0 0 0 2px #ffffff22;animation:flota 6s ease-in-out infinite}
+.tels>div:nth-child(2) .tel{animation-delay:-3s}
+@keyframes flota{50%{transform:translateY(-10px) rotate(.6deg)}}
+.tel iframe{width:100%;height:100%;border:0;border-radius:37px;background:#fff}
+.tel-t{text-align:center;font-weight:800;margin-top:12px}
+.pasos{display:grid;gap:10px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.pasos div{background:#17171b;border:1px solid #f6efe41a;border-radius:22px;padding:18px;box-shadow:0 14px 30px -22px #07363588}
+.pasos b{font-family:"Big Shoulders Display";text-transform:uppercase;font-size:20px;display:block;margin-bottom:4px}
+.pasos span{color:var(--soft)}
+.jc{display:block;width:max-content;margin:34px auto 0;padding:10px 16px;border-radius:99px;background:#17171b;border:1px solid #f6efe41a;color:#e9fffa;text-decoration:none;font-weight:700}
+.jc b{background:linear-gradient(120deg,#FF3D57,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>La agenda que <em>llena las sillas</em></h1>
+  <p class="lead">El cliente escanea el QR del espejo o de las redes, escoge servicio, barbero y hora libre, y confirma por WhatsApp. La cita cae en la agenda del dueño al instante.</p>
+  <div class="row"><a class="btn p" href="cliente.html">Agendar como cliente</a><a class="btn s" href="dueno.html">App del dueño</a></div>
+  <div class="tels">
+    <div><div class="tel"><iframe src="cliente.html?embed" title="Celular del cliente"></iframe></div><p class="tel-t">Celular del cliente</p></div>
+    <div><div class="tel"><iframe src="dueno.html?embed" title="Celular del dueño"></iframe></div><p class="tel-t">Celular del dueño</p></div>
+  </div>
+  <div class="pasos">
+    <div><b>1. Escanea</b><span>QR en el espejo, la vitrina o el Instagram. Sin descargar nada.</span></div>
+    <div><b>2. Escoge su hora</b><span>Solo ve las horas libres de cada barbero. Nada de choques ni de esperar.</span></div>
+    <div><b>3. Confirma por WhatsApp</b><span>La cita sale con código y le suena al dueño en su app.</span></div>
+    <div><b>4. Vuelve por sus sellos</b><span>Cada corte cobrado suma un sello. A los 10, uno gratis.</span></div>
+  </div>
+  <a class="jc" href="https://wa.me/573134415153?text=Hola%20JC%20Motion%2C%20quiero%20una%20agenda%20as%C3%AD%20para%20mi%20negocio" target="_blank" rel="noopener">Hecha por <b>JC Motion</b> · Cotiza la tuya</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vitrina JC Motion</title>
+<meta name="theme-color" content="#0E0A14">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JC Motion">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta property="og:title" content="JC Motion · apps y videos para tu negocio">
+<meta property="og:description" content="Prueba en tu celular cómo tus clientes piden, agendan y compran.">
+<meta property="og:image" content="https://jcmotion-bogota.github.io/vitrina/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--tinta:#0E0A14;--tinta2:#17111f;--crema:#FFF3EA;--coral:#FF3D57;--naranja:#FF8A3D;--mut:#c9bcb3;--line:rgba(255,243,234,.13);--grad:linear-gradient(120deg,#FF3D57,#FF8A3D);--spring:cubic-bezier(.2,1.45,.4,1);--c:#FF8A3D}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--tinta);color:var(--crema);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.02;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.w{max-width:1180px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:18px;font-weight:800;font-size:16.5px;text-decoration:none;transition:transform .35s var(--spring),box-shadow .3s}
+.btn:active{transform:scale(.94)}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 12px 34px -10px rgba(255,61,87,.7)}
+.btn.s{background:rgba(255,243,234,.08);border:1px solid var(--line)}
+.btn.c{background:var(--crema);color:var(--tinta)}
+.btn svg{width:20px;height:20px;flex:none}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+
+/* barra superior */
+nav.top{position:sticky;top:0;z-index:40;background:rgba(14,10,20,.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav.top .w{display:flex;align-items:center;gap:6px;min-height:64px}
+nav.top .logo img{height:34px}
+nav.top .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{flex:none;text-decoration:none;font-weight:700;font-size:14.5px;padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav.top .links a.wa{background:var(--grad);color:#fff}
+@media(max-width:430px){nav.top .logo img{height:28px}nav.top .links a{font-size:14px;padding:10px 9px}nav.top .links a.op{display:none}}
+
+/* héroe */
+.hero{position:relative;overflow:hidden;padding:34px 0 20px;min-height:min(860px,100svh)}
+.hero .w{position:relative;display:grid;gap:10px;align-items:center}
+.hero .w>div:first-child{position:relative;z-index:2}
+@media(min-width:900px){.hero .w{grid-template-columns:1.05fr .95fr;min-height:720px}.titular{font-size:clamp(40px,3.9vw,58px)}}
+.aura{position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 78% 38%,rgba(255,61,87,.45),transparent 70%),radial-gradient(35% 45% at 10% 90%,rgba(255,138,61,.28),transparent 70%);filter:blur(10px);animation:aura 14s ease-in-out infinite alternate}
+@keyframes aura{to{transform:translate3d(-4%,3%,0) scale(1.08)}}
+.titular{position:relative;z-index:2;font-size:clamp(30px,8.4vw,84px);font-weight:900;line-height:.95;perspective:600px}
+.titular .l{display:inline-block;transform-origin:50% 100%;animation:letra .9s var(--spring) both}
+.titular .fila{display:block;white-space:nowrap}
+.titular .fila.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.titular .fila.g .l{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes letra{from{opacity:0;transform:translateY(60%) rotateX(-90deg)}}
+.hero .bajada{font-size:clamp(17px,2.2vw,20px);color:var(--mut);max-width:34ch;margin:22px 0 28px}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px}
+.play{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.play::after{content:"";border-left:9px solid var(--coral);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+
+/* órbita de celulares (lo que gira) */
+.orbita{position:relative;height:min(560px,120vw);perspective:1100px;display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none}
+.orbita:active{cursor:grabbing}
+.rueda{position:relative;width:180px;height:380px;transform-style:preserve-3d;transition:transform .9s var(--spring)}
+.cel{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:32px;padding:7px;background:linear-gradient(160deg,#3d3049,#120d19);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.cel img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:26px;pointer-events:none}
+.cel b{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);white-space:nowrap;font-family:Unbounded;font-size:13px;color:var(--c)}
+.piso{position:absolute;bottom:5%;width:70%;height:60px;border-radius:50%;background:radial-gradient(rgba(255,61,87,.35),transparent 70%);filter:blur(6px)}
+.pista{position:absolute;bottom:2%;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.pista i{width:26px;height:4px;border-radius:9px;background:var(--line);transition:background .3s,width .3s}
+.pista i.on{background:var(--naranja);width:40px}
+
+/* línea de tiempo de demos */
+.edit{background:var(--crema);color:var(--tinta);padding:64px 0 70px;border-radius:40px 40px 0 0;position:relative;z-index:2;margin-top:-30px}
+.edit h2{font-size:clamp(32px,6vw,58px);font-weight:900;max-width:16ch}
+.edit .sub{font-size:18px;color:#5c4f55;max-width:48ch;margin-top:12px}
+.regla{margin:34px 0 18px;position:relative;user-select:none}
+.marcas{display:flex;justify-content:space-between;font:700 11px Manrope;color:#9a8b84;padding:0 2px 6px;border-bottom:1px solid #0e0a1422}
+.pistas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.clip{position:relative;height:78px;border-radius:16px;background:var(--c);color:var(--ink,#0e0a14);text-align:left;padding:10px 12px;overflow:hidden;transition:transform .4s var(--spring),box-shadow .3s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.clip::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 14px);mask:linear-gradient(transparent 55%,#000 56%);-webkit-mask:linear-gradient(transparent 55%,#000 56%)}
+.clip b{position:relative;display:block;font-family:Unbounded;font-size:clamp(11px,2.6vw,15px);line-height:1.1}
+.clip small{position:relative;display:block;font-weight:700;font-size:12px;opacity:.75}
+.clip[aria-pressed=true]{transform:translateY(-6px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 16px 30px -12px var(--c)}
+.cabezal{position:absolute;top:0;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--coral);border-radius:3px;transition:left .8s var(--spring);pointer-events:none;z-index:3}
+.cabezal::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:5px 5px 50% 50%;background:var(--coral)}
+.escenario{display:grid;gap:30px;margin-top:30px;align-items:start}
+@media(min-width:900px){.escenario{grid-template-columns:400px minmax(0,1fr)}}
+.marco{position:relative;justify-self:center;width:min(360px,88vw)}
+@media(min-width:900px){.marco{position:sticky;top:84px}}
+.tel{position:relative;overflow:hidden;aspect-ratio:9/18.6;border-radius:46px;padding:10px;background:linear-gradient(160deg,#2e2538,#0b0810);box-shadow:0 40px 80px -30px rgba(14,10,20,.65),inset 0 0 0 2px rgba(255,255,255,.1)}
+.pantalla{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#000}
+.pantalla img,.pantalla iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;object-position:top}
+.probar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;white-space:nowrap;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
+.barrido{position:absolute;inset:0;z-index:3;background:var(--c);transform:translateX(-101%);pointer-events:none}
+.barrido.va{animation:barre .75s cubic-bezier(.7,0,.3,1)}
+@keyframes barre{0%{transform:translateX(-101%)}45%,55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#0e0a140f;margin-top:14px}
+.lado button{min-height:46px;border-radius:12px;font-weight:800;color:#5c4f55;transition:background .3s,color .3s}
+.lado button[aria-pressed=true]{background:var(--tinta);color:var(--crema)}
+.ficha{animation:ficha .6s var(--spring) both}
+@keyframes ficha{from{opacity:0;transform:translateX(40px)}}
+.ficha .tipo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:8px 14px;border-radius:999px;background:var(--c);color:var(--ink,#0e0a14)}
+.ficha h3{font-size:clamp(36px,6vw,64px);font-weight:900;margin:14px 0 10px}
+.ficha .pitch{font-size:19px;color:#3d3238;max-width:40ch}
+.puntos{display:grid;gap:10px;margin:22px 0;padding:0;list-style:none}
+@media(min-width:600px){.puntos{grid-template-columns:1fr 1fr}}
+.puntos li{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:18px;padding:14px;font-weight:700}
+.puntos li i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--c);display:grid;place-items:center;font-style:normal;color:var(--ink,#0e0a14);font-family:Unbounded;font-size:13px}
+.acciones{display:flex;flex-wrap:wrap;gap:10px}
+.acciones .btn.s{background:#0e0a140d;border-color:#0e0a1422;color:var(--tinta)}
+.qr{display:none;margin-top:16px;padding:16px;border-radius:22px;background:var(--tinta);color:var(--crema);gap:16px;align-items:center;animation:ficha .5s var(--spring)}
+.qr.on{display:flex}
+.qrt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.qrt button{min-height:40px;padding:0 12px;border-radius:12px;background:rgba(255,243,234,.1);font-weight:800;font-size:14px}.qrt button[aria-pressed=true]{background:var(--c);color:var(--ink,#0e0a14)}
+.qr img{width:140px;height:140px;border-radius:12px;background:var(--crema);padding:6px;flex:none}
+.qr b{display:block;font-family:Unbounded;font-size:15px;margin-bottom:6px}
+.qr p{font-size:14.5px;color:var(--mut)}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:8px}
+.pill.ok{background:#d9f7e3;color:#0b5a2a}.pill.pv{background:#ffe1e5;color:#8a1022}
+
+/* cómo funciona: la barra se llena al bajar */
+.como{padding:70px 0}
+.como h2{font-size:clamp(30px,5.5vw,52px);font-weight:900;max-width:18ch}
+.tramo{position:relative;display:grid;gap:14px;margin-top:34px}
+@media(min-width:820px){.tramo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tramo .linea{position:absolute;left:0;right:0;top:27px;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.tramo .linea i{display:block;height:100%;background:var(--grad);transform-origin:left;animation:llena linear both;animation-timeline:view();animation-range:entry 20% cover 55%}
+@keyframes llena{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@supports not (animation-timeline:view()){.tramo .linea i{animation:none}}
+@media(max-width:819px){.tramo .linea{display:none}}
+.paso{position:relative;padding-top:0}
+.paso .num{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-family:Unbounded;font-weight:900;font-size:22px;background:var(--tinta2);border:2px solid var(--naranja);position:relative;z-index:1}
+.paso h3{font-size:20px;margin:16px 0 6px}
+.paso p{color:var(--mut)}
+
+/* videos: tira de película */
+.cine{background:var(--tinta2);padding:64px 0}
+.cine h2{font-size:clamp(30px,5.5vw,52px);font-weight:900}
+.cine .sub{color:var(--mut);font-size:18px;margin-top:10px;max-width:44ch}
+.tira{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 4px 10px;scrollbar-width:none;position:relative}
+.tira::-webkit-scrollbar{display:none}
+.v{flex:none;width:min(230px,62vw);scroll-snap-align:start;padding:16px 10px;border-radius:18px;background:#000;position:relative}
+.v::before,.v::after{content:"";position:absolute;left:8px;right:8px;height:8px;background:repeating-linear-gradient(90deg,#2a2233 0 10px,transparent 10px 18px)}
+.v::before{top:4px}.v::after{bottom:4px}
+.v video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#111;display:block}
+.v h3{font-family:Manrope;font-weight:800;font-size:16px;margin:12px 2px 2px;letter-spacing:0}
+.v p{font-size:14px;color:var(--mut);margin:0 2px}
+.vnav{display:flex;gap:10px;justify-content:flex-end}
+.vnav button{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(255,243,234,.06);font-size:20px}
+
+/* precio */
+.precio{padding:70px 0}
+.caja{position:relative;overflow:hidden;border-radius:40px;padding:38px 26px;background:var(--grad);color:#fff}
+.caja::before{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-160px;border-radius:50%;border:50px solid rgba(255,255,255,.13);animation:giro 24s linear infinite}
+.caja::after{content:"";position:absolute;width:220px;height:220px;left:-60px;bottom:-90px;border-radius:50%;border:30px solid rgba(14,10,20,.12);animation:giro 18s linear infinite reverse}
+@keyframes giro{to{transform:rotate(360deg)}}
+.caja>*{position:relative}
+.caja h2{font-size:clamp(28px,5vw,46px);font-weight:900}
+.was{font-size:17px;font-weight:700;opacity:.9;margin-top:16px}.was s{text-decoration-thickness:3px}
+.monto{font-family:Unbounded;font-weight:900;font-size:clamp(52px,14vw,118px);line-height:1;margin:10px 0 4px;letter-spacing:-.04em}
+.monto small{font-family:Manrope;font-size:22px;font-weight:800;letter-spacing:0}
+.inc{display:grid;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+@media(min-width:700px){.inc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inc li{background:rgba(14,10,20,.22);border-radius:16px;padding:14px 16px;font-weight:800;display:flex;gap:10px}
+.inc li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--coral);display:grid;place-items:center;font-size:14px}
+.trial{margin-top:16px;background:var(--tinta);border-radius:22px;padding:18px;font-size:18px;font-weight:800}
+.trial span{display:block;font-size:15px;font-weight:500;color:var(--mut);margin-top:4px}
+
+/* guion */
+.guion{padding:10px 0 60px}
+.guion h2{font-size:clamp(26px,5vw,40px);font-weight:900}
+.candado{margin-top:16px;background:var(--tinta2);border:1px solid var(--line);border-radius:22px;padding:20px}.candado p{color:var(--mut);margin-bottom:12px}.candado .fila{display:flex;gap:10px}.candado input{flex:1;min-height:54px;border-radius:16px;border:1px solid var(--line);background:var(--tinta);color:var(--crema);font:800 22px Manrope;letter-spacing:.3em;text-align:center}.candado .err{color:var(--coral);font-weight:800;margin:10px 0 0}
+details{background:var(--tinta2);border:1px solid var(--line);border-radius:22px;margin-top:12px}
+summary{cursor:pointer;list-style:none;padding:20px 22px;font-weight:800;font-size:18px;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:1;color:var(--naranja);transition:transform .3s var(--spring)}
+details[open] summary::after{transform:rotate(45deg)}
+.g{padding:0 22px 22px;display:grid;gap:14px}
+.g .say{background:var(--tinta);border-left:4px solid var(--coral);border-radius:12px;padding:14px 16px;font-size:16.5px}
+.g .say b{display:block;color:var(--naranja);font-size:14px;margin-bottom:4px}
+.g ul{margin:0;padding-left:20px;color:var(--mut)}.g li{margin:6px 0}.g li b{color:var(--crema)}
+
+footer{padding:56px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--line)}
+footer img{width:220px;margin:0 auto 16px}
+footer .num{font-family:Unbounded;font-size:22px;font-weight:800;margin:8px 0 18px}
+
+/* cursor propio en computador */
+.cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--naranja);pointer-events:none;z-index:90;opacity:0;transition:opacity .3s,transform .25s var(--spring),background .2s,width .2s,height .2s;mix-blend-mode:difference;display:none}
+.cursor.on{opacity:1}.cursor.sobre{transform:scale(1.8);background:rgba(255,138,61,.25)}
+@media(hover:hover) and (pointer:fine){.cursor{display:block}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cursor{display:none}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Secciones"><div class="w">
+  <a class="logo" href="#inicio" aria-label="JC Motion, inicio"><img src="img/jc-motion-isologo-blanco.svg" alt="JC Motion"></a>
+  <div class="links"><a href="#demos">Demos</a><a class="op" href="#videos">Videos</a><a href="#precio">Precio</a><a class="wa" href="https://wa.me/573134415153" target="_blank" rel="noopener">WhatsApp</a></div>
+</div></nav>
+
+<header class="hero" id="inicio"><div class="aura"></div><div class="w">
+  <div>
+    <h1 class="titular" id="titular" aria-label="Tu negocio, en movimiento."><span class="fila">Tu negocio,</span><span class="fila g">en movimiento.</span></h1>
+    <p class="bajada">Apps para que sus clientes pidan, agenden y compren desde el celular, y videos animados para sus redes. Todo hecho por JC Motion.</p>
+    <div class="row"><a class="btn p" href="#demos"><span class="play"></span>Probar las demos</a><a class="btn s" href="#videos">Ver videos</a></div>
+  </div>
+  <div class="orbita" id="orbita" aria-label="Las cuatro demos girando. Arrastre para verlas.">
+    <div class="piso"></div><div class="rueda" id="rueda"></div>
+    <div class="pista" id="pista"></div>
+  </div>
+</div></header>
+
+<section class="edit" id="demos"><div class="w">
+  <h2>Escoja un negocio y pruébelo aquí mismo</h2>
+  <p class="sub">Cada demo tiene su página para el cliente, que se abre con un QR o un sticker, y su app para el dueño. Los pedidos y las citas llegan por WhatsApp.</p>
+  <div class="regla" id="regla"><div class="marcas" aria-hidden="true"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div><div class="pistas" id="pistas" role="group" aria-label="Escoge una demo"></div><span class="cabezal" id="cabezal"></span></div>
+  <div class="escenario">
+    <div class="marco"><div class="tel"><div class="pantalla" id="pantalla"></div><span class="barrido" id="barrido"></span></div>
+      <div class="lado" role="group" aria-label="Qué celular ver"><button id="ver-cli" aria-pressed="true">Celular del cliente</button><button id="ver-due" aria-pressed="false">App del dueño</button></div></div>
+    <div id="ficha"></div>
+  </div>
+</div></section>
+
+<section class="como"><div class="w">
+  <h2>Del QR al celular del dueño en segundos</h2>
+  <div class="tramo"><span class="linea"><i></i></span>
+    <div class="paso"><span class="num">1</span><h3>Escanea o toca</h3><p>En la mesa, el espejo o la bolsa hay un QR o un sticker. Sin descargar nada.</p></div>
+    <div class="paso"><span class="num">2</span><h3>Pide o agenda</h3><p>El cliente arma su pedido o escoge su hora, como en una app grande.</p></div>
+    <div class="paso"><span class="num">3</span><h3>Le suena al dueño</h3><p>Llega a la app del dueño y a su WhatsApp con nombre, total y forma de pago.</p></div>
+    <div class="paso"><span class="num">4</span><h3>Y sale en redes</h3><p>Cada semana, 2 videos animados para Instagram y TikTok.</p></div>
+  </div>
+</div></section>
+
+<section class="cine" id="videos"><div class="w">
+  <h2>Así se verán sus redes</h2>
+  <p class="sub">Videos animados hechos por JC Motion, sin cámaras ni actores. Toque uno para verlo con sonido.</p>
+  <div class="tira" id="tira"></div>
+  <div class="vnav"><button id="vp" aria-label="Video anterior">←</button><button id="vn" aria-label="Video siguiente">→</button></div>
+</div></section>
+
+<section class="precio" id="precio"><div class="w"><div class="caja">
+  <h2>Todo en un solo pago mensual</h2>
+  <p class="was">Valor normal de la app con página: <s>$1.500.000</s></p>
+  <p class="monto" id="monto">$350.000 <small>al mes</small></p>
+  <ul class="inc"><li>Página para sus clientes con pedidos, compras o citas</li><li>App del dueño que suena con cada pedido</li><li>2 videos animados cada semana para sus redes</li><li>Instalación incluida</li><li>Ajustes cada mes: lo que falle se arregla</li></ul>
+  <p class="trial">Primer mes se paga al instalar · mínimo 3 meses<span>Cada mes ajustamos lo que haga falta para que en 3 meses todo quede a la medida de su negocio.</span></p>
+</div></div></section>
+
+<section class="guion" id="guion"><div class="w">
+  <h2>Guion para el dueño</h2>
+  <form class="candado" id="g-lock"><p>Solo para JC Motion. Escribe la clave para ver el guion.</p><div class="fila"><input id="g-pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Clave del guion" placeholder="••••"><button class="btn p" type="submit">Ver guion</button></div><p class="err" id="g-err" hidden>Clave incorrecta</p></form>
+  <div id="g-cont" hidden>
+  <details><summary>Qué decir, paso a paso</summary><div class="g">
+    <p class="say"><b>Abrir (10 segundos)</b>"Buenas, soy Juan Carlos de JC Motion, de acá de Bosa. Le hago a los negocios del barrio una app para que los clientes pidan desde el celular, y videos para sus redes. ¿Me regala un minuto para mostrarle?"</p>
+    <p class="say"><b>Mostrar</b>Le pasas el celular con la demo de su tipo de negocio: "Pida algo, como si fuera cliente." Luego tocas "App del dueño" y le muestras cómo le llega el pedido.</p>
+    <p class="say"><b>Preguntar</b>"¿Cuántas veces en hora pico se le acumulan los pedidos o un cliente se cansa de esperar?"</p>
+    <p class="say"><b>Cerrar</b>"Una app con página como esta vale normalmente $1.500.000. Se la dejo en $350.000 al mes, con la instalación incluida y 2 videos semanales. Cada mes vamos ajustando lo que haga falta para que en 3 meses le quede todo a su medida. El primer mes se paga al instalar. ¿Le parece si se la dejo lista esta semana?"</p>
+  </div></details>
+  <details><summary>Si te dice...</summary><div class="g"><ul>
+    <li><b>"Está caro":</b> "Son menos de $12.000 diarios, menos que un domicilio. La app con página vale $1.500.000 y aquí no paga eso de entrada. Y los 2 videos semanales solos le costarían más con un diseñador."</li>
+    <li><b>"Mis clientes no usan eso":</b> "Pruébelo usted mismo ahora: escanee el QR y pida. No hay que descargar nada, solo la cámara del celular."</li>
+    <li><b>"Una página web me sale más barata":</b> "Una página normal vale $700.000 a $800.000 y se queda quieta. Esta recibe pedidos, le avisa al celular y le trae clientes de vuelta, y cada semana le llegan videos nuevos."</li>
+    <li><b>"Déjeme pensarlo":</b> "Claro. ¿Qué le haría falta ver para decir que sí?" Y anotas su WhatsApp.</li>
+    <li><b>"Ya tengo carta QR":</b> "¿Le llegan los pedidos al celular y le hacen videos cada semana? Eso es lo que lo hace distinto."</li>
+  </ul></div></details>
+  <details><summary>Qué anotar en cada visita</summary><div class="g"><ul><li>Nombre del negocio y tipo</li><li>Número de mesas, sillas o productos</li><li>Qué dijo y qué le faltó ver</li><li>WhatsApp del dueño</li><li>¿Cerró? ¿Qué día se instala?</li></ul></div></details>
+  </div>
+</div></section>
+
+<footer><div class="w">
+  <img src="img/jc-motion-isologo-blanco.svg" alt="JC Motion">
+  <p style="color:var(--mut)">Escríbanos y le mostramos la demo de su negocio</p>
+  <p class="num">WhatsApp 313 441 5153</p>
+  <a class="btn p" href="https://wa.me/573134415153?text=Hola%20JC%20Motion%2C%20quiero%20ver%20una%20demo%20para%20mi%20negocio" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+</div></footer>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<script src="sonido.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const snd = k => window.JCSound && JCSound[k] && JCSound[k]();
+/* las 4 demos: página del cliente y app del dueño dentro de esta vitrina, más el link completo y el QR */
+const D = [
+ { id: 'brasa', n: 'Brasa Mayor', t: 'Restaurante', c: '#FF6A1A', ink: '#1a0d06', d: '00:00',
+   pitch: 'La carta en el celular de cada mesa: piden solos, pagan ya o al final, y el dueño ve cada mesa en vivo.',
+   p: ['Pedidos por mesa y a domicilio', 'Arma tu hamburguesa con capas', 'Cuentas por mesa y horas pico', 'Inventario con foto de la factura'],
+   cli: 'demos/brasa/carta.html?mesa=4', due: 'demos/brasa/app.html',
+   full: 'https://jcmotion-bogota.github.io/brasa/carta.html?mesa=1', fullDue: 'https://jcmotion-bogota.github.io/brasa/app.html',
+   qr: 'qr/brasa-mesa-1.svg', qt: 'Mesa 1 de Brasa Mayor', pub: 1,
+   qrs: [['Mesa 1', 'qr/brasa-mesa-1.svg'], ['Mesa 2', 'qr/brasa-mesa-2.svg'], ['Domicilios', 'qr/brasa-domicilio.svg']] },
+ { id: 'forja', n: 'Forja Gym', t: 'Gimnasio', c: '#D4FF3A', ink: '#10130a', d: '00:15',
+   pitch: 'El alumno escanea en recepción y ve su rutina de hoy, con cada ejercicio animado. El profe lo maneja todo desde su app.',
+   p: ['Rutina del día con cada ejercicio animado', 'Valoración y plan de alimentación', 'Tienda de suplementos con pago', 'Cobros y alumnos que no vienen'],
+   cli: 'demos/forja/alumno.html', due: 'demos/forja/profe.html?embed&pin',
+   full: 'https://jcmotion-bogota.github.io/forja/', fullDue: 'https://jcmotion-bogota.github.io/forja/profe.html',
+   qr: 'qr/forja-vivo.svg', qt: 'QR de la recepción de Forja Gym', pub: 1 },
+ { id: 'espuma', n: 'Espuma Viva', t: 'Tienda con catálogo', c: '#14C79A', ink: '#04302a', d: '00:30',
+   pitch: 'Un catálogo con los productos girando en 3D. El cliente arma su pedido o su kit con descuento y lo manda por WhatsApp.',
+   p: ['Kit de 3 productos con 5 % menos', 'Barra que muestra el domicilio gratis', 'Pago contraentrega, Nequi o Bre-B', 'Inventario que se descuenta solo'],
+   cli: 'demos/espuma/cliente.html', due: 'demos/espuma/dueno.html?embed',
+   full: 'https://jcmotion-bogota.github.io/espuma/', fullDue: 'https://jcmotion-bogota.github.io/espuma/dueno.html',
+   qr: 'qr/espuma-vivo.svg', qt: 'Catálogo de Espuma Viva', pub: 1 },
+ { id: 'navaja', n: 'Navaja Barber Club', t: 'Barbería con citas', c: '#D9A441', ink: '#1a1206', d: '00:45',
+   pitch: 'El cliente escoge servicio, barbero y hora libre, y confirma por WhatsApp. El dueño ve la agenda de cada barbero.',
+   p: ['Solo muestra las horas libres', 'Tarjeta de sellos: el corte 11 es gratis', 'Cobrar, llegó o no vino en un toque', 'Recordatorio por WhatsApp'],
+   cli: 'demos/navaja/cliente.html', due: 'demos/navaja/dueno.html?embed',
+   full: 'https://jcmotion-bogota.github.io/navaja/', fullDue: 'https://jcmotion-bogota.github.io/navaja/dueno.html',
+   qr: 'qr/navaja-vivo.svg', qt: 'Agenda de Navaja Barber Club', pub: 1 }
+];
+
+/* titular: cada letra entra girando una sola vez */
+{ const t = $('titular'); let k = 0;
+  t.querySelectorAll('.fila').forEach(f => { f.innerHTML = [...f.textContent].map(ch => ch === ' ' ? ' ' : `<span class="l" aria-hidden="true" style="animation-delay:${(.15 + k++ * .035).toFixed(3)}s">${esc(ch)}</span>`).join(''); }); }
+
+/* órbita de celulares: gira sola, se arrastra y suena */
+{ const rueda = $('rueda'), R = Math.min(300, innerWidth * .52); let ang = 0, arrastra = false, x0 = 0, a0 = 0, ultimo = -1, auto = true;
+  rueda.innerHTML = D.map((d, i) => `<div class="cel" style="--c:${d.c};transform:rotateY(${i * 90}deg) translateZ(${R}px)"><img src="img/demo-${d.id}.jpg" alt="${esc(d.n)}" loading="eager"><b>${esc(d.t)}</b></div>`).join('');
+  $('pista').innerHTML = D.map(() => '<i></i>').join('') + '<span>Arrastre para girar</span>';
+  const pintar = () => { rueda.style.transform = `rotateX(-6deg) rotateY(${ang}deg)`; const f = ((Math.round(-ang / 90) % 4) + 4) % 4; if (f !== ultimo) { if (ultimo >= 0 && !auto) snd('tic'); ultimo = f; $('pista').querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i === f)); } };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = performance.now();
+  const loop = t => { if (auto && !arrastra && !reduce) { ang -= (t - t0) * .012; rueda.style.transition = 'none'; pintar(); } t0 = t; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop); pintar();
+  const o = $('orbita');
+  o.addEventListener('pointerdown', e => { arrastra = true; auto = false; x0 = e.clientX; a0 = ang; rueda.style.transition = 'none'; snd('desbloquear'); });
+  addEventListener('pointermove', e => { if (!arrastra) return; ang = a0 + (e.clientX - x0) * .45; pintar(); });
+  addEventListener('pointerup', () => { if (!arrastra) return; arrastra = false; rueda.style.transition = ''; ang = Math.round(ang / 90) * 90; pintar(); snd('pop'); setTimeout(() => { auto = true; }, 2500); });
+  o.addEventListener('click', e => { if (Math.abs(ang - a0) > 8) return; const f = ((Math.round(-ang / 90) % 4) + 4) % 4; elegir(f, true); document.getElementById('demos').scrollIntoView({ behavior: 'smooth' }); });
+}
+
+/* línea de tiempo de demos */
+let actual = 0, lado = 'cli', vivo = false;
+$('pistas').innerHTML = D.map((d, i) => `<button class="clip" data-i="${i}" aria-pressed="${i === 0}" style="--c:${d.c};--ink:${d.ink}"><b>${esc(d.t)}</b><small>${esc(d.n)}</small></button>`).join('');
+function cabezal() { const b = $('pistas').children[actual], r = $('regla').getBoundingClientRect(), q = b.getBoundingClientRect(); $('cabezal').style.left = (q.left - r.left + 14) + 'px'; }
+function pantalla() {
+  const d = D[actual];
+  $('pantalla').innerHTML = vivo ? `<iframe src="${lado === 'cli' ? d.cli : d.due}" title="${esc(d.n)}: ${lado === 'cli' ? 'celular del cliente' : 'app del dueño'}" allow="autoplay"></iframe>`
+    : `<img src="img/demo-${d.id}.jpg" alt="Pantalla de ${esc(d.n)}"><button class="btn p probar" id="probar"><span class="play"></span>Tocar para probar</button>`;
+  const pr = $('probar'); if (pr) pr.onclick = () => { vivo = true; snd('ok'); pantalla(); };
+}
+function ficha() {
+  const d = D[actual];
+  $('ficha').innerHTML = `<div class="ficha" style="--c:${d.c};--ink:${d.ink}"><span class="tipo">${esc(d.t)}</span><h3>${esc(d.n)}</h3><p class="pitch">${esc(d.pitch)}</p>
+    <ul class="puntos">${d.p.map((x, i) => `<li><i>${i + 1}</i>${esc(x)}</li>`).join('')}</ul>
+    <div class="acciones"><a class="btn c" href="${d.full}" target="_blank" rel="noopener" style="background:var(--tinta);color:var(--crema)">Abrir completa</a><a class="btn s" href="${d.fullDue}" target="_blank" rel="noopener">App del dueño aparte</a><button class="btn s" id="ver-qr">Mostrar QR</button></div>
+    <div class="qr" id="qr"><img id="qr-img" src="${d.qr}" alt="Código QR de ${esc(d.n)}"><p>${d.qrs ? `<span class="qrt">${d.qrs.map((q, i) => `<button type="button" data-qr="${i}" aria-pressed="${i === 0}">${esc(q[0])}</button>`).join('')}</span>` : ''}<b id="qr-t">${esc(d.qt)}</b>Apunte la cámara del celular aquí.<br><span class="pill ${d.pub ? 'ok' : 'pv'}">${d.pub ? 'Abre en cualquier celular, en vivo' : 'Por ahora pruébela en este celular'}</span></p></div></div>`;
+  const qt = $('ficha').querySelector('.qrt'); if (qt) qt.onclick = e => { const b = e.target.closest('[data-qr]'); if (!b) return; const q = d.qrs[+b.dataset.qr]; $('qr-img').src = q[1]; $('qr-t').textContent = q[0] + ' de ' + d.n; qt.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); snd('tic'); };
+  $('ver-qr').onclick = () => { const q = $('qr'); q.classList.toggle('on'); $('ver-qr').textContent = q.classList.contains('on') ? 'Ocultar QR' : 'Mostrar QR'; snd('pop'); };
+}
+function elegir(i, desdeOrbita) {
+  if (i === actual && !desdeOrbita) return;
+  actual = i; document.documentElement.style.setProperty('--c', D[i].c);
+  [...$('pistas').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const br = $('barrido'); br.style.setProperty('--c', D[i].c); br.style.background = D[i].c; br.classList.remove('va'); void br.offsetWidth; br.classList.add('va');
+  snd('whoosh'); cabezal();
+  setTimeout(() => { pantalla(); ficha(); }, 330);
+}
+$('pistas').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) elegir(+b.dataset.i); });
+$('pistas').addEventListener('keydown', e => { if (e.key === 'ArrowRight') { elegir((actual + 1) % 4); $('pistas').children[actual].focus(); } if (e.key === 'ArrowLeft') { elegir((actual + 3) % 4); $('pistas').children[actual].focus(); } });
+const verLado = l => { lado = l; vivo = true; $('ver-cli').setAttribute('aria-pressed', l === 'cli'); $('ver-due').setAttribute('aria-pressed', l === 'due'); const br = $('barrido'); br.style.background = 'var(--tinta)'; br.classList.remove('va'); void br.offsetWidth; br.classList.add('va'); snd('whoosh'); setTimeout(pantalla, 330); };
+$('ver-cli').onclick = () => verLado('cli'); $('ver-due').onclick = () => verLado('due');
+pantalla(); ficha(); requestAnimationFrame(cabezal); addEventListener('resize', cabezal);
+
+/* guion: solo con la clave */
+{ const abrir = () => { $('g-lock').hidden = true; $('g-cont').hidden = false; };
+  try { if (sessionStorage.getItem('jc-guion') === '1') abrir(); } catch (e) {}
+  $('g-lock').onsubmit = e => { e.preventDefault(); if ($('g-pin').value === '1234') { try { sessionStorage.setItem('jc-guion', '1'); } catch (_) {} snd('ok'); abrir(); } else { snd('error'); $('g-err').hidden = false; $('g-pin').value = ''; } }; }
+
+/* videos */
+const V = [["que-vendemos","Qué hace JC Motion","31 s, con voz. Para cualquier dueño de negocio."],["pedidos-qr-nfc","Pedidos por QR o sticker","20 s. El problema de la mesa 7 y cómo se arregla."],["tres-cosas","3 cosas para vender más","25 s. Pedidos, videos y clientes que vuelven."],["toca-el-sticker","¿Qué pasa si toca el sticker?","17 s. El sticker de la mesa en acción."],["la-mesa-7","La mesa 7 se fue sin pedir","16 s. El cliente que se cansa de esperar."],["horas-pico","Horas pico","16 s. Cuándo se llena el negocio (datos de ejemplo)."],["sin-camaras","Este anuncio no lo grabó nadie","36 s, con voz. Videos sin cámaras ni actores."],["anime-pasos","Un local anime hecho con código","28 s. Estilo nuevo para redes."],["gym-recorrido","Recorrido: app del gimnasio","59 s. Lo que ven el alumno y el profe."],["inventario-recorrido","Recorrido: inventario","37 s. De la foto de la factura al inventario."]];
+const tira = $('tira');
+tira.innerHTML = V.map(([f, t, d]) => `<div class="v"><video src="v/${f}.mp4" poster="img/${f}.jpg" controls playsinline preload="none"></video><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+tira.addEventListener('play', e => { document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); }); }, true);
+const paso = d => tira.scrollBy({ left: d * (tira.querySelector('.v').offsetWidth + 16), behavior: 'smooth' });
+$('vp').onclick = () => paso(-1); $('vn').onclick = () => paso(1);
+tira.tabIndex = 0; tira.addEventListener('keydown', e => { if (e.key === 'ArrowRight') paso(1); if (e.key === 'ArrowLeft') paso(-1); });
+
+/* el precio cuenta hasta $350.000 cuando aparece */
+{ const m = $('monto'), fin = 350000; let hecho = false;
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !hecho) { hecho = true; const t0 = performance.now();
+    const f = t => { const k = Math.min(1, (t - t0) / 1200), v = Math.round(fin * (1 - Math.pow(1 - k, 3)) / 1000) * 1000; m.firstChild.textContent = '$' + v.toLocaleString('es-CO') + ' '; if (k < 1) requestAnimationFrame(f); else snd('ok'); }; requestAnimationFrame(f); } }), { threshold: .6 }) : null;
+  if (io && !matchMedia('(prefers-reduced-motion: reduce)').matches) io.observe(m); }
+
+/* cursor propio (solo computador) */
+{ const c = $('cursor'); if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  addEventListener('pointermove', e => { c.classList.add('on'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; c.classList.toggle('sobre', !!e.target.closest('a,button,summary,.orbita')); }); } }
+}
+</script>
+</body>
+</html>

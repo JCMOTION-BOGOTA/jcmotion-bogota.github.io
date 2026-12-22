@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Navaja Barber Club · app del dueño</title>
+<meta name="claude:search" content="App del dueño de una barbería: la agenda del día por barbero con las citas que agendan los clientes, botones para marcar llegó, cobrar y no vino, recordatorio por WhatsApp, tarjeta de sellos de cada cliente y la caja del día. Fondo negro con dorado y columnas de colores por barbero. Es como un calendario de turnos o una agenda de citas.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0f;--card:#17171b;--card2:#202026;--ink:#f6efe4;--soft:#a9a196;--oro:#d9a441;--oro2:#f3cf7a;--rojo:#e23b3b;--azul:#2f6bff;--verde:#38d39f;--line:#f6efe41a;--spring:cubic-bezier(.2,1.5,.4,1);--hh:68px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(80% 40% at 100% 0,#2a2010,transparent),var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.95;margin:0;text-transform:uppercase}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.w{max-width:760px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:#0d0d0fe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:10px;min-height:62px}
+.mini{width:16px;height:40px;border-radius:9px;background:repeating-linear-gradient(-45deg,var(--rojo) 0 6px,#f6efe4 6px 12px,var(--azul) 12px 18px,#f6efe4 18px 24px);background-size:100% 68px;animation:poste 1.4s linear infinite;box-shadow:inset 0 0 0 2px #ffffff33}
+@keyframes poste{to{background-position:0 68px}}
+header b{display:block;font-family:"Big Shoulders Display";font-size:22px;letter-spacing:.04em}header small{color:var(--soft);font-size:13px}
+.vivo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--oro2)}
+.vivo i{width:8px;height:8px;border-radius:50%;background:var(--oro2);animation:late 1.6s infinite}
+@keyframes late{50%{opacity:.3}}
+main{padding:14px 0 120px}
+#vista.swap{animation:entra .4s var(--spring)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.dias{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:none;min-width:64px;padding:8px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+.dia small{display:block;color:var(--soft);font-size:12px;font-weight:700}.dia b{font-family:"Big Shoulders Display";font-size:26px;line-height:1}
+.dia.on{background:linear-gradient(160deg,var(--oro),var(--oro2));color:#1a1206}.dia.on small{color:#3a2a0a}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.kpis b{display:block;font-family:"Big Shoulders Display";font-size:28px;line-height:1;white-space:nowrap}.kpis small{color:var(--soft);font-size:12.5px}
+.kpis div:first-child{background:linear-gradient(140deg,#8a6a2a,var(--oro));border:0;color:#1a1206}.kpis div:first-child small{color:#2a1d06}
+.anillo{display:inline-block;width:20px;height:20px;vertical-align:-3px;margin-right:4px;border-radius:50%;background:conic-gradient(var(--verde) var(--p),#ffffff1a 0);animation:gira 8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.agenda{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 8px 10px 0;overflow:hidden}
+.cab{display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.cab span{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:800;font-size:14px}
+.cab i{width:24px;height:24px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;color:#140f06;font-family:"Big Shoulders Display";font-size:15px}
+.cuerpo{display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));gap:6px;position:relative}
+.horas span{display:block;height:var(--hh);font-size:11.5px;color:var(--soft);text-align:right;padding-right:6px;transform:translateY(-7px)}
+.col{position:relative;border-radius:12px;background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px var(--hh))}
+.hueco{position:absolute;left:0;right:0;height:calc(var(--hh)/2);border-radius:8px}
+.hueco:active{background:#d9a44122}
+.c{position:absolute;left:2px;right:2px;border-radius:12px;padding:6px 7px;text-align:left;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));color:#140f06;box-shadow:0 8px 18px -10px var(--c);animation:cae .5s var(--spring) both;font-size:12.5px;line-height:1.2}
+.c b{display:block;font-size:13px}.c small{display:block;opacity:.8}
+.c.llego{outline:3px solid var(--verde);outline-offset:-3px}
+.c.terminada{filter:saturate(.25) brightness(.75)}
+.c.novino,.c.cancelada{background:repeating-linear-gradient(45deg,#33333a 0 8px,#26262c 8px 16px);color:var(--soft);box-shadow:none}
+.c.nueva{animation:llega 1s var(--spring)}
+.blq{position:absolute;left:2px;right:2px;border-radius:12px;background:repeating-linear-gradient(-45deg,#ffffff10 0 6px,transparent 6px 12px);border:1px dashed #ffffff33;color:var(--soft);font-size:12px;padding:6px;text-align:center}
+@keyframes cae{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+@keyframes llega{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.08)}100%{transform:none}}
+.ahora{position:absolute;left:46px;right:0;height:2px;background:var(--rojo);z-index:3;box-shadow:0 0 10px var(--rojo)}
+.ahora::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rojo)}
+.hoja{position:fixed;inset:0;z-index:50;background:#000a;backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.hoja.on{display:flex}
+.panel{width:min(100%,620px);max-height:90vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:18px 16px calc(22px + env(safe-area-inset-bottom));animation:subeP .45s var(--spring)}
+@keyframes subeP{from{transform:translateY(100%)}}
+.panel h2{font-size:34px}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btn{min-height:50px;padding:0 14px;border-radius:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--card2);color:var(--ink);transition:transform .3s var(--spring)}
+.btn:active{transform:scale(.93)}
+.btn.p{background:linear-gradient(120deg,var(--oro),var(--oro2));color:#1a1206;grid-column:1/-1}
+.btn.v{background:var(--verde);color:#062b1e}
+.btn.r{background:#3a1416;color:#ffb3b3}
+.btn.wa{background:#25D366;color:#063b1c}
+.btn svg{width:20px;height:20px}
+.pagos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pagos button{min-height:50px;border-radius:14px;background:var(--card2);font-weight:800;border:2px solid transparent}
+.pagos button.on{border-color:var(--oro)}
+.campo{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px Inter,system-ui;margin-top:8px}
+.sellos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.sellos i{aspect-ratio:1;border-radius:50%;border:2px dashed #d9a44166}.sellos i.on{border:0;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro));animation:sello .45s var(--spring) both}
+@keyframes sello{from{transform:scale(0) rotate(-120deg)}}
+.cli{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.cli b{display:block}.cli small{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.bar i{display:block;height:12px;border-radius:9px;margin-top:4px;background:var(--c,linear-gradient(90deg,var(--oro),var(--oro2)));transform-origin:left;animation:crece .9s var(--spring) both}
+@keyframes crece{from{transform:scaleX(0)}}
+.ej{font-size:11px;font-weight:800;background:#ffffff1a;color:var(--soft);padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.sec{font-size:30px;margin:6px 0 10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0d0d0ff0;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;border-radius:16px;font-size:12.5px;font-weight:700;color:var(--soft);position:relative;transition:transform .3s var(--spring)}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:#1a1206;background:linear-gradient(120deg,var(--oro),var(--oro2));transform:translateY(-3px)}
+nav .dot{position:absolute;top:4px;right:26%;min-width:20px;height:20px;border-radius:99px;background:var(--rojo);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.pin{min-height:100vh;display:grid;place-items:center;text-align:center;padding:20px}
+.pin h1{font-size:44px;margin:14px 0 4px}.pin p{color:var(--soft);margin:0 0 16px}
+.puntos{display:flex;gap:12px;justify-content:center;margin:10px 0 20px}.puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--oro2)}.puntos i.on{background:var(--oro2)}
+.teclas{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}
+.teclas button{height:72px;border-radius:24px;background:var(--card);font-family:"Big Shoulders Display";font-size:32px;transition:transform .2s var(--spring)}
+.teclas button:active{transform:scale(.85)}
+.pin.mal .puntos{animation:temblor .4s}@keyframes temblor{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;z-index:60;background:var(--oro2);color:#1a1206;font-weight:800;padding:12px 18px;border-radius:16px;transition:all .4s var(--spring);pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.son{width:100%;display:flex;gap:10px;align-items:center;background:#d9a4411f;border:1px solid #d9a44155;color:var(--ink);padding:12px 14px;border-radius:18px;margin-bottom:12px;text-align:left;font-weight:700}
+.jc{display:block;width:max-content;margin:18px auto 0;color:var(--soft);font-size:12.5px;text-decoration:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="hoja" id="hoja"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script src="sonido.js"></script>
+<script src="almacen.js"></script>
+<script src="datos.js"></script>
+<script>
+{
+const B = window.BARBER, A = JCAlmacen(B.clave, B.semilla), $ = id => document.getElementById(id), esc = B.esc, pesos = B.pesos;
+const snd = k => window.JCSound && JCSound[k] && JCSound[k]();
+const embed = /[?&]embed/.test(location.search);
+let dentro = embed || /[?&]pin/.test(location.search) || sessionStorage.getItem('nv-dentro') === '1', pin = '', tab = 'agenda', dia = null, vistos = null, ultima = null, pago = 'Efectivo', son = false;
+const WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const IC = { agenda: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>', clientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>', caja: '<rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M6 6V4h12v2"/>' };
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const waCli = (cel, txt) => 'https://wa.me/57' + String(cel).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(txt);
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
+const k10 = cel => String(cel).replace(/\D/g, '').slice(-10);
+const dias = () => { const out = []; for (let i = 0; out.length < 7; i++) { const t = B.dia0(i); if (new Date(t).getDay() !== B.cerradoDia) out.push(t); } return out; };
+const ESTN = { confirmada: 'Confirmada', llego: 'Llegó', terminada: 'Cobrada', novino: 'No vino', cancelada: 'Cancelada' };
+
+function pinView() {
+  $('app').innerHTML = `<div class="pin" id="pin"><div><div class="mini" style="margin:0 auto;width:28px;height:70px"></div><h1>${esc(B.corto)}</h1><p>Escribe tu clave para entrar</p>
+   <div class="puntos">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
+   <div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div><p style="margin-top:16px;font-size:13px">Clave de la demo: 1234</p></div></div>`;
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-k]'); if (!k || dentro) return;
+  if (k.dataset.k === '⌫') pin = pin.slice(0, -1); else pin += k.dataset.k;
+  if (pin.length === 4) { if (pin === B.pin) { dentro = true; sessionStorage.setItem('nv-dentro', '1'); snd('ok'); render(true); return; } snd('error'); pin = ''; pinView(); $('pin').classList.add('mal'); return; }
+  pinView();
+});
+
+function render(anim) {
+  if (!dentro) return pinView();
+  const s = A.get(); if (dia == null) dia = dias()[0]; if (vistos == null) vistos = s.citas.length;
+  const nuevas = s.citas.filter(c => c.creada > Date.now() - 3600e3 && !c.ejemplo && c.estado === 'confirmada').length;
+  $('app').innerHTML = `<header><div class="w"><span class="mini"></span><span><b>${esc(B.corto)}</b><small>App del dueño</small></span><span class="vivo"><i></i>EN VIVO</span></div></header>
+   <main class="w" id="vista">${V[tab](s)}</main>
+   <nav><div class="w" role="tablist">${['agenda', 'clientes', 'caja'].map(t => `<button role="tab" data-tab="${t}" aria-selected="${t === tab}">${svg(IC[t])}${t[0].toUpperCase() + t.slice(1)}${t === 'agenda' && nuevas ? `<span class="dot">${nuevas}</span>` : ''}</button>`).join('')}</div></nav>`;
+  if (anim) $('vista').classList.add('swap');
+  const ah = document.querySelector('.ahora'); if (ah && anim) setTimeout(() => ah.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+}
+
+const V = {
+  agenda(s) {
+    const H = B.cierra - B.abre, del = s.citas.filter(c => c.ts >= dia && c.ts < dia + 864e5), vivas = del.filter(c => !['cancelada', 'novino'].includes(c.estado));
+    const cobrado = del.filter(c => c.estado === 'terminada').reduce((t, c) => t + c.total, 0), esperado = vivas.reduce((t, c) => t + c.total, 0);
+    const ocup = Math.round(vivas.reduce((t, c) => t + c.min, 0) / (H * 60 * B.barberos.length) * 100);
+    const px = m => m / 60 * 68, now = Date.now(), esHoy = dia === B.dia0(0);
+    return `${son || !window.JCSound ? '' : '<button class="son" id="son">🔔 Toca aquí para que te suene cada cita nueva</button>'}
+     <div class="dias">${dias().map(t => { const d = new Date(t); return `<button class="dia ${t === dia ? 'on' : ''}" data-dia="${t}"><small>${t === B.dia0(0) ? 'Hoy' : B.DIAS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>
+     <div class="kpis"><div><b>${pesos(cobrado)}</b><small>Cobrado · de ${pesos(esperado)}</small></div><div><b>${vivas.length}</b><small>Citas</small></div><div><b><span class="anillo" style="--p:${ocup}%"></span>${ocup} %</b><small>Sillas ocupadas</small></div></div>
+     <div class="agenda"><div class="cab"><span></span>${B.barberos.map(b => `<span style="--c:${b.c}"><i>${b.ini}</i>${esc(b.n)}</span>`).join('')}</div>
+      <div class="cuerpo"><div class="horas">${Array.from({ length: H }, (_, i) => `<span>${((B.abre + i - 1) % 12) + 1}${B.abre + i < 12 ? 'a' : 'p'}</span>`).join('')}</div>
+      ${B.barberos.map(b => `<div class="col" style="height:${px(H * 60)}px">${Array.from({ length: H * 2 }, (_, i) => `<button class="hueco" style="top:${px(i * 30)}px" data-hueco="${b.id}|${dia + (B.abre * 60 + i * 30) * 60000}" aria-label="Hora libre de ${esc(b.n)}"></button>`).join('')}
+        ${(s.bloqueos || []).filter(x => x.barbero === b.id && x.desde >= dia && x.desde < dia + 864e5).map(x => `<div class="blq" style="top:${px((x.desde - dia) / 60000 - B.abre * 60)}px;height:${px((x.hasta - x.desde) / 60000)}px">${esc(x.motivo)}</div>`).join('')}
+        ${del.filter(c => c.barbero === b.id).map(c => `<button class="c ${c.estado} ${c.id === ultima ? 'nueva' : ''}" data-cita="${c.id}" style="--c:${b.c};top:${px((c.ts - dia) / 60000 - B.abre * 60)}px;height:${px(c.min) - 3}px"><b>${esc(c.nombre.split(' ')[0])}${c.ejemplo ? '' : ' ★'}</b><small>${B.hora(c.ts)} · ${esc(B.serv(c.serv).n)}</small></button>`).join('')}</div>`).join('')}
+      ${esHoy && now > dia + B.abre * 3600e3 && now < dia + B.cierra * 3600e3 ? `<div class="ahora" style="top:${px((now - dia) / 60000 - B.abre * 60)}px"></div>` : ''}</div></div>
+     <p style="color:var(--soft);font-size:13px;text-align:center;margin:10px 0 0">Toca una cita para cobrarla o un espacio libre para bloquearlo o anotar a alguien que llegó sin cita. ★ = agendada desde la página.</p>
+     <a class="jc" href="https://wa.me/${B.jcmotion}" target="_blank" rel="noopener">Hecha por JC Motion</a>`;
+  },
+  clientes(s) {
+    const m = {}; s.citas.forEach(c => { const k = k10(c.cel); const x = m[k] = m[k] || { n: c.nombre, cel: c.cel, vis: 0, gasto: 0, ult: 0, ej: c.ejemplo }; if (c.estado === 'terminada') { x.vis++; x.gasto += c.total; } x.ult = Math.max(x.ult, c.ts); });
+    const L = Object.entries(m).sort((a, b) => b[1].ult - a[1].ult);
+    return `<h2 class="sec">Tus clientes</h2>${L.map(([k, c]) => { const n = (s.sellos || {})[k] || 0; return `<div class="cli"><span><b>${esc(c.n)}${c.ej ? '<span class="ej">Ejemplo</span>' : ''}</b><small>${c.vis} ${c.vis === 1 ? 'visita cobrada' : 'visitas cobradas'} · ${pesos(c.gasto)} · sellos ${n}/${B.sellosMeta}</small><div class="sellos">${Array.from({ length: B.sellosMeta }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="animation-delay:${i * .04}s"></i>`).join('')}</div></span><a class="btn wa" href="${waCli(c.cel, `Hola ${c.n.split(' ')[0]}, te escribimos de ${B.nombre} 💈 ¿Te apartamos tu próximo corte? Llevas ${n} de ${B.sellosMeta} sellos.`)}" target="_blank" rel="noopener" aria-label="Escribirle a ${esc(c.n)}">${WA}</a></div>`; }).join('')}`;
+  },
+  caja(s) {
+    const del = s.citas.filter(c => c.ts >= dia && c.ts < dia + 864e5 && c.estado === 'terminada'), tot = del.reduce((t, c) => t + c.total, 0) || 1;
+    const por = (f) => { const o = {}; del.forEach(c => { const k = f(c); o[k] = (o[k] || 0) + c.total; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+    const pb = por(c => c.barbero), ps = por(c => c.serv), pm = por(c => (s.pagos || {})[c.id] || 'Efectivo');
+    return `<div class="dias">${dias().map(t => { const d = new Date(t); return `<button class="dia ${t === dia ? 'on' : ''}" data-dia="${t}"><small>${t === B.dia0(0) ? 'Hoy' : B.DIAS[d.getDay()]}</small><b>${d.getDate()}</b></button>`; }).join('')}</div>
+     <div class="kpis"><div><b>${pesos(del.reduce((t, c) => t + c.total, 0))}</b><small>Caja del día</small></div><div><b>${del.length}</b><small>Servicios cobrados</small></div><div><b>${pesos(del.length ? del.reduce((t, c) => t + c.total, 0) / del.length : 0)}</b><small>Promedio</small></div></div>
+     <div class="card"><h3 style="font-size:24px">Por barbero</h3>${pb.map(([k, v], i) => `<div class="bar"><span>${esc(B.barb(k).n)}<i style="width:${v / tot * 100}%;--c:${B.barb(k).c};animation-delay:${i * .08}s"></i></span><b style="text-align:right">${pesos(v)}</b></div>`).join('') || '<p style="color:var(--soft)">Aún no hay servicios cobrados este día.</p>'}</div>
+     <div class="card"><h3 style="font-size:24px">Por servicio</h3>${ps.map(([k, v], i) => `<div class="bar"><span>${esc(B.serv(k).n)}<i style="width:${v / tot * 100}%;animation-delay:${i * .08}s"></i></span><b style="text-align:right">${pesos(v)}</b></div>`).join('') || '<p style="color:var(--soft)">—</p>'}</div>
+     <div class="card"><h3 style="font-size:24px">Cómo pagaron</h3>${pm.map(([k, v], i) => `<div class="bar"><span>${esc(k)}<i style="width:${v / tot * 100}%;--c:linear-gradient(90deg,#38d39f,#7af0c6);animation-delay:${i * .08}s"></i></span><b style="text-align:right">${pesos(v)}</b></div>`).join('') || '<p style="color:var(--soft)">—</p>'}</div>`;
+  }
+};
+
+function hojaCita(id) {
+  const s = A.get(), c = s.citas.find(x => x.id === id), b = B.barb(c.barbero), sv = B.serv(c.serv), n = (s.sellos || {})[k10(c.cel)] || 0, gratis = n >= B.sellosMeta;
+  $('panel').innerHTML = `<h2>${esc(c.nombre)}</h2><p style="color:var(--soft);margin:4px 0 10px">${esc(c.id)} · ${ESTN[c.estado]}${c.ejemplo ? ' · ejemplo' : ''}</p>
+   <div class="fila"><span>Servicio</span><b>${esc(sv.n)}</b></div><div class="fila"><span>Barbero</span><b>${esc(b.n)}</b></div><div class="fila"><span>Hora</span><b>${B.hora(c.ts)} · ${sv.min} min</b></div><div class="fila"><span>Celular</span><b>${esc(c.cel)}</b></div><div class="fila"><span>Valor</span><b>${gratis && c.estado !== 'terminada' ? 'GRATIS (10 sellos)' : pesos(c.total)}</b></div>
+   <div class="sellos">${Array.from({ length: B.sellosMeta }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+   ${['confirmada', 'llego'].includes(c.estado) ? `<p style="font-weight:800;margin:14px 0 0">¿Cómo pagó?</p><div class="pagos" id="pagos">${['Efectivo', 'Nequi', 'Tarjeta'].map(k => `<button data-pago="${k}" class="${k === pago ? 'on' : ''}">${k}</button>`).join('')}</div>
+   <div class="acc"><button class="btn p" data-cobrar="${c.id}">${gratis ? 'Entregar corte gratis' : 'Terminado y cobrado · ' + pesos(c.total)}</button>${c.estado === 'confirmada' ? `<button class="btn v" data-est="llego|${c.id}">Ya llegó</button>` : ''}<a class="btn wa" href="${waCli(c.cel, `Hola ${c.nombre.split(' ')[0]} 💈 Te recordamos tu cita en ${B.nombre} hoy a las ${B.hora(c.ts)} con ${b.n}. ¿Nos confirmas?`)}" target="_blank" rel="noopener">${WA}Recordar</a><button class="btn r" data-est="novino|${c.id}">No vino</button><button class="btn r" data-est="cancelada|${c.id}">Cancelar</button></div>`
+   : `<div class="acc"><a class="btn wa" href="${waCli(c.cel, `Hola ${c.nombre.split(' ')[0]}, gracias por venir a ${B.nombre} 💈 ¿Cómo te pareció tu corte? Te esperamos pronto.`)}" target="_blank" rel="noopener" style="grid-column:1/-1">${WA}Escribirle</a></div>`}`;
+  $('hoja').classList.add('on');
+}
+function hojaHueco(bid, ts) {
+  const b = B.barb(bid);
+  $('panel').innerHTML = `<h2>${B.hora(ts)} · ${esc(b.n)}</h2><p style="color:var(--soft);margin:6px 0 4px">Espacio libre. Anota a alguien que llegó sin cita o bloquea la hora.</p>
+   <input class="campo" id="w-n" placeholder="Nombre del cliente" autocomplete="off"><input class="campo" id="w-c" type="tel" inputmode="numeric" placeholder="Celular (para sus sellos)">
+   <select class="campo" id="w-s">${B.servicios.map(v => `<option value="${v.id}">${esc(v.n)} · ${pesos(v.p)} · ${v.min} min</option>`).join('')}</select>
+   <div class="acc"><button class="btn p" data-walk="${bid}|${ts}">Anotar en la agenda</button><button class="btn" data-bloq="${bid}|${ts}" style="grid-column:1/-1">Bloquear esta hora (almuerzo, permiso)</button></div>`;
+  $('hoja').classList.add('on');
+}
+
+$('app').addEventListener('click', e => {
+  const t = e.target;
+  const tb = t.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; render(true); scrollTo(0, 0); return; }
+  if (t.closest('#son')) { son = true; window.JCSound && (JCSound.desbloquear(), JCSound.nuevo()); render(); return; }
+  const d = t.closest('[data-dia]'); if (d) { dia = +d.dataset.dia; render(true); return; }
+  const c = t.closest('[data-cita]'); if (c) { hojaCita(c.dataset.cita); return; }
+  const h = t.closest('[data-hueco]'); if (h) { const [bid, ts] = h.dataset.hueco.split('|'); const s = A.get(); if (!B.libre(s, bid, +ts, 30)) return; hojaHueco(bid, +ts); }
+});
+$('hoja').addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'hoja') { $('hoja').classList.remove('on'); return; }
+  const pg = t.closest('[data-pago]'); if (pg) { pago = pg.dataset.pago; document.querySelectorAll('#pagos button').forEach(b => b.classList.toggle('on', b === pg)); return; }
+  const co = t.closest('[data-cobrar]');
+  if (co) { let msg = ''; A.save(s => { const c = s.citas.find(x => x.id === co.dataset.cobrar), k = k10(c.cel); s.sellos = s.sellos || {}; s.pagos = s.pagos || {};
+      if ((s.sellos[k] || 0) >= B.sellosMeta) { c.total = 0; s.sellos[k] = 0; msg = `Corte gratis entregado a ${c.nombre.split(' ')[0]}. Su tarjeta vuelve a 0.`; }
+      else { s.sellos[k] = (s.sellos[k] || 0) + 1; msg = `Cobrado con ${pago}. ${c.nombre.split(' ')[0]} lleva ${s.sellos[k]} de ${B.sellosMeta} sellos.`; }
+      c.estado = 'terminada'; s.pagos[c.id] = pago; });
+    $('hoja').classList.remove('on'); snd('enviar'); toast(msg); return; }
+  const es = t.closest('[data-est]'); if (es) { const [st, id] = es.dataset.est.split('|'); A.save(s => { s.citas.find(x => x.id === id).estado = st; }); $('hoja').classList.remove('on'); snd(st === 'llego' ? 'ok' : 'quitar'); return; }
+  const wk = t.closest('[data-walk]');
+  if (wk) { const [bid, ts] = wk.dataset.walk.split('|'), n = $('w-n').value.trim() || 'Cliente sin cita', sv = B.serv($('w-s').value), s = A.get();
+    if (!B.libre(s, bid, +ts, sv.min)) { toast('Ese servicio no cabe: choca con otra cita'); snd('error'); return; }
+    A.save(st => st.citas.push({ id: 'NV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), ts: +ts, min: sv.min, serv: sv.id, barbero: bid, nombre: n, cel: $('w-c').value.trim() || '—', estado: 'llego', total: sv.p, creada: Date.now(), ejemplo: true, enLocal: true }));
+    $('hoja').classList.remove('on'); snd('pop'); return; }
+  const bq = t.closest('[data-bloq]'); if (bq) { const [bid, ts] = bq.dataset.bloq.split('|'); A.save(s => { (s.bloqueos = s.bloqueos || []).push({ barbero: bid, desde: +ts, hasta: +ts + 3600e3, motivo: 'Bloqueado' }); }); $('hoja').classList.remove('on'); snd('ok'); toast('Hora bloqueada: ya no sale en la página'); }
+});
+A.on(o => { const s = A.get();
+  if (o === 'otro' && vistos != null && s.citas.length > vistos) { const c = s.citas[s.citas.length - 1]; if (!c.enLocal) { ultima = c.id; dia = B.dia0(0) <= c.ts && c.ts < B.dia0(0) + 864e5 ? B.dia0(0) : (dias().find(t => c.ts >= t && c.ts < t + 864e5) || dia); toast(`💈 Nueva cita: ${c.nombre.split(' ')[0]} · ${B.hora(c.ts)} con ${B.barb(c.barbero).n}`); snd('nuevo'); } }
+  vistos = s.citas.length; if (!$('hoja').classList.contains('on')) render(); });
+setInterval(() => { if (dentro && tab === 'agenda' && !$('hoja').classList.contains('on')) render(); }, 60000);
+render(true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forja Gym · app del profe</title>
+<meta name="claude:search" content="App del profe y dueño de un gimnasio de ejemplo (demo de JC Motion): ve quién entró hoy y quién está entrenando en vivo, arma rutinas con una biblioteca de ejercicios en 3D y se las manda a los alumnos, ve el avance de cada alumno, avisa a los que dejaron de venir y controla las mensualidades por cobrar. Estilo oscuro con verde limón y coral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+.app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pestana{display:none}.pestana.on{display:block;animation:entra .55s var(--spring) both}
+h2.t{font-size:clamp(38px,11vw,54px);margin:6px 0 4px}
+h3{font-size:24px;margin:22px 0 10px}
+nav.tabs{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:min(96vw,540px);padding:6px;border-radius:24px;background:#151820ee;border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 20px 40px #000a}
+nav.tabs button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:18px;font-size:11px;font-weight:700;color:var(--soft);transition:transform .4s var(--spring),background .3s}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{background:var(--volt);color:#111;transform:translateY(-6px) scale(1.06)}
+nav.tabs .badge{position:absolute;margin:-4px 0 0 26px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+/* pin */
+.pin{max-width:360px;margin:8vh auto 0;text-align:center}
+.pin h1{font-size:54px}
+.puntos{display:flex;justify-content:center;gap:14px;margin:22px 0}
+.puntos i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);transition:transform .35s var(--spring),background .2s}
+.puntos i.on{background:var(--volt);border-color:var(--volt);transform:scale(1.3)}
+.teclado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.teclado button{height:64px;border-radius:18px;background:var(--s2);border:1px solid var(--line);font-size:26px;font-weight:800;transition:transform .3s var(--spring)}
+.teclado button:active{transform:scale(.85)}
+/* hoy */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1;color:var(--volt)}
+.kpi.coral b{color:var(--coral)}.kpi.amber b{color:var(--amber)}
+.kpi span{font-size:13px;color:var(--soft)}
+.adentro{display:flex;gap:16px;align-items:center}
+.adentro .anillo{position:relative;flex:none;width:118px;height:118px}
+.adentro svg{width:100%;height:100%;transform:rotate(-90deg)}
+.adentro .anillo b{position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:44px}
+.vivo{display:grid;gap:10px}
+.vivo .card{display:flex;gap:12px;align-items:center}
+.pulso{flex:none;width:12px;height:12px;border-radius:50%;background:var(--volt);box-shadow:0 0 0 0 #d4ff3a88;animation:pulso 1.4s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 14px #d4ff3a00}100%{box-shadow:0 0 0 0 #d4ff3a00}}
+.prog{height:8px;border-radius:5px;background:var(--s2);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--volt);border-radius:5px;transition:width .8s var(--spring)}
+.lista{display:grid;gap:8px}
+.fila{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:18px;background:var(--s1);border:1px solid var(--line);transition:transform .4s var(--spring)}
+button.fila:active{transform:scale(.96)}
+.ava{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-weight:900;color:#111;background:var(--volt)}
+.fila .der{margin-left:auto;flex:none;text-align:right}
+.est{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800}
+.est.ok{background:#2a3512;color:var(--volt)}.est.mal{background:#3a1710;color:#ff8a6d}.est.med{background:#3a2c0d;color:var(--amber)}
+.nuevo{animation:nuevo 1.2s var(--spring)}
+@keyframes nuevo{0%{transform:translateX(-120%) rotate(-6deg);background:#2a3512}60%{transform:translateX(8%) rotate(1deg)}100%{transform:none}}
+.horas{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px}
+.horas i{flex:1;border-radius:6px 6px 2px 2px;background:#3a4150;transform-origin:bottom;animation:crece .9s var(--spring) both}
+.horas i.pico{background:var(--coral)}
+@keyframes crece{from{transform:scaleY(0)}}
+.horas-et{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}
+/* alumnos */
+.buscar{margin:8px 0 12px}
+.hoja{position:fixed;inset:0;z-index:40;display:none;background:#05060899;backdrop-filter:blur(6px)}
+.hoja.on{display:block}
+.hoja .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;max-width:560px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#12141a;border:1px solid var(--line);animation:sube .6s var(--spring) both}
+@keyframes sube{from{transform:translateY(100%)}}
+.hoja .cerrar{float:right}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
+.cal i{aspect-ratio:1;border-radius:7px;background:var(--s2)}
+.cal i.si{background:var(--volt)}.cal i.hoy{outline:2px solid #fff}
+.graf{width:100%;height:160px;display:block}
+.msg{white-space:pre-wrap;padding:14px;border-radius:16px 16px 4px 16px;background:#1f3b26;color:#e9ffe9;margin:10px 0;font-size:15px}
+/* rutinas */
+.rut{margin-bottom:12px}
+.rut-items{display:grid;gap:8px;margin:10px 0}
+.rit{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:16px;background:var(--s2)}
+.rit img{width:56px;height:56px;border-radius:12px;background:#11141a}
+.rit .ctr{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.rit .ctr button{width:34px;height:34px;border-radius:10px;background:var(--s1);border:1px solid var(--line);font-weight:900;transition:transform .3s var(--spring)}
+.rit .ctr button:active{transform:scale(.8)}
+.rit .ctr b{min-width:46px;text-align:center;font-size:15px}
+.biblio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.biblio button{padding:8px;border-radius:18px;background:var(--s1);border:1px solid var(--line);text-align:left;transition:transform .4s var(--spring)}
+.biblio button:active{transform:scale(.92) rotate(2deg)}
+.biblio img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:12px;background:#11141a;display:block;margin-bottom:6px}
+.biblio b{font-size:14px;line-height:1.2;display:block}
+.asignar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.asignar label{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-size:14px}
+.asignar input{width:auto}
+/* cobros */
+.total{padding:18px;border-radius:24px;background:linear-gradient(135deg,#ff5c39,#ff8a3d);color:#fff;box-shadow:0 20px 40px -14px #ff5c3988}
+.total b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:52px;line-height:1}
+.mini{min-height:40px;padding:0 12px;font-size:14px;border-radius:12px;box-shadow:0 4px 0 #7d9a12}
+.mini.alt{box-shadow:0 4px 0 #0a0b0e}
+.reiniciar{display:block;margin:28px auto 0;color:var(--soft);text-decoration:underline;font-size:14px;padding:10px}
+#c3d{position:fixed;left:-2000px;top:0;width:300px;height:260px}
+
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campos.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.campos label{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:600}
+.campos label.full{grid-column:1/-1}
+.objs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px}
+.objs button{padding:12px 6px;border-radius:18px;background:var(--s2);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .45s var(--spring)}
+.objs button.on{border-color:var(--volt);background:#232c10;transform:scale(1.07) rotate(-2deg)}
+.sec-t{font-weight:900;margin:18px 0 8px;font-size:15px;color:var(--volt)}
+.plan-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.plan-n div{background:var(--s2);border-radius:14px;padding:8px 4px;text-align:center}
+.plan-n b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;color:var(--volt);line-height:1.1}
+.plan-n span{font-size:11px;color:var(--soft);font-weight:700}
+.plan-x{font-size:12px;color:var(--soft);margin-top:8px;line-height:1.4}
+.aviso-v{margin-top:8px;padding:8px 10px;border-radius:12px;background:#3a2a10;color:#ffc23d;font-size:13px;font-weight:700}
+.imc{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:16px;background:var(--s2);margin-top:10px}
+.imc b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px}
+.comp{display:grid;gap:6px;margin-top:8px}
+.comp .r{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px 74px;gap:6px;align-items:center;font-size:14px;padding:8px 10px;border-radius:12px;background:var(--s2)}
+.comp .r.h{background:none;color:var(--soft);font-size:12px;padding-block:0}
+.comp .up{color:var(--volt);font-weight:800}.comp .down{color:var(--cyan);font-weight:800}
+.inscribir{width:100%;margin:6px 0 14px}
+.inv{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.foto-mini{width:52px;height:52px;border-radius:12px;background:radial-gradient(70% 70% at 50% 30%,#2b3242,#11141a);display:block}
+.foto-mini svg{width:100%;height:100%;display:block}
+.precio-ed{white-space:nowrap;margin-top:4px;padding:4px 10px;border-radius:10px;background:var(--s2);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--volt)}
+.colores{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.colores button{width:38px;height:38px;border-radius:12px;border:3px solid transparent;transition:transform .35s var(--spring)}
+.colores button.on{border-color:#fff;transform:scale(1.15) rotate(-6deg)}
+.prev{width:140px;height:140px;margin:6px auto 0;border-radius:24px;background:radial-gradient(70% 70% at 50% 30%,#2b3242,#11141a)}
+.prev svg{width:100%;height:100%;animation:flotaP 3s ease-in-out infinite}
+@keyframes flotaP{50%{transform:translateY(-8px) rotate(3deg)}}
+.recom{display:flex;flex-wrap:wrap;gap:6px}
+.recom label{display:flex;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-size:14px}
+.recom input{width:auto}
+.inv .ctr{display:flex;align-items:center;gap:4px}
+.inv .ctr button{width:34px;height:34px;border-radius:10px;background:var(--s2);border:1px solid var(--line);font-weight:900}
+.inv .ctr b{min-width:28px;text-align:center}
+.sw{width:54px;height:32px;border-radius:99px;background:var(--s2);border:1px solid var(--line);position:relative;transition:background .3s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .45s var(--spring)}
+.sw.on{background:var(--coral)}.sw.on::after{transform:translateX(22px)}
+
+
+.semana{display:flex;gap:6px;overflow-x:auto;margin:6px 0 10px;scrollbar-width:none;padding:4px 2px}
+.semana button{flex:none;width:78px;padding:9px 6px;border-radius:16px;background:var(--s1);border:1px solid var(--line);text-align:center;transition:transform .45s var(--spring)}
+.semana button b{display:block;font-size:15px}.semana button small{display:block;font-size:10.5px;line-height:1.15;color:var(--soft);margin-top:3px;min-height:24px}
+.semana button.descanso{opacity:.5}.semana button.hoy{border-color:#d4ff3a88}
+.semana button.on{background:var(--volt);color:#10130a;border-color:transparent;transform:translateY(-4px) scale(1.06);opacity:1}.semana button.on small{color:#10130a}
+.semana button:active{transform:scale(.88)}
+.dia-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}.dia-cab h3{font-size:22px}
+.descanso-c{text-align:center}
+.sem-res{display:grid;gap:6px;margin-top:10px}.sem-res div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:#191d26}.sem-res div.descanso{opacity:.5}.sem-res div.hoy{box-shadow:0 0 0 1px var(--volt)}.sem-res b{font-size:13px}.sem-res span{font-size:14px}.sem-res small{font-size:11px;color:var(--soft)}
+
+.alerta-ll{position:fixed;inset:0;z-index:80;background:#05060888;backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px 0}
+.alerta-ll[hidden]{display:none}
+.al-card{width:100%;max-width:480px;background:linear-gradient(160deg,#2a1610,#14171d);border:2px solid var(--coral);border-radius:28px;padding:16px;box-shadow:0 0 0 6px #ff5c3922,0 30px 60px #000;animation:alBaja .8s var(--spring) both,alSacude 3s ease-in-out .8s infinite}
+.alerta-ll.sale .al-card{animation:alSube .45s ease-in both}
+.al-top{display:flex;gap:12px;align-items:center}.al-top .ava{position:relative;width:62px;height:62px;font-size:22px;flex:none}.al-top .ava i{position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--coral);animation:radar 1.6s ease-out infinite}.al-top .ava i+i{animation-delay:.8s}
+.al-info{display:grid;gap:3px;margin:14px 0;padding:12px;border-radius:16px;background:#0d0f13aa}.al-info b{font-size:18px}.al-info span{color:var(--soft)}
+@keyframes alBaja{0%{transform:translateY(-140%) scale(.8)}70%{transform:translateY(10px) scale(1.03)}100%{transform:none}}
+@keyframes alSube{to{transform:translateY(-140%) scale(.8);opacity:0}}
+@keyframes alSacude{0%,86%,100%{transform:none}89%{transform:rotate(-2deg)}93%{transform:rotate(2deg)}97%{transform:rotate(-1deg)}}
+@keyframes radar{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+/* editor de rutina */
+.cubre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.cubre span{font-size:12px;padding:5px 9px;border-radius:99px;background:var(--s1);border:1px solid var(--line);color:var(--soft)}.cubre span.on{background:var(--volt);color:#101114;border-color:transparent;font-weight:700}
+.ed-lista{display:flex;flex-direction:column;gap:10px}
+.ei{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:10px;transition:transform .45s var(--spring)}
+.ei.pop{animation:pop .7s var(--spring)}
+.ei-top{display:flex;align-items:center;gap:10px}.ei-top .num{width:26px;height:26px;border-radius:50%;background:#222733;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.ei-top img{width:64px;height:54px;object-fit:cover;border-radius:12px;background:#11141a;flex:none}
+.ei-n{flex:1;min-width:0}.ei-n b{display:block;font-size:15px;line-height:1.2}
+.ei-acc{display:flex;gap:4px;flex:none}.ei-acc button,.ei-ctr span button{width:32px;height:32px;border-radius:10px;background:#222733;color:var(--ink);font-weight:800;transition:transform .35s var(--spring)}
+.ei-acc button:active,.ei-ctr button:active{transform:scale(.8)}
+.ei-ctr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.ei-ctr span{display:flex;align-items:center;gap:6px;background:#191d26;border-radius:12px;padding:3px 4px 3px 9px}
+.ei-ctr small{color:var(--soft);font-size:11px;min-width:30px}.ei-ctr b{min-width:24px;text-align:center}
+.ei-ctr .btn{margin-left:auto}
+.chips-g{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips-g button{flex:none;padding:8px 13px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--soft)}
+.chips-g button.on{background:var(--volt);color:#101114;border-color:transparent}
+.fam{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:10px;margin-top:10px}
+.fam-t{display:flex;gap:10px;align-items:center}.fam-t img{width:52px;height:44px;border-radius:10px;object-fit:cover;background:#11141a}
+.vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.vars button{text-align:left;padding:7px;border-radius:14px;background:#191d26;border:1px solid transparent;transition:transform .4s var(--spring)}
+.vars button:active{transform:scale(.92) rotate(-2deg)}
+.vars button img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:10px;background:#11141a;display:block;margin-bottom:5px}
+.vars button b{font-size:13px;line-height:1.2;display:block}
+.vars button.ya{border-color:#3a4150}.vars button.act{border-color:var(--volt)}
+.mini-rut{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none}.mini-rut span{flex:none;width:84px}.mini-rut img{width:84px;height:70px;border-radius:12px;object-fit:cover;background:#11141a;display:block}.mini-rut small{font-size:11px;line-height:1.2;display:block;margin-top:3px;color:var(--soft)}
+.mini-fotos{display:flex;gap:4px}.mini-fotos img{width:38px;height:32px;border-radius:8px;object-fit:cover;background:#11141a}
+</style>
+</head>
+<body>
+<canvas id="c3d" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="marca"><span class="logo" id="logo"></span><b data-m="corto">FORJA GYM</b></div>
+    <span class="chip" id="profe-chip">App del profe</span>
+  </header>
+
+  <section id="v-pin" class="pin">
+    <h1>HOLA, PROFE</h1>
+    <p class="soft">Escribe tu PIN. En la demo es 1234.</p>
+    <div class="puntos" id="puntos"><i></i><i></i><i></i><i></i></div>
+    <div class="teclado" id="teclado"></div>
+  </section>
+
+  <main id="v-app" hidden>
+    <!-- HOY -->
+    <section class="pestana on" id="p-hoy">
+      <span class="tag" id="hoy-fecha"></span>
+      <h2 class="t">HOY EN <span data-m="etiqueta">FORJA</span></h2><span class="tag" data-m="sedeTxt"></span>
+      <div class="card adentro">
+        <div class="anillo"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#262a33" stroke-width="14" fill="none"/><circle id="aforo-arco" cx="60" cy="60" r="50" stroke="#d4ff3a" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset 1.2s var(--spring)"/></svg><b id="adentro">0</b></div>
+        <div><b style="font-size:19px">Entrenando ahora</b><div class="soft" id="aforo-txt"></div></div>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><b id="k-entradas">0</b><span>entraron hoy</span></div>
+        <div class="card kpi amber"><b id="k-records">0</b><span>récords hoy</span></div>
+        <div class="card kpi coral"><b id="k-riesgo">0</b><span>dejaron de venir</span></div>
+      </div>
+      <p class="ejemplo" style="margin-top:-4px">Las cifras de hoy suman entradas de ejemplo a las que hagas en la demo.</p>
+      <h3>EN VIVO</h3>
+      <div class="vivo" id="vivo"></div>
+      <h3>ENTRADAS DE HOY</h3>
+      <div class="lista" id="entradas"></div>
+      <h3>ESCRÍBELES HOY</h3>
+      <p class="soft" style="margin:-4px 0 10px">No vienen hace una semana o más. Un mensaje a tiempo evita que se vayan.</p>
+      <div class="lista" id="riesgo"></div>
+      <h3>HORAS PICO</h3>
+      <div class="card"><b>Se llena de 6 a 8 p. m.</b><div class="soft">Promedio de entradas por hora, últimas 4 semanas.</div><div class="horas" id="horas"></div><div class="horas-et"><span>5 a. m.</span><span>12 m.</span><span>9 p. m.</span></div><div class="ejemplo" style="margin-top:6px">Datos de ejemplo.</div></div>
+    </section>
+
+    <!-- ALUMNOS -->
+    <section class="pestana" id="p-alumnos">
+      <h2 class="t">ALUMNOS</h2>
+      <button class="btn inscribir" id="b-inscribir">+ Inscribir alumno nuevo</button>
+      <input class="buscar" id="buscar" placeholder="Buscar por nombre" aria-label="Buscar alumno">
+      <div class="lista" id="alumnos"></div>
+      <p class="ejemplo" style="margin-top:10px">Alumnos de ejemplo.</p>
+    </section>
+
+    <!-- RUTINAS -->
+    <section class="pestana" id="p-rutinas">
+      <h2 class="t">RUTINAS</h2>
+      <p class="soft" style="margin-top:0">Arma la rutina, guárdala y a tus alumnos les aparece al escanear el QR.</p>
+      <div id="rutinas"></div>
+    </section>
+
+    <!-- TIENDA -->
+    <section class="pestana" id="p-tienda">
+      <h2 class="t">TIENDA</h2>
+      <div class="kpis"><div class="card kpi"><b id="t-ventas" style="font-size:30px">0</b><span>ventas del mes</span></div><div class="card kpi amber"><b id="t-pend">0</b><span>por entregar</span></div><div class="card kpi coral"><b id="t-agot">0</b><span>agotados</span></div></div>
+      <p class="ejemplo" style="margin-top:-4px">Ventas del mes de ejemplo más los pedidos que hagas en la demo.</p>
+      <h3>PEDIDOS PARA RECOGER</h3>
+      <div class="lista" id="pedidos"></div>
+      <h3>INVENTARIO</h3>
+      <button class="btn w" id="b-producto" style="margin-bottom:12px">+ Agregar producto</button>
+      <div class="lista" id="inventario"></div>
+      <p class="ejemplo" style="margin-top:10px">Productos y precios de ejemplo. Toca el precio para cambiarlo. Lo que agregues o marques como agotado le aparece así al alumno.</p>
+    </section>
+
+    <!-- COBROS -->
+    <section class="pestana" id="p-cobros">
+      <h2 class="t">MENSUALIDADES</h2>
+      <div class="total"><span>Por cobrar esta semana</span><b id="por-cobrar">$0</b><span id="cobro-sub"></span></div>
+      <h3>VENCIDAS</h3><div class="lista" id="vencidas"></div>
+      <h3>VENCEN EN 7 DÍAS</h3><div class="lista" id="vencen"></div>
+      <h3>AL DÍA</h3><div class="lista" id="aldia"></div>
+      <p class="ejemplo" style="margin-top:10px">Valores de ejemplo: $90.000 al mes.</p>
+      <button class="reiniciar" id="reiniciar">Reiniciar la demo</button>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" id="tabs" hidden>
+  <button class="on" data-p="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Hoy</button>
+  <button data-p="alumnos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg>Alumnos<span class="badge" id="b-alum" hidden></span></button>
+  <button data-p="rutinas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9v6M5 6v12M5 12h14M19 6v12M22 9v6"/></svg>Rutinas</button>
+  <button data-p="tienda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3h8v3a3 3 0 0 1 2 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a3 3 0 0 1 2-3z"/><path d="M6 12h12"/></svg>Tienda<span class="badge" id="b-tie" hidden></span></button>
+  <button data-p="cobros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Cobros<span class="badge" id="b-cob" hidden></span></button>
+</nav>
+
+<div class="alerta-ll" id="alerta-ll" hidden></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<a class="jc" href="https://wa.me/573134415153" target="_blank" rel="noopener" style="margin-bottom:calc(100px + env(safe-area-inset-bottom))">Hecha por JC Motion</a>
+
+<script src="sonido.js"></script>
+<script src="marca.js"></script>
+<script src="ejercicios.js"></script>
+<script src="alimentos.js"></script>
+<script src="nutricion.js"></script>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script type="module">
+import { crearFigura } from './figura.js';
+{
+const F = window.FORJA, U = window.UI, $ = id => document.getElementById(id), esc = F.esc, st = () => F.get();
+$('logo').innerHTML = U.LOGO;
+U.aplicarMarca();
+const q = new URLSearchParams(location.search);
+const color = id => ['#d4ff3a', '#53d8ff', '#ffc23d', '#ff8a6d', '#b7a6ff'][[...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 5];
+const ini = n => n.split(' ').slice(0, 2).map(x => x[0]).join('');
+let gal = U.galeria(), figura = null;
+
+/* ---------- PIN ---------- */
+let pin = '';
+$('teclado').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(n => n === '' ? '<span></span>' : `<button data-k="${n}" aria-label="${n === '⌫' ? 'Borrar' : n}">${n}</button>`).join('');
+$('teclado').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k;
+  pin = k === '⌫' ? pin.slice(0, -1) : (pin + k).slice(0, 4);
+  F.sonido('tic');
+  [...$('puntos').children].forEach((d, i) => d.classList.toggle('on', i < pin.length));
+  if (pin.length === 4) setTimeout(() => {
+    if (pin === '1234') abrir();
+    else { $('puntos').classList.remove('sacude'); void $('puntos').offsetWidth; $('puntos').classList.add('sacude'); pin = ''; [...$('puntos').children].forEach(d => d.classList.remove('on')); }
+  }, 180);
+};
+async function abrir() {
+  $('v-pin').hidden = true; $('v-app').hidden = false; $('tabs').hidden = false;
+  vistos = st().avisos.length;
+  pintar(true);
+  figura = await crearFigura($('c3d'), { fotos: true });
+  gal.usar(figura);
+  alertaLlamada();
+  if (actual === 'rutinas') pintarRutinas();
+}
+
+/* ---------- pestañas ---------- */
+let actual = 'hoy';
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) ir(b.dataset.p); };
+function ir(p) {
+  actual = p;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.pestana').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  scrollTo({ top: 0, behavior: 'smooth' });
+  pintar(true);
+}
+
+/* ---------- estado de cada alumno ---------- */
+function estado(a) {
+  const u = F.ultima(a), d = F.aDias(a.vence);
+  if (d < 0) return ['mal', `Debe hace ${-d} ${-d === 1 ? 'día' : 'días'}`];
+  if (u >= 7) return ['mal', `No viene hace ${u} días`];
+  if (d <= 3) return ['med', d === 0 ? 'Vence hoy' : `Vence en ${d} ${d === 1 ? 'día' : 'días'}`];
+  return ['ok', u === 0 ? 'Vino hoy' : 'Viene bien'];
+}
+const riesgo = () => st().alumnos.filter(a => F.ultima(a) >= 7).sort((a, b) => F.ultima(a) - F.ultima(b));
+
+/* ---------- pintar ---------- */
+function pintar(anim) {
+  const s = st();
+  $('hoy-fecha').textContent = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  const r = riesgo(), venc = s.alumnos.filter(a => F.aDias(a.vence) <= 7);
+  $('b-alum').hidden = !r.length; $('b-alum').textContent = r.length;
+  $('b-cob').hidden = !venc.length; $('b-cob').textContent = venc.length;
+  if (actual === 'hoy') pintarHoy(anim);
+  if (actual === 'alumnos') pintarAlumnos();
+  if (actual === 'rutinas') pintarRutinas();
+  if (actual === 'cobros') pintarCobros(anim);
+  if (actual === 'tienda') pintarTienda(anim);
+  const pend = (s.pedidos || []).filter(p => p.estado === 'pendiente').length;
+  $('b-tie').hidden = !pend; $('b-tie').textContent = pend;
+}
+
+function pintarHoy(anim) {
+  const s = st(), ahora = Date.now();
+  const vivos = Object.entries(s.enCurso || {}).filter(([, v]) => ahora - v.ts < 3 * 36e5);
+  const recientes = s.entradas.filter(e => e.ejemplo ? false : ahora - e.ts < 2 * 36e5).length;
+  const adentro = Math.max(vivos.length, recientes) + 6; // 6 de ejemplo entrenando sin la app abierta
+  const recHoy = s.sesiones.filter(x => new Date(x.ts).toDateString() === new Date().toDateString()).reduce((n, x) => n + x.records.length, 0) + 2;
+  const set = (id, v) => { const el = $(id); if (anim || el.textContent !== String(v)) U.contar(el, v); };
+  set('adentro', adentro);
+  $('aforo-arco').style.strokeDashoffset = 314 * (1 - Math.min(1, adentro / s.gym.aforo));
+  $('aforo-txt').textContent = `${adentro} de ${s.gym.aforo} de aforo. A las 6 p. m. suele llegar a 32.`;
+  set('k-entradas', s.entradas.length + 23);
+  set('k-records', recHoy);
+  set('k-riesgo', riesgo().length);
+  $('vivo').innerHTML = vivos.length ? vivos.map(([id, v]) => {
+    const a = s.alumnos.find(x => x.id === id);
+    return `<div class="card entra"><span class="pulso"></span><div style="flex:1"><b>${esc(a.nombre)}</b><div class="soft" style="font-size:14px">${esc(F.EJ[v.ej].n)} · serie ${Math.min(v.serie + 1, v.series)} de ${v.series}</div><div class="prog"><i style="width:${(v.hechos / v.total) * 100}%"></i></div><div class="tag">${v.hechos} de ${v.total} ejercicios</div></div></div>`;
+  }).join('') : '<div class="card soft">Cuando un alumno escanea el QR y empieza su rutina, lo ves aquí en vivo.</div>';
+  const ent = [...s.entradas].sort((a, b) => b.ts - a.ts);
+  $('entradas').innerHTML = ent.map((e, i) => {
+    const a = s.alumnos.find(x => x.id === e.id), [c, t] = estado(a);
+    return `<button class="fila ${!e.ejemplo && i === 0 && nuevaEntrada ? 'nuevo' : ''}" data-al="${a.id}"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span><b>${esc(a.nombre)}</b><br><span class="tag">${F.hhmm(e.ts)}</span></span><span class="der"><span class="est ${c}">${esc(t)}</span></span></button>`;
+  }).join('') + '<div class="ejemplo">Y 23 entradas más de ejemplo esta mañana.</div>';
+  nuevaEntrada = false;
+  $('riesgo').innerHTML = riesgo().map(a => `<div class="fila"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span><b>${esc(a.nombre)}</b><br><span class="tag">Última vez hace ${F.ultima(a)} días</span></span><span class="der"><button class="btn mini" data-msg="extrana" data-al="${a.id}">Escribirle</button></span></div>`).join('');
+  const prom = [3, 8, 11, 9, 5, 3, 2, 3, 4, 3, 2, 3, 6, 12, 18, 24, 21, 9];
+  const mx = Math.max(...prom);
+  $('horas').innerHTML = prom.map((v, i) => `<i class="${v >= 18 ? 'pico' : ''}" style="height:${v / mx * 100}%;animation-delay:${i * .04}s" title="${5 + i}:00"></i>`).join('');
+}
+
+function pintarAlumnos() {
+  const s = st(), f = $('buscar').value.trim().toLowerCase();
+  const orden = { mal: 0, med: 1, ok: 2 };
+  $('alumnos').innerHTML = s.alumnos.filter(a => a.nombre.toLowerCase().includes(f))
+    .sort((a, b) => orden[estado(a)[0]] - orden[estado(b)[0]])
+    .map((a, i) => { const [c, t] = estado(a); return `<button class="fila entra" style="animation-delay:${i * .04}s" data-al="${a.id}"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span><b>${esc(a.nombre)}</b><br><span class="tag">${esc(resumenRut(a))} · ${F.mes(a)} entrenos en 30 días</span></span><span class="der"><span class="est ${c}">${esc(t)}</span></span></button>`; }).join('');
+}
+$('buscar').oninput = pintarAlumnos;
+
+/* ---------- ficha del alumno ---------- */
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-msg]');
+  if (m) { e.stopPropagation(); mensaje(m.dataset.al, m.dataset.msg); return; }
+  const f = e.target.closest('[data-al]');
+  if (f && !e.target.closest('.hoja')) ficha(f.dataset.al);
+}, true);
+function hoja(html) { $('panel').innerHTML = '<button class="chip cerrar" id="cerrar">Cerrar</button>' + html; $('hoja').classList.add('on'); $('cerrar').onclick = cerrar; }
+function cerrar() { $('hoja').classList.remove('on'); }
+$('hoja').onclick = e => { if (e.target.id === 'hoja') cerrar(); };
+let fichaId = null;
+function ficha(id) {
+  const s = st(), a = s.alumnos.find(x => x.id === id), [c, t] = estado(a); fichaId = id;
+  const dias = []; const hoy = new Date(); const set = new Set(a.visitas);
+  const lunes = new Date(); lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7) - 28);
+  for (let i = 0; i < 35; i++) { const d = new Date(lunes); d.setDate(lunes.getDate() + i); const k = F.fecha(Math.round((new Date(d.toDateString()) - new Date(hoy.toDateString())) / 864e5)); dias.push(`<i class="${set.has(k) ? 'si' : ''} ${k === F.fecha(0) ? 'hoy' : ''}"></i>`); }
+  const ejs = Object.keys(a.hist).filter(k => a.hist[k].length > 1);
+  const ses = s.sesiones.filter(x => x.id === id).slice(-3).reverse();
+  hoja(`<div style="display:flex;gap:12px;align-items:center"><span class="ava" style="width:58px;height:58px;font-size:20px;background:${color(a.id)}">${esc(ini(a.nombre))}</span><div><h2 class="big" style="font-size:32px">${esc(a.nombre.toUpperCase())}</h2><span class="est ${c}">${esc(t)}</span></div></div>
+    <div class="kpis"><div class="card kpi"><b>${F.racha(a)}</b><span>semanas seguidas</span></div><div class="card kpi"><b>${F.mes(a)}</b><span>entrenos en 30 días</span></div><div class="card kpi ${F.aDias(a.vence) < 0 ? 'coral' : 'amber'}"><b>${Math.abs(F.aDias(a.vence))}</b><span>${F.aDias(a.vence) < 0 ? 'días vencida' : 'días de mensualidad'}</span></div></div>
+    ${comparacion(a)}
+    <div class="card" style="margin-top:12px"><b>Asistencia, últimas 5 semanas</b><div class="cal">${dias.join('')}</div><span class="tag">Objetivo: ${esc(a.objetivo)}</span></div>
+    ${ejs.length ? `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Avance</b><select id="f-ej" style="width:auto">${ejs.map(k => `<option value="${k}">${esc(F.EJ[k].n)}</option>`).join('')}</select></div><svg class="graf" id="f-graf"></svg></div>` : ''}
+    ${ses.length ? `<h3>ÚLTIMOS ENTRENOS</h3><div class="lista">${ses.map(x => `<div class="fila"><span><b>${new Date(x.ts).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' })} · ${x.series} series · ${F.kg(x.total)}</b><br><span class="tag">${x.ejercicios.map(e => esc(F.EJ[e].n)).join(', ')}${x.estrellas ? ' · ' + '★'.repeat(x.estrellas) : ''}</span></span>${x.records.length ? '<span class="der est med">Récord</span>' : ''}</div>`).join('')}</div>` : ''}
+    <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Su rutina por días</b><button class="btn mini" id="f-rut">Editar</button></div><div class="sem-res">${F.DIAS7.map((n, d) => { const x = F.diaDe(s.rutinas[a.rutina], d); return `<div class="${x ? '' : 'descanso'} ${d === F.hoyN() ? 'hoy' : ''}"><b>${n.slice(0, 3)}</b><span>${x ? esc(F.tituloDia(x.items)) : 'Descanso'}</span>${x ? `<small>${x.items.length} ejercicios</small>` : ''}</div>`; }).join('')}</div></div>
+    ${tarjetaPlan(a)}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px"><button class="btn" data-msg="${F.ultima(a) >= 7 ? 'extrana' : 'felicita'}" data-al="${a.id}">Escribirle</button><button class="btn alt" data-msg="cobro" data-al="${a.id}">Recordar pago</button></div>`);
+  if (ejs.length) { const dib = () => grafica($('f-graf'), a.hist[$('f-ej').value].slice(-8)); $('f-ej').onchange = dib; requestAnimationFrame(dib); }
+  $('f-val').onclick = () => nuevaValoracion(id);
+  $('f-plan').onclick = () => asignarPlan(id);
+  $('f-rut').onclick = () => editarAlumno(id);
+}
+function grafica(svg, datos) {
+  if (!svg) return;
+  const w = svg.clientWidth || 320, h = 160, n = datos.length || 1, mx = Math.max(...datos.map(d => d[1]), 1), bw = Math.min(40, (w - 20) / n - 10);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = datos.map((d, i) => { const x = 10 + i * ((w - 20) / n) + ((w - 20) / n - bw) / 2, bh = Math.max(6, d[1] / mx * (h - 44)), u = i === n - 1;
+    return `<g style="transform-origin:${x + bw / 2}px ${h - 20}px;animation:pop .8s var(--spring) ${.1 + i * .07}s both"><rect x="${x}" y="${h - 20 - bh}" width="${bw}" height="${bh}" rx="8" fill="${u ? '#d4ff3a' : '#3a4150'}"/><text x="${x + bw / 2}" y="${h - 26 - bh}" fill="${u ? '#d4ff3a' : '#9aa3b3'}" font-size="12" font-weight="700" text-anchor="middle">${d[1].toLocaleString('es-CO')}</text><text x="${x + bw / 2}" y="${h - 5}" fill="#9aa3b3" font-size="10" text-anchor="middle">${new Date(d[0] + 'T00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</text></g>`; }).join('');
+}
+/* mensaje listo para WhatsApp */
+function mensaje(id, tipo) {
+  const a = st().alumnos.find(x => x.id === id), n = F.nombre1(a), p = st().gym.profe, d = F.aDias(a.vence);
+  const txt = tipo === 'extrana' ? `¡Hola ${n}! Te extrañamos en ${window.MARCA.nombre}. Hace ${F.ultima(a)} días no te vemos. Tu rutina te está esperando. ¿Te esperamos mañana? 💪\nProfe ${p}`
+    : tipo === 'cobro' ? `¡Hola ${n}! Te recordamos que tu mensualidad ${d < 0 ? `venció hace ${-d} días` : d === 0 ? 'vence hoy' : `vence en ${d} días`} (${F.pesos(a.precio)}). Puedes pagar en recepción o por Nequi. ¡Gracias!\n${window.MARCA.nombre}`
+    : `¡Hola ${n}! Vi tu entreno de hoy, vas muy bien. Sigue así. 🔥\nProfe ${p}`;
+  hoja(`<h2 class="big" style="font-size:30px;margin-top:6px">MENSAJE PARA ${esc(n.toUpperCase())}</h2><div class="tag">Al ${esc(a.cel)} · número de ejemplo</div><div class="msg">${esc(txt)}</div>
+    <button class="btn w" id="enviar">Abrir WhatsApp con este mensaje</button><button class="btn w alt" id="copiar" style="margin-top:12px">Copiar mensaje</button><p class="ejemplo">En la demo no se envía nada. En la versión real se abre el WhatsApp del gym con el mensaje escrito.</p>`);
+  $('enviar').onclick = () => { F.sonido('ok'); U.toast('En la versión real aquí se abre WhatsApp', '✓'); cerrar(); };
+  $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(txt); U.toast('Mensaje copiado', '✓'); } catch (e) { U.toast('No se pudo copiar en este navegador', '!', '#ffc23d'); } };
+}
+
+/* ---------- rutinas: cada alumno tiene la suya, de cuerpo completo ---------- */
+const plantillas = () => Object.entries(st().rutinas).filter(([, r]) => !r.de);
+const repsBase = ej => ej.unidad === 'min' ? 10 : ej.unidad === 'seg' ? 30 : 12;
+const pasoR = ej => ej.unidad === 'min' ? 5 : ej.unidad === 'seg' ? 10 : 1;
+const uLbl = ej => ej.unidad === 'min' ? 'Min' : ej.unidad === 'seg' ? 'Seg' : 'Reps';
+const impN = ej => (F.IMP[ej.imp] || [ej.eq])[0];
+let ed = null;
+function semanaDe(dias) { const w = [null, null, null, null, null, null, null]; (dias || []).forEach(d => { w[d.d] = JSON.parse(JSON.stringify(d.items)); }); return w; }
+function diasDe(w) { return w.map((items, d) => items ? { d, items } : null).filter(Boolean); }
+function editorRutina(cfg) {
+  const w = semanaDe(cfg.dias), h = F.hoyN(), d0 = w[h] ? h : Math.max(0, w.findIndex(Boolean));
+  ed = Object.assign({}, cfg, { semana: w, dia: d0, vista: 'lista', grupo: null, q: '', cambiar: null });
+  Object.defineProperty(ed, 'items', { get() { return this.semana[this.dia]; }, set(v) { this.semana[this.dia] = v; } });
+  pintarEd();
+}
+function pintarEd(pop) {
+  if (ed.vista === 'cat') return pintarCat();
+  hoja(`<h2 class="big" style="font-size:30px;margin-top:6px">${esc(ed.titulo)}</h2><p class="soft" style="margin-top:0">${esc(ed.sub)}</p>
+    <div class="semana" id="ed-semana"></div>
+    <div class="dia-cab" id="ed-diacab"></div>
+    <div class="cubre" id="ed-cubre"></div><div class="ed-lista" id="ed-lista"></div>
+    <div id="ed-plantillas"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px"><button class="btn alt" id="ed-add">+ Agregar ejercicio</button><button class="btn alt" id="ed-plant">Cargar plantilla</button></div>
+    <button class="btn w" id="ed-ok" style="margin-top:12px">${esc(ed.boton)}</button>
+    <p class="ejemplo">Cada ejercicio tiene su animación. En la versión real lleva el video grabado en tu gym con tu profe.</p>`);
+  pintarItems(pop);
+  $('ed-add').onclick = () => { ed.vista = 'cat'; ed.cambiar = null; ed.grupo = null; ed.q = ''; F.sonido('tic'); pintarEd(); };
+  $('ed-plant').onclick = () => {
+    const el = $('ed-plantillas');
+    if (el.innerHTML) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="card" style="margin-top:12px"><b>Empezar desde una plantilla</b><p class="tag" style="margin:4px 0 10px">Reemplaza toda la semana. Después ajustas cada día a la persona.</p>${plantillas().map(([k, r]) => `<button class="btn mini alt" data-pl="${k}" style="margin:0 6px 6px 0">${esc(r.nombre)}</button>`).join('')}</div>`;
+    el.onclick = e => { const b = e.target.closest('[data-pl]'); if (!b) return; const al = ed.alumno ? st().alumnos.find(x => x.id === ed.alumno) : null; ed.semana = semanaDe(al ? F.rutinaDe(al, b.dataset.pl).dias : st().rutinas[b.dataset.pl].dias); ed.dia = Math.max(0, ed.semana.findIndex(Boolean)); el.innerHTML = ''; F.sonido('ok'); pintarItems(); U.toast('Plantilla cargada: ajústala a la persona', '↻', '#53d8ff'); };
+  };
+  $('ed-ok').onclick = () => {
+    if (!ed.semana.some(x => x && x.length)) { U.toast('Pon ejercicios en al menos un día', '!', '#ffc23d'); return; }
+    ed.guardar(diasDe(ed.semana.map(x => x && x.length ? x : null))); U.confeti(90); F.sonido('record');
+  };
+  $('ed-lista').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const j = +b.dataset.j, it = ed.items[j], ej = F.EJ[it.ej], x = b.dataset.a;
+    if (x === 's+') it.series = Math.min(8, it.series + 1);
+    if (x === 's-') it.series = Math.max(1, it.series - 1);
+    if (x === 'r+') it.reps = Math.min(ej.unidad === 'min' ? 90 : ej.unidad === 'seg' ? 180 : 50, it.reps + pasoR(ej));
+    if (x === 'r-') it.reps = Math.max(pasoR(ej), it.reps - pasoR(ej));
+    if (x === 'k+' || x === 'k-') { const k = it.kg != null ? it.kg : (ej.ini || 0); it.kg = Math.max(0, Math.round((k + (x === 'k+' ? 1 : -1) * ej.paso) * 10) / 10); }
+    if (x === 'up' && j > 0) [ed.items[j - 1], ed.items[j]] = [ed.items[j], ed.items[j - 1]];
+    if (x === 'dn' && j < ed.items.length - 1) [ed.items[j + 1], ed.items[j]] = [ed.items[j], ed.items[j + 1]];
+    if (x === 'x') { ed.items.splice(j, 1); U.toast(ej.n + ' quitado', '✕'); }
+    if (x === 'cam') { ed.vista = 'cat'; ed.cambiar = j; ed.grupo = ej.g; ed.q = ''; F.sonido('tic'); pintarEd(); return; }
+    F.sonido('tic'); pintarItems(x === 'up' ? j - 1 : x === 'dn' ? j + 1 : null);
+  };
+}
+function pintarItems(pop) {
+  $('ed-semana').innerHTML = ed.semana.map((x, d) => `<button data-d="${d}" class="${d === ed.dia ? 'on' : ''} ${x ? '' : 'descanso'} ${d === F.hoyN() ? 'hoy' : ''}"><b>${F.DIAS7[d].slice(0, 3)}</b><small>${x ? esc(x.length ? F.tituloDia(x).split(' + ')[0] : 'Sin ejercicios') : 'Descanso'}</small></button>`).join('');
+  $('ed-semana').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; ed.dia = +b.dataset.d; F.sonido('tic'); pintarItems(); const el = $('ed-semana').querySelector('.on'); el && el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); };
+  const n = ed.semana.filter(Boolean).length;
+  $('ed-diacab').innerHTML = `<div><span class="tag">Entrena ${n} ${n === 1 ? 'día' : 'días'} a la semana</span><h3 style="margin:2px 0 0">${F.DIAS7[ed.dia].toUpperCase()}${ed.items && ed.items.length ? ' · ' + esc(F.tituloDia(ed.items)) : ''}</h3></div>${ed.items ? `<button class="btn mini alt" id="ed-desc">Volverlo descanso</button>` : ''}`;
+  $('ed-add').hidden = !ed.items;
+  if ($('ed-desc')) $('ed-desc').onclick = () => { ed.items = null; F.sonido('tic'); pintarItems(); };
+  if (!ed.items) { $('ed-cubre').innerHTML = ''; $('ed-lista').innerHTML = `<div class="card descanso-c"><b>Día de descanso</b><p class="soft" style="margin:4px 0 12px">Ese día no le aparece entreno a ${ed.alumno ? esc(F.nombre1(st().alumnos.find(x => x.id === ed.alumno))) : 'el alumno'}.</p><button class="btn w" id="ed-entrena">Poner entreno este día</button></div>`; $('ed-entrena').onclick = () => { ed.items = []; ed.vista = 'cat'; ed.cambiar = null; ed.grupo = null; ed.q = ''; F.sonido('ok'); pintarEd(); }; return; }
+  const gr = new Set(ed.items.map(it => F.EJ[it.ej].g));
+  $('ed-cubre').innerHTML = '<span class="tag" style="width:100%">Grupos de este día</span>' + F.GRUPOS.map(g => `<span class="${gr.has(g) ? 'on' : ''}">${esc(g)}</span>`).join('');
+  $('ed-lista').innerHTML = ed.items.map((it, j) => {
+    const ej = F.EJ[it.ej], k = it.kg != null ? it.kg : (ej.ini || 0);
+    return `<div class="ei ${pop === j ? 'pop' : ''}"><div class="ei-top"><span class="num">${j + 1}</span>${gal.img(it.ej)}<span class="ei-n"><b>${esc(ej.n)}</b><span class="tag">${esc(ej.g)} · ${esc(impN(ej))}</span></span>
+      <span class="ei-acc"><button data-a="up" data-j="${j}" aria-label="Subir">↑</button><button data-a="dn" data-j="${j}" aria-label="Bajar">↓</button><button data-a="x" data-j="${j}" aria-label="Quitar">✕</button></span></div>
+      <div class="ei-ctr"><span><small>Series</small><button data-a="s-" data-j="${j}">−</button><b>${it.series}</b><button data-a="s+" data-j="${j}">+</button></span>
+      <span><small>${uLbl(ej)}</small><button data-a="r-" data-j="${j}">−</button><b>${it.reps}</b><button data-a="r+" data-j="${j}">+</button></span>
+      ${ej.paso ? `<span><small>Kg</small><button data-a="k-" data-j="${j}">−</button><b>${k.toLocaleString('es-CO')}</b><button data-a="k+" data-j="${j}">+</button></span>` : ''}
+      <button class="btn mini alt" data-a="cam" data-j="${j}">Cambiar</button></div></div>`;
+  }).join('') || '<div class="soft" style="padding:14px 0">Este día todavía no tiene ejercicios. Toca Agregar ejercicio.</div>';
+}
+function pintarCat() {
+  const camb = ed.cambiar != null ? F.EJ[ed.items[ed.cambiar].ej] : null;
+  hoja(`<button class="chip" id="cat-volver" style="margin-top:2px">← Volver a la rutina</button>
+    <h2 class="big" style="font-size:30px;margin-top:10px">${camb ? 'CAMBIAR ' + esc(camb.n.toUpperCase()) : 'AGREGAR EJERCICIO'}</h2>
+    <p class="soft" style="margin-top:0">${camb ? 'Elige otra variante o cualquier ejercicio del catálogo.' : `${Object.keys(F.EJ).length} ejercicios por grupo muscular. Toca la variante que quieras.`}</p>
+    <input id="cat-q" placeholder="Buscar: sentadilla, polea, mancuerna…" value="${esc(ed.q)}">
+    <div class="chips-g" id="cat-g"><button data-g="" class="${ed.grupo ? '' : 'on'}">Todos</button>${F.GRUPOS.map(g => `<button data-g="${esc(g)}" class="${ed.grupo === g ? 'on' : ''}">${esc(g)}</button>`).join('')}</div>
+    <div id="cat-lista"></div>`);
+  $('cat-volver').onclick = () => { ed.vista = 'lista'; pintarEd(); };
+  $('cat-q').oninput = e => { ed.q = e.target.value; pintarFam(); };
+  $('cat-g').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; ed.grupo = b.dataset.g || null; $('cat-g').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); F.sonido('tic'); pintarFam(); };
+  $('cat-lista').onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const id = b.dataset.v, ej = F.EJ[id];
+    if (ed.cambiar != null) { const it = ed.items[ed.cambiar], antes = F.EJ[it.ej]; if (antes.unidad !== ej.unidad) it.reps = repsBase(ej); delete it.kg; it.ej = id; var pop = ed.cambiar; U.toast(`${antes.n} → ${ej.n}`, '↻', '#53d8ff'); }
+    else { ed.items.push({ ej: id, series: ej.unidad === 'min' ? 1 : 3, reps: repsBase(ej), desc: ej.unidad === 'min' ? 0 : 60 }); pop = ed.items.length - 1; U.toast(ej.n + ' agregado', '+'); }
+    F.sonido('ok'); ed.vista = 'lista'; pintarEd(pop);
+  };
+  pintarFam();
+}
+function pintarFam() {
+  const q = ed.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const enRut = new Set(ed.items.map(i => i.ej)), actual = ed.cambiar != null ? ed.items[ed.cambiar].ej : null;
+  let html = '', g0 = '';
+  window.EJERCICIOS.forEach(([g, fam, , , vars]) => {
+    if (ed.grupo && g !== ed.grupo) return;
+    const vs = vars.filter(([id, n, imp]) => !q || norm(n + ' ' + fam + ' ' + g + ' ' + ((F.IMP[imp] || [''])[0])).includes(q));
+    if (!vs.length) return;
+    if (g !== g0 && !ed.grupo) { html += `<div class="sec-t">${esc(g.toUpperCase())}</div>`; g0 = g; }
+    html += `<div class="fam"><div class="fam-t">${gal.img(vs[0][0])}<span><b>${esc(fam)}</b><span class="tag">${vs.length} ${vs.length === 1 ? 'variante' : 'variantes'}</span></span></div>
+      <div class="vars">${vs.map(([id]) => { const ej = F.EJ[id]; return `<button data-v="${id}" class="${id === actual ? 'act' : enRut.has(id) ? 'ya' : ''}">${gal.img(id)}<b>${esc(ej.n)}</b><span class="tag">${esc(impN(ej))}${id === actual ? ' · actual' : enRut.has(id) ? ' · ya está' : ''}</span></button>`; }).join('')}</div></div>`;
+  });
+  $('cat-lista').innerHTML = html || '<div class="soft" style="padding:14px 0">No encontré ese ejercicio. Prueba con otra palabra.</div>';
+}
+/* abre el editor de la rutina personal de un alumno (si apunta a una plantilla, le crea su copia) */
+function editarAlumno(id, extra = {}) {
+  const s = st(), a = s.alumnos.find(x => x.id === id), r = s.rutinas[a.rutina] || s.rutinas.fb_mantener;
+  editorRutina(Object.assign({ alumno: id, titulo: 'RUTINA DE ' + F.nombre1(a).toUpperCase(), sub: `Toca cada día y pon lo que ${F.nombre1(a)} debe hacer (${a.objetivo.toLowerCase()}).`, dias: r.dias, boton: `Guardar y enviar a ${F.nombre1(a)}`,
+    guardar: dias => {
+      guardarRut(id, dias);
+      U.toast(`${F.nombre1(a)} ya ve su rutina nueva al escanear el QR`, '✓'); ficha(id);
+    } }, extra));
+}
+function guardarRut(id, dias) { F.save(s2 => { const al = s2.alumnos.find(x => x.id === id), k = 'a_' + id; if (!s2.rutinas[k]) s2.rutinas[k] = { nombre: 'Rutina de ' + F.nombre1(al), de: id, base: al.rutina, dias: [] }; s2.rutinas[k].dias = dias; al.rutina = k; }); }
+function resumenRut(a) { const r = st().rutinas[a.rutina]; return r ? `${r.dias.length} días: ${r.dias.map(d => F.DIAS7[d.d].slice(0, 3)).join(', ')}` : 'Sin rutina'; }
+function pintarRutinas() {
+  const s = st();
+  $('rutinas').innerHTML = `<div class="card entra"><b>Cada alumno tiene su rutina</b><p class="soft" style="margin:6px 0 0">Se arma en la valoración, dividida por días y distinta para cada persona. Tócala para cambiarla.</p></div>
+    <h3>RUTINAS DE LOS ALUMNOS</h3><div class="lista">${s.alumnos.map((a, i) => `<button class="fila entra" style="animation-delay:${i * .03}s" data-er="${a.id}"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span><b>${esc(a.nombre)}</b><br><span class="tag">${esc(resumenRut(a))}</span></span><span class="der mini-fotos">${F.todos(s.rutinas[a.rutina]).slice(0, 3).map(it => gal.img(it.ej)).join('')}</span></button>`).join('')}</div>
+    <h3>PLANTILLAS DE INICIO</h3><p class="soft" style="margin-top:-4px">Puntos de partida por objetivo. Al cargarlas en un alumno se ajustan a él.</p>
+    ${plantillas().map(([k, r], i) => `<div class="card rut entra" style="animation-delay:${i * .06}s"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 class="big" style="font-size:26px">${esc(r.nombre.toUpperCase())}</h2><button class="btn mini" data-pe="${k}">Editar</button></div><span class="tag">${r.dias.map(d => F.DIAS7[d.d] + ': ' + esc(F.tituloDia(d.items))).join(' · ')}</span></div>`).join('')}`;
+}
+$('rutinas').onclick = e => {
+  const er = e.target.closest('[data-er]'); if (er) { e.stopPropagation(); editarAlumno(er.dataset.er, { guardar: dias => { const id = er.dataset.er, a = st().alumnos.find(x => x.id === id); guardarRut(id, dias); cerrar(); pintarRutinas(); U.toast(`${F.nombre1(a)} ya ve su rutina nueva al escanear el QR`, '✓'); } }); return; }
+  const pe = e.target.closest('[data-pe]');
+  if (pe) { const k = pe.dataset.pe; editorRutina({ titulo: st().rutinas[k].nombre.toUpperCase(), sub: 'Plantilla de inicio. No cambia las rutinas que ya tienen los alumnos.', dias: st().rutinas[k].dias, boton: 'Guardar plantilla', guardar: dias => { F.save(s2 => { s2.rutinas[k].dias = dias; }); cerrar(); pintarRutinas(); U.toast('Plantilla guardada', '✓'); } }); }
+};
+
+/* ---------- cobros ---------- */
+function pintarCobros(anim) {
+  const s = st(), fila = (a, boton) => `<div class="fila entra"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span><b>${esc(a.nombre)}</b><br><span class="tag">${F.pesos(a.precio)} · ${(() => { const d = F.aDias(a.vence); return d < 0 ? `venció hace ${-d} ${-d === 1 ? 'día' : 'días'}` : d === 0 ? 'vence hoy' : `vence en ${d} ${d === 1 ? 'día' : 'días'}`; })()}</span></span><span class="der" style="display:flex;gap:6px">${boton ? `<button class="btn mini alt" data-msg="cobro" data-al="${a.id}">Recordar</button><button class="btn mini" data-pago="${a.id}">Pagó</button>` : ''}</span></div>`;
+  const venc = s.alumnos.filter(a => F.aDias(a.vence) < 0), prox = s.alumnos.filter(a => F.aDias(a.vence) >= 0 && F.aDias(a.vence) <= 7), ok = s.alumnos.filter(a => F.aDias(a.vence) > 7);
+  const total = [...venc, ...prox].reduce((n, a) => n + a.precio, 0);
+  const el = $('por-cobrar'); if (anim) U.contar(el, total, F.pesos); else el.textContent = F.pesos(total);
+  $('cobro-sub').textContent = `${venc.length} vencidas y ${prox.length} por vencer`;
+  $('vencidas').innerHTML = venc.map(a => fila(a, true)).join('') || '<div class="soft">Nadie debe. ¡Bien!</div>';
+  $('vencen').innerHTML = prox.map(a => fila(a, true)).join('') || '<div class="soft">Nadie esta semana.</div>';
+  $('aldia').innerHTML = ok.map(a => fila(a, false)).join('');
+}
+$('p-cobros').addEventListener('click', e => {
+  const b = e.target.closest('[data-pago]'); if (!b) return;
+  const id = b.dataset.pago;
+  F.save(s => { const a = s.alumnos.find(x => x.id === id), base = Math.max(0, F.aDias(a.vence)); a.vence = F.fecha(base + 30); });
+  U.confeti(70); F.sonido('record');
+  U.toast(`Pago de ${F.nombre1(st().alumnos.find(x => x.id === id))} registrado: 30 días más`, '$');
+});
+$('reiniciar').onclick = () => { F.reset(); vistos = st().avisos.length; U.toast('Demo reiniciada', '↺'); pintar(true); };
+
+
+/* ---------- inscribir alumno con valoración ---------- */
+const num = v => parseFloat(String(v).replace(',', '.'));
+function formValoracion(v = {}) {
+  const m = v.medidas || {};
+  return `<div class="sec-t">VALORACIÓN</div>
+    <div class="campos tres"><label>Peso (kg)<input id="v-peso" inputmode="decimal" value="${v.peso ?? ''}"></label><label>Estatura (cm)<input id="v-est" inputmode="numeric" value="${v.estatura ?? ''}"></label><label>% grasa<input id="v-grasa" inputmode="decimal" placeholder="opcional" value="${v.grasa ?? ''}"></label></div>
+    <div class="imc"><span>Índice de masa corporal</span><b id="v-imc">—</b></div>
+    <div class="sec-t">MEDIDAS (CM)</div>
+    <div class="campos tres">${F.MEDIDAS.map(([k, n]) => `<label>${n}<input id="m-${k}" inputmode="decimal" value="${m[k] ?? ''}"></label>`).join('')}</div>`;
+}
+function leerValoracion() {
+  const medidas = {}; F.MEDIDAS.forEach(([k]) => { const x = num($('m-' + k).value); if (!isNaN(x)) medidas[k] = x; });
+  const g = num($('v-grasa').value);
+  return { fecha: F.fecha(0), peso: num($('v-peso').value), estatura: num($('v-est').value), grasa: isNaN(g) ? null : g, medidas };
+}
+function vivoIMC() {
+  const f = () => { const p = num($('v-peso').value), e = num($('v-est').value); const i = p && e ? F.imc(p, e) : 0; const el = $('v-imc'); el.textContent = i ? (Math.round(i * 10) / 10).toLocaleString('es-CO') : '—'; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+  ['v-peso', 'v-est'].forEach(id => $(id).oninput = f); f();
+}
+$('b-inscribir').onclick = () => {
+  let obj = 'subir';
+  hoja(`<h2 class="big" style="font-size:32px;margin-top:6px">NUEVO ALUMNO</h2><p class="soft" style="margin-top:0">Llénalo en la valoración. Su rutina y su plan de alimentación le llegan al celular: se acabó la hoja de papel.</p>
+    <div class="campos"><label class="full">Nombre<input id="n-nombre" placeholder="Nombre y apellido"></label><label class="full">WhatsApp<input id="n-cel" inputmode="numeric" placeholder="300 000 0000"></label>
+    <label>Edad<input id="n-edad" inputmode="numeric" value="25"></label><label>Sexo<select id="n-sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label></div>
+    <div class="sec-t">OBJETIVO</div><div class="objs" id="n-obj">${Object.entries(F.OBJ).map(([k, n]) => `<button data-o="${k}" class="${k === obj ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${formValoracion({ peso: 70, estatura: 170 })}
+    <div class="sec-t">¿CUÁNTOS DÍAS ENTRENA? (PLANTILLA PARA EMPEZAR)</div><select id="n-rut">${plantillas().map(([k, r]) => `<option value="${k}" ${k === F.RUT_OBJ[obj] ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('')}</select>
+    <p class="tag" id="n-rut-t">Sugerida para subir masa muscular. En el siguiente paso pones sus ejercicios.</p>
+    ${bloquePlan(obj, 1.55, 15)}
+    <div class="campos" style="margin-top:6px"><label>Mensualidad<input id="n-precio" inputmode="numeric" value="90000"></label><label>Primer pago<select id="n-pago"><option value="si">Pagó hoy</option><option value="no">Paga después</option></select></label></div>
+    <button class="btn w" id="n-guardar" style="margin-top:16px">Inscribir y poner sus ejercicios</button>`);
+  vivoIMC();
+  const base = () => { const v = leerValoracion(); return v.peso && v.estatura ? { edad: num($('n-edad').value) || 25, sexo: $('n-sexo').value, meta: obj, valoraciones: [v] } : null; };
+  const prev = vivoPlan(base, () => obj); prev();
+  ['v-peso', 'v-est', 'n-edad', 'n-sexo'].forEach(id => $(id).addEventListener('input', prev));
+  $('n-sexo').addEventListener('change', prev);
+  $('n-obj').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; obj = b.dataset.o; $('n-obj').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('n-rut').value = F.RUT_OBJ[obj]; $('n-rut-t').textContent = `Sugerida para ${F.OBJ[obj].toLowerCase()}. En el siguiente paso pones sus ejercicios.`; F.sonido('tic'); prev(); };
+  $('n-guardar').onclick = () => {
+    const nombre = $('n-nombre').value.trim(), cel = $('n-cel').value.trim(), v = leerValoracion();
+    if (!nombre || cel.replace(/\D/g, '').length < 7 || !v.peso || !v.estatura) { $('panel').classList.remove('sacude'); void $('panel').offsetWidth; $('panel').classList.add('sacude'); U.toast('Faltan el nombre, el WhatsApp, el peso o la estatura', '!', '#ffc23d'); return; }
+    const id = 'a' + Date.now().toString(36), base0 = $('n-rut').value;
+    F.save(s => { const al = { id, nombre, cel, plan: 'Mensualidad', precio: num($('n-precio').value) || 90000, vence: F.fecha($('n-pago').value === 'si' ? 30 : 0), visitas: [], rutina: 'a_' + id, objetivo: F.OBJ[obj], meta: obj, edad: num($('n-edad').value) || 25, sexo: $('n-sexo').value, actividad: +$('p-act').value, valoraciones: [v], hist: {} };
+      al.nutri = F.planNutri(al, { objetivo: obj, actividad: al.actividad, ajuste: +$('p-aj').value }); s.rutinas['a_' + id] = F.rutinaDe(al, base0); s.alumnos.push(al); F.aviso(s, `Nuevo alumno inscrito: ${nombre}`, 'entrada'); });
+    F.sonido('ok'); pintar(true);
+    editarAlumno(id, { sub: `Ya quedó inscrito. Ahora revisa cada día y ajusta sus ejercicios según lo que viste en la valoración.`, guardar: dias => {
+      guardarRut(id, dias);
+      cerrar(); U.toast(`Listo: ${nombre.split(' ')[0]} ya tiene rutina y plan. Entra escribiendo ${cel} en el QR`, '✓'); pintar(true);
+    } });
+  };
+};
+function nuevaValoracion(id) {
+  const a = st().alumnos.find(x => x.id === id), u = a.valoraciones[a.valoraciones.length - 1];
+  hoja(`<h2 class="big" style="font-size:30px;margin-top:6px">NUEVA VALORACIÓN · ${esc(F.nombre1(a).toUpperCase())}</h2><p class="soft" style="margin-top:0">Vienen los datos de la última vez: cambia lo que haya cambiado.</p>${formValoracion(u)}<button class="btn w" id="v-guardar" style="margin-top:16px">Guardar valoración</button>`);
+  vivoIMC();
+  $('v-guardar').onclick = () => { const v = leerValoracion(); if (!v.peso || !v.estatura) return; F.save(s => s.alumnos.find(x => x.id === id).valoraciones.push(v)); U.confeti(100); F.sonido('record'); U.toast('Valoración guardada. Ya la ve en su celular.', '✓'); ficha(id); };
+}
+function comparacion(a) {
+  const vs = a.valoraciones, p = vs[0], u = vs[vs.length - 1];
+  const fc = f => new Date(f + 'T00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  const fila = (n, x, y, und) => { if (x == null && y == null) return ''; const d = x != null && y != null ? Math.round((y - x) * 10) / 10 : null; return `<div class="r"><span>${n}</span><span>${x ?? '—'}${x != null ? ' ' + und : ''}</span><span>${y ?? '—'}${y != null ? ' ' + und : ''}</span><span class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d == null || vs.length < 2 ? '' : (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toLocaleString('es-CO')}</span></div>`; };
+  return `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Valoración${vs.length > 1 ? ': antes y ahora' : ''}</b><button class="btn mini" id="f-val">Nueva valoración</button></div>
+    <div class="comp"><div class="r h"><span></span><span>${fc(p.fecha)}</span><span>${vs.length > 1 ? fc(u.fecha) : ''}</span><span>${vs.length > 1 ? 'cambio' : ''}</span></div>
+    ${fila('Peso', p.peso, vs.length > 1 ? u.peso : null, 'kg')}${fila('% grasa', p.grasa, vs.length > 1 ? u.grasa : null, '%')}${F.MEDIDAS.map(([k, n]) => fila(n, p.medidas[k], vs.length > 1 ? u.medidas[k] : null, 'cm')).join('')}</div>
+    <span class="tag">${vs.length} ${vs.length === 1 ? 'valoración' : 'valoraciones'}. Objetivo: ${esc(F.OBJ[a.meta] || a.objetivo)}.</span></div>`;
+}
+
+
+/* ---------- plan de alimentación que asigna el profe ---------- */
+const NU = F.N;
+function bloquePlan(obj, act, ajuste) {
+  return `<div class="sec-t">PLAN DE ALIMENTACIÓN</div>
+    <div class="campos"><label class="full">Actividad<select id="p-act">${NU.ACT.map(([v, n]) => `<option value="${v}" ${v === act ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="full" id="p-aj-l">Déficit para bajar<select id="p-aj"><option value="15" ${ajuste !== 20 ? 'selected' : ''}>15 % menos que su gasto (recomendado)</option><option value="20" ${ajuste === 20 ? 'selected' : ''}>20 % menos que su gasto</option></select></label></div>
+    <div id="p-prev"></div>`;
+}
+/* alumno "de prueba" para calcular la vista previa con lo que hay en el formulario */
+function vivoPlan(getBase, getObj) {
+  const f = () => {
+    const base = getBase(); if (!base) { $('p-prev').innerHTML = '<p class="plan-x">Escribe peso y estatura para ver sus metas.</p>'; return; }
+    const obj = getObj(); $('p-aj-l').hidden = obj !== 'bajar';
+    const m = F.planNutri(base, { objetivo: obj, actividad: +$('p-act').value, ajuste: +$('p-aj').value });
+    const menu = F.menu(m); let lo = 1e9, hi = 0;
+    menu.forEach(d => { let a = 0, b = 0; d.comidas.forEach(c => { a += Math.min(c.op[0].k, c.op[1].k); b += Math.max(c.op[0].k, c.op[1].k); }); lo = Math.min(lo, a); hi = Math.max(hi, b); });
+    $('p-prev').innerHTML = `<div class="plan-n"><div><b>${m.kcal.toLocaleString('es-CO')}</b><span>kcal al día</span></div><div><b>${m.p} g</b><span>proteína</span></div><div><b>${m.c} g</b><span>carbohidratos</span></div><div><b>${m.g} g</b><span>grasas</span></div></div>
+      <p class="plan-x">Gasta unas ${m.tdee.toLocaleString('es-CO')} kcal al día (basal ${m.bmr.toLocaleString('es-CO')}). ${obj === 'bajar' ? `Come ${-m.ajuste} % menos` : obj === 'subir' ? `Come ${m.ajuste} % más` : 'Come lo mismo que gasta'}${m.piso ? ', sin bajar del mínimo seguro' : ''}. Proteína ${(Math.round(m.p / m.pesoRef * 10) / 10).toLocaleString('es-CO')} g/kg${m.pesoRef !== m.peso ? ` de su peso de referencia (${m.pesoRef} kg)` : ''}. Menú de 7 días con 2 opciones por comida: cada día queda entre ${lo.toLocaleString('es-CO')} y ${hi.toLocaleString('es-CO')} kcal escoja lo que escoja.</p>`;
+  };
+  ['p-act', 'p-aj'].forEach(id => $(id).onchange = () => { F.sonido('tic'); f(); });
+  return f;
+}
+function tarjetaPlan(a) {
+  const r = a.nutri, u = a.valoraciones[a.valoraciones.length - 1];
+  const fc = f => new Date(f + 'T00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  if (!r) return `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Plan de alimentación</b><button class="btn mini" id="f-plan">Asignar plan</button></div><p class="plan-x">Todavía no tiene plan. En su celular le sale que te lo pida.</p></div>`;
+  return `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Plan de alimentación</b><button class="btn mini" id="f-plan">Cambiar plan</button></div>
+    <div class="plan-n"><div><b>${r.kcal.toLocaleString('es-CO')}</b><span>kcal</span></div><div><b>${r.p} g</b><span>proteína</span></div><div><b>${r.c} g</b><span>carbos</span></div><div><b>${r.g} g</b><span>grasas</span></div></div>
+    <p class="plan-x">${esc(NU.OBJ[r.objetivo])} · asignado el ${fc(r.fecha)} con la valoración del ${fc(r.valoracion)}.</p>
+    ${u.fecha !== r.valoracion ? `<div class="aviso-v">Tiene una valoración más nueva (${u.peso} kg). Toca "Cambiar plan" para recalcularlo.</div>` : ''}</div>`;
+}
+function asignarPlan(id) {
+  const a = st().alumnos.find(x => x.id === id); let obj = (a.nutri && a.nutri.objetivo) || a.meta || 'mantener';
+  hoja(`<h2 class="big" style="font-size:30px;margin-top:6px">PLAN DE ${esc(F.nombre1(a).toUpperCase())}</h2><p class="soft" style="margin-top:0">Se calcula con su última valoración. Le llega al celular apenas lo asignes.</p>
+    <div class="sec-t">OBJETIVO</div><div class="objs" id="p-obj">${Object.entries(F.OBJ).map(([k, n]) => `<button data-o="${k}" class="${k === obj ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${bloquePlan(obj, (a.nutri && a.nutri.actividad) || a.actividad || 1.55, a.nutri && a.nutri.ajusteBajar)}
+    <button class="btn w" id="p-guardar" style="margin-top:16px">Asignar plan</button>`);
+  const f = vivoPlan(() => a, () => obj); f();
+  $('p-obj').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; obj = b.dataset.o; $('p-obj').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); F.sonido('tic'); f(); };
+  $('p-guardar').onclick = () => {
+    F.save(s => { const al = s.alumnos.find(x => x.id === id); al.meta = obj; al.objetivo = F.OBJ[obj]; al.actividad = +$('p-act').value; al.nutri = F.planNutri(al, { objetivo: obj, actividad: +$('p-act').value, ajuste: +$('p-aj').value }); F.aviso(s, `Plan de alimentación enviado a ${al.nombre}`, 'entrada'); });
+    U.confeti(90); F.sonido('record'); U.toast(`${F.nombre1(a)} ya ve su plan en el celular`, '✓'); ficha(id);
+  };
+}
+
+/* ---------- tienda del gym ---------- */
+function pintarTienda(anim) {
+  const s = st(), pend = s.pedidos.filter(p => p.estado === 'pendiente'), hoyEnt = s.pedidos.filter(p => p.estado === 'entregado');
+  const ventas = 1840000 + hoyEnt.reduce((n, p) => n + p.total, 0);
+  if (anim) { U.contar($('t-ventas'), ventas / 1e6, v => '$' + v.toFixed(1).replace('.', ',') + ' M'); U.contar($('t-pend'), pend.length); U.contar($('t-agot'), s.productos.filter(p => p.agotado || p.stock <= 0).length); }
+  else { $('t-ventas').textContent = '$' + (ventas / 1e6).toFixed(1).replace('.', ',') + ' M'; $('t-pend').textContent = pend.length; $('t-agot').textContent = s.productos.filter(p => p.agotado || p.stock <= 0).length; }
+  $('pedidos').innerHTML = [...s.pedidos].reverse().map(p => { const a = s.alumnos.find(x => x.id === p.alumno); return `<div class="fila entra"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}</span><span style="flex:1"><b>${esc(a.nombre)} · ${esc(p.id)}</b><br><span class="tag">${p.items.map(([id, q]) => q + ' × ' + esc((F.catalogo(s).find(x => x.id === id) || { n: id }).n)).join(', ')} · ${F.pesos(p.total)}${p.pago ? ' · paga con ' + esc(p.pago) : ''}</span></span><span class="der">${p.estado === 'pendiente' ? `<button class="btn mini" data-ent="${p.id}">Entregado</button>` : '<span class="est ok">Entregado</span>'}</span></div>`; }).join('') || '<div class="card soft">Cuando un alumno pide desde su celular, el pedido te llega aquí y te suena.</div>';
+  $('inventario').innerHTML = F.catalogo(s).map(p => { const e = p; return `<div class="fila inv"><span class="foto-mini">${U.tarro(p)}</span><span><b>${esc(p.n)}</b>${p.custom ? ' <span class="est ok">Nuevo</span>' : ''}<br><span class="tag">${esc(p.d)}</span><br><button class="precio-ed" data-edp="${p.id}">${F.pesos(p.precio)} ✎</button></span><span class="ctr"><button data-st="${p.id}" data-d="-1" aria-label="Menos">−</button><b>${e.stock}</b><button data-st="${p.id}" data-d="1" aria-label="Más">+</button></span><button class="sw ${e.agotado || e.stock <= 0 ? 'on' : ''}" data-ag="${p.id}" aria-label="Agotado"></button></div>`; }).join('');
+}
+$('p-tienda').addEventListener('click', e => {
+  const ent = e.target.closest('[data-ent]'), st2 = e.target.closest('[data-st]'), ag = e.target.closest('[data-ag]');
+  if (ent) { F.save(s => { const p = s.pedidos.find(x => x.id === ent.dataset.ent); p.estado = 'entregado'; p.items.forEach(([id, q]) => { const pr = s.productos.find(x => x.id === id); pr.stock = Math.max(0, pr.stock - q); if (!pr.stock) pr.agotado = true; }); }); U.confeti(80); F.sonido('record'); U.toast('Pedido entregado y descontado del inventario', '$'); }
+  if (st2) { F.save(s => { const p = s.productos.find(x => x.id === st2.dataset.st); p.stock = Math.max(0, p.stock + +st2.dataset.d); p.agotado = p.stock === 0 ? true : (+st2.dataset.d > 0 ? false : p.agotado); }); F.sonido('tic'); }
+  if (ag) { F.save(s => { const p = s.productos.find(x => x.id === ag.dataset.ag); p.agotado = !(p.agotado || p.stock <= 0); if (!p.agotado && p.stock <= 0) p.stock = 1; }); F.sonido('tic'); }
+});
+
+
+/* ---------- el dueño carga y edita sus productos ---------- */
+const COLORES = ['#7a4a2a', '#e9d3a5', '#ff7a9a', '#ff5c39', '#d4ff3a', '#53d8ff', '#ffc23d', '#2a2e37'];
+function formProducto(id) {
+  const s = st(), p = id ? F.catalogo(s).find(x => x.id === id) : { n: '', d: '', cat: 'Proteínas', precio: '', stock: 5, color: COLORES[0], obj: ['subir'] };
+  let color = p.color;
+  hoja(`<h2 class="big" style="font-size:32px;margin-top:6px">${id ? 'EDITAR PRODUCTO' : 'NUEVO PRODUCTO'}</h2>
+    <div class="prev" id="pp-prev"></div>
+    <div class="campos" style="margin-top:12px"><label class="full">Nombre<input id="pp-n" placeholder="Ej. Proteína whey" value="${esc(p.n)}"></label>
+    <label class="full">Presentación<input id="pp-d" placeholder="Ej. 2 lb · chocolate" value="${esc(p.d)}"></label>
+    <label>Precio<input id="pp-precio" inputmode="numeric" placeholder="139000" value="${p.precio || ''}"></label>
+    ${id ? '' : `<label>Unidades<input id="pp-stock" inputmode="numeric" value="${p.stock}"></label>`}
+    <label class="full">Categoría<select id="pp-cat">${['Proteínas', 'Creatina', 'Preentrenos', 'Aminoácidos', 'Snacks', 'Accesorios', 'Otro'].map(c => `<option ${c === p.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+    <div class="sec-t">COLOR DEL EMPAQUE</div><div class="colores" id="pp-col">${COLORES.map(c => `<button data-c="${c}" class="${c === color ? 'on' : ''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+    <div class="sec-t">RECOMENDAR A QUIENES QUIEREN</div><div class="recom">${Object.entries(F.OBJ).map(([k, n]) => `<label><input type="checkbox" value="${k}" ${p.obj.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+    <p class="tag">En la versión real también puedes subir la foto del producto.</p>
+    <button class="btn w" id="pp-guardar" style="margin-top:12px">${id ? 'Guardar cambios' : 'Agregar a la tienda'}</button>`);
+  const prev = () => { $('pp-prev').innerHTML = U.tarro({ id: 'prev', n: $('pp-n').value || 'Producto', cat: $('pp-cat').value, color }); };
+  ['pp-n', 'pp-cat'].forEach(x => $(x).oninput = prev); $('pp-cat').onchange = prev; prev();
+  $('pp-col').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; color = b.dataset.c; $('pp-col').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); F.sonido('tic'); prev(); $('pp-prev').classList.remove('pop'); void $('pp-prev').offsetWidth; $('pp-prev').classList.add('pop'); };
+  $('pp-guardar').onclick = () => {
+    const n = $('pp-n').value.trim(), precio = parseInt($('pp-precio').value.replace(/\D/g, ''), 10);
+    if (!n || !precio) { $('panel').classList.remove('sacude'); void $('panel').offsetWidth; $('panel').classList.add('sacude'); U.toast('Faltan el nombre o el precio', '!', '#ffc23d'); return; }
+    const obj = [...$('panel').querySelectorAll('.recom input:checked')].map(x => x.value);
+    const datos = { n, d: $('pp-d').value.trim(), cat: $('pp-cat').value, precio, color, obj };
+    F.save(s2 => {
+      if (id) Object.assign(s2.productos.find(x => x.id === id), datos);
+      else { const stock = parseInt($('pp-stock').value, 10) || 0; s2.productos.unshift(Object.assign({ id: 'p' + Date.now().toString(36), stock, agotado: stock === 0, custom: true }, datos)); }
+    });
+    cerrar(); U.confeti(90); F.sonido('record');
+    U.toast(id ? `${n}: cambios guardados` : `${n} ya está en la tienda del alumno`, '✓');
+    pintar(true);
+  };
+}
+$('b-producto').onclick = () => formProducto();
+$('p-tienda').addEventListener('click', e => { const b = e.target.closest("[data-edp]"); if (b) formProducto(b.dataset.edp); });
+
+/* ---------- alumnos que llaman al profe ---------- */
+function alertaLlamada() {
+  const s = st(), l = [...(s.llamadas || [])].reverse().find(x => x.estado === 'espera'), el = $('alerta-ll');
+  if (!l || $('v-app').hidden) { el.hidden = true; return; }
+  const a = s.alumnos.find(x => x.id === l.alumno) || { nombre: 'Un alumno', id: 'x' }, ej = l.ej && F.EJ[l.ej];
+  el.innerHTML = `<div class="al-card"><div class="al-top"><span class="ava" style="background:${color(a.id)}">${esc(ini(a.nombre))}<i></i><i></i></span><div><span class="tag">TE ESTÁN LLAMANDO · ${F.hhmm(l.ts)}</span><h2 class="big" style="font-size:30px">${esc(F.nombre1(a).toUpperCase())} TE NECESITA</h2></div></div>
+    <div class="al-info"><b>${esc(l.motivo)}</b><span>${ej ? esc(ej.n) + ' · ' : ''}${esc(l.zona)}</span></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px"><button class="btn" id="ll-voy">Voy para allá</button><button class="btn alt" id="ll-luego">En 5 min</button></div></div>`;
+  el.hidden = false; el.classList.remove('sale'); F.sonido('aviso'); setTimeout(() => F.sonido('aviso'), 400);
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+  const cerrarA = (estado, txt) => { F.save(s2 => { const x = s2.llamadas.find(y => y.id === l.id); x.estado = estado; }); el.classList.add('sale'); setTimeout(() => { el.hidden = true; alertaLlamada(); }, 450); U.toast(txt, '✓'); };
+  $('ll-voy').onclick = () => { F.sonido('ok'); cerrarA('voy', `${F.nombre1(a)} ya sabe que vas`); };
+  $('ll-luego').onclick = () => cerrarA('voy', `Le avisamos a ${F.nombre1(a)} que vas en un momento`);
+}
+
+/* ---------- avisos en vivo desde la página del alumno ---------- */
+let vistos = st().avisos.length, nuevaEntrada = false;
+F.on(o => {
+  const s = st();
+  if (o === 'otro' && s.avisos.length > vistos) {
+    const a = s.avisos[s.avisos.length - 1];
+    if (a.tipo === 'entrada') nuevaEntrada = true;
+    if (a.tipo === 'llamada') { vistos = s.avisos.length; alertaLlamada(); return; }
+    U.toast(a.txt, a.tipo === 'record' ? '★' : a.tipo === 'entrada' ? '→' : a.tipo === 'pedido' ? '$' : a.tipo === 'estrellas' ? '★' : '✓', a.tipo === 'record' || a.tipo === 'estrellas' ? '#ffc23d' : undefined);
+    F.sonido(a.tipo === 'record' ? 'record' : 'aviso');
+    if (a.tipo === 'record') U.confeti(120);
+  }
+  vistos = s.avisos.length;
+  if (!$('v-app').hidden) pintar(false);
+  if (fichaId && $('hoja').classList.contains('on') && o === 'otro' && $('f-rut')) ficha(fichaId);
+});
+setInterval(() => { if (!$('v-app').hidden && actual === 'hoy') pintarHoy(false); }, 30000);
+
+if (q.has('embed')) document.querySelector('.jc').hidden = true;
+window.demo = { ir, abrir, ficha, mensaje, nuevaValoracion };
+window.__inscribir = c => ($('v-app').hidden ? abrir() : Promise.resolve()).then(() => { cerrar(); $('b-inscribir').click(); $('n-cel').value = c || ''; });
+if (q.has('pin')) abrir().then(() => { if (q.has('inscribir')) { $('b-inscribir').click(); $('n-cel').value = q.get('inscribir') || ''; } });
+window.listo = true;
+}
+</script>
+</body>
+</html>

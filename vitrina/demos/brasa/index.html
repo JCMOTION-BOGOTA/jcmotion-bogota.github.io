@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brasa Mayor · Parrilla y cocina</title>
+<meta name="theme-color" content="#14110f">
+<script>
+/* Brasa Mayor: la dirección principal abre la carta.
+   #dueno o ?dueno abre la app del dueño; #mesa-N o ?mesa=N abre la carta en esa mesa. */
+{const q=new URLSearchParams(location.search),h=location.hash;
+ if(h==='#dueno'||q.has('dueno'))location.replace('app.html');
+ else{const m=(h.match(/^#mesa-(\d+)$/)||[])[1]||q.get('mesa');location.replace('carta.html'+(m?'?mesa='+m:h==='#juego'?'#juego':''));}}
+</script>
+<style>body{margin:0;background:#14110f}</style>
+</head>
+<body></body>
+</html>
