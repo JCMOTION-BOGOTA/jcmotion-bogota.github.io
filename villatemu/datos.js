@@ -15,14 +15,14 @@ window.VT = {
     { id: 'hogar', n: 'Hogar', c: '#3ad1a0' }
   ],
   productos: [
-    { id: 'proyector', cat: 'tec', n: 'Proyector 2 en 1 con 2 controles', d: 'Películas y juegos retro en la pared', p: 289000, img: 'img/proyector.jpg', stock: 6, top: 1 },
-    { id: 'diadema', cat: 'audio', n: 'Audífonos de diadema', d: 'Inalámbricos · 4 colores', p: 89000, img: 'img/diadema.jpg', stock: 12, top: 1 },
-    { id: 'botones', cat: 'audio', n: 'Audífonos con pantalla en el estuche', d: 'Inalámbricos · controla la música desde el estuche', p: 79000, img: 'img/botones.jpg', stock: 10 },
-    { id: 'powerbank', cat: 'tec', n: 'Power bank magnético', d: 'Se pega al celular · blanco o negro', p: 69000, img: 'img/powerbank.jpg', stock: 15 },
-    { id: 'control', cat: 'tec', n: 'Control inalámbrico', d: 'Para el proyector y el computador', p: 45000, img: 'img/control.jpg', stock: 20 },
-    { id: 'plancha', cat: 'belleza', n: 'Plancha alisadora', d: 'Temperatura con pantalla LED', p: 75000, img: 'img/plancha.jpg', stock: 8 },
-    { id: 'taladro', cat: 'hogar', n: 'Kit taladro inalámbrico 48 V', d: 'Con maletín y herramientas', p: 189000, img: 'img/taladro.jpg', stock: 5 },
-    { id: 'ahumador', cat: 'hogar', n: 'Ahumador de barril', d: 'Asa y ahúma en el patio', p: 159000, img: 'img/ahumador.jpg', stock: 4 }
+    { id: 'proyector', palabra: 'PROYECTOR', mundo: '#E45E3C', tinta: '#fff', cat: 'tec', n: 'Proyector 2 en 1 con 2 controles', d: 'Películas y juegos retro en la pared', p: 289000, img: 'img/proyector.jpg', stock: 6, top: 1 },
+    { id: 'diadema', palabra: 'AUDÍFONOS', mundo: '#5b47ff', tinta: '#fff', cat: 'audio', n: 'Audífonos de diadema', d: 'Inalámbricos · 4 colores', p: 89000, img: 'img/diadema.jpg', stock: 12, top: 1 },
+    { id: 'botones', palabra: 'ESTUCHE', mundo: '#12b886', tinta: '#06281d', cat: 'audio', n: 'Audífonos con pantalla en el estuche', d: 'Inalámbricos · controla la música desde el estuche', p: 79000, img: 'img/botones.jpg', stock: 10 },
+    { id: 'powerbank', palabra: 'CARGA', mundo: '#ffb23d', tinta: '#2b1407', cat: 'tec', n: 'Power bank magnético', d: 'Se pega al celular · blanco o negro', p: 69000, img: 'img/powerbank.jpg', stock: 15 },
+    { id: 'control', palabra: 'CONTROL', mundo: '#2f7bff', tinta: '#fff', cat: 'tec', n: 'Control inalámbrico', d: 'Para el proyector y el computador', p: 45000, img: 'img/control.jpg', stock: 20 },
+    { id: 'plancha', palabra: 'PLANCHA', mundo: '#ff4f8b', tinta: '#fff', cat: 'belleza', n: 'Plancha alisadora', d: 'Temperatura con pantalla LED', p: 75000, img: 'img/plancha.jpg', stock: 8 },
+    { id: 'taladro', palabra: 'TALADRO', mundo: '#ffc61a', tinta: '#2b1d00', cat: 'hogar', n: 'Kit taladro inalámbrico 48 V', d: 'Con maletín y herramientas', p: 189000, img: 'img/taladro.jpg', stock: 5 },
+    { id: 'ahumador', palabra: 'AHUMADOR', mundo: '#1f8f7a', tinta: '#fff', cat: 'hogar', n: 'Ahumador de barril', d: 'Asa y ahúma en el patio', p: 159000, img: 'img/ahumador.jpg', stock: 4 }
   ],
   /* ruleta: cada casilla con su descuento y qué tan seguido sale (peso). La dueña la puede cambiar aquí. */
   ruleta: [

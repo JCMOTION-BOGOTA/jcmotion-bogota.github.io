@@ -81,7 +81,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#141114f0;backd
 nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;border-radius:16px;font-size:11.5px;font-weight:700;color:var(--soft);position:relative;transition:transform .3s var(--spring)}
 nav button svg{width:24px;height:24px}
-nav button[aria-selected=true]{color:#fff;background:var(--mint);transform:translateY(-3px)}
+nav button[aria-selected=true]{color:#fff;background:var(--mint);transform:translateY(-3px);box-shadow:0 8px 18px -6px #E45E3Caa}
+header{overflow:hidden}header::after{content:"";position:absolute;left:-40%;bottom:0;width:40%;height:2px;background:linear-gradient(90deg,transparent,var(--mint2),transparent);animation:barre 3.2s ease-in-out infinite}
+@keyframes barre{to{left:110%}}
+.ruleta-h{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.ruleta-h svg{width:54px;height:54px;flex:none;animation:gira 5s linear infinite}
+.ped.nuevo .est{animation:late3 1.2s ease-in-out infinite}@keyframes late3{50%{transform:scale(1.1)}}
 nav .dot{position:absolute;top:4px;right:22%;min-width:20px;height:20px;border-radius:99px;background:var(--pop);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px;animation:pop .5s var(--spring)}
 @keyframes pop{from{transform:scale(0)}}
 #vista.swap{animation:entra .4s var(--spring)}
@@ -116,6 +120,7 @@ const prod = id => T.productos.find(p => p.id === id), precio = p => (A.get().pr
 const EST = ['nuevo', 'alistando', 'camino', 'entregado'], ESTN = { nuevo: 'Nuevo', alistando: 'Apartado', camino: 'Listo', entregado: 'Entregado' };
 const SIG = p => ({ nuevo: 'Apartar productos', alistando: p.entrega === 'domicilio' ? 'Salió a domicilio' : 'Listo para recoger', camino: 'Ya se entregó' })[p.estado];
 const IC = { ruleta: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>', pedidos: '<path d="M6 2h12l2 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M4 7h16M9 11h6"/>', productos: '<path d="M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/>', clientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>', ventas: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>' };
+const ruedaMini = () => `<svg viewBox="0 0 100 100" aria-hidden="true">${T.ruleta.map((x, i) => { const N = T.ruleta.length, a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI; return `<path d="M50 50 L${50 + 48 * Math.sin(a)} ${50 - 48 * Math.cos(a)} A48 48 0 0 1 ${50 + 48 * Math.sin(b)} ${50 - 48 * Math.cos(b)} Z" fill="${x.c}" stroke="#141114" stroke-width="2"/>`; }).join('')}<circle cx="50" cy="50" r="14" fill="#E45E3C" stroke="#141114" stroke-width="3"/></svg>`;
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 const waCli = (cel, txt) => 'https://wa.me/57' + String(cel).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(txt);
@@ -141,7 +146,25 @@ function render(anim) {
   $('app').innerHTML = `<header><div class="w"><span class="logo">${T.caja()}</span><span><b>${esc(T.nombre)}</b><small>Pedidos y ventas</small></span><span class="vivo"><i></i>EN VIVO</span></div></header>
    <main class="w" id="vista">${VISTAS[tab](s)}</main>
    <nav><div class="w" role="tablist">${['pedidos', 'productos', 'ruleta', 'clientes', 'ventas'].map(t => `<button role="tab" data-tab="${t}" aria-selected="${t === tab}">${svg(IC[t])}${t[0].toUpperCase() + t.slice(1)}${t === 'pedidos' && nuevos ? `<span class="dot">${nuevos}</span>` : ''}</button>`).join('')}</div></nav>`;
-  if (anim) { const v = $('vista'); v.classList.add('swap'); }
+  despues(anim);
+}
+const ORDEN = ['pedidos', 'productos', 'ruleta', 'clientes', 'ventas']; let dirTab = 1;
+function despues(anim) {
+  const v = $('vista'); if (!v || !v.animate) return;
+  if (anim) {
+    v.animate([{ transform: `translateX(${dirTab * 34}%) scale(.96)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+    v.querySelectorAll('.ped,.prod,.cli,.card,.kpis>div').forEach((c, i) => c.animate([{ transform: 'translateY(28px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 60 + i * 45, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }));
+    v.querySelectorAll('.kpis b').forEach(contar);
+    const sel = document.querySelector('nav [aria-selected=true] svg'); if (sel) sel.animate([{ transform: 'scale(.6) rotate(-20deg)' }, { transform: 'scale(1.25) rotate(8deg)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+  }
+}
+/* los números de arriba cuentan desde cero */
+function contar(b) {
+  const txt = b.textContent, m = txt.match(/[\d.]+/); if (!m) return;
+  const fin = parseInt(m[0].replace(/\./g, ''), 10); if (!fin) return;
+  const ant = txt.slice(0, m.index), des = txt.slice(m.index + m[0].length), t0 = performance.now(), D = 900;
+  const paso = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = ant + Math.round(fin * e).toLocaleString('es-CO') + des; if (k < 1) requestAnimationFrame(paso); else b.textContent = txt; };
+  requestAnimationFrame(paso);
 }
 
 const VISTAS = {
@@ -174,7 +197,7 @@ const VISTAS = {
     const L = [...(s.premios || [])].sort((a, b) => b.ts - a.ts), usados = L.filter(r => r.usado).length;
     const vence = r => r.ts + T.diasPremio * 864e5, vivo = r => !r.usado && Date.now() < vence(r);
     return `<div class="kpis"><div><b>${L.length}</b><small>Giraron</small></div><div><b>${usados}</b><small>Compraron con el premio</small></div><div><b>${L.length ? Math.round(usados / L.length * 100) : 0} %</b><small>De los que giraron, compró</small></div></div>
-     <h2 class="sec">Ganadores de la ruleta</h2><p style="color:var(--soft);margin:-4px 0 12px">Cada persona deja nombre y WhatsApp con autorización para recibir promociones. Escríbeles a los que no han usado su premio.</p>
+     <div class="ruleta-h">${ruedaMini()}<h2 class="sec" style="margin:0">Ganadores de la ruleta</h2></div><p style="color:var(--soft);margin:-4px 0 12px">Cada persona deja nombre y WhatsApp con autorización para recibir promociones. Escríbeles a los que no han usado su premio.</p>
      ${L.map(r => `<div class="cli"><span class="ava" style="background:${vivo(r) ? '#ffb23d' : r.usado ? '#3ad1a0' : '#5b5157'}">${r.pct}%</span><span><b>${esc(r.nombre)}</b><br><small style="color:var(--soft)">${esc(r.id)} · ${T.fecha(r.ts)} · ${r.usado ? 'Usado en ' + esc(r.usado) : vivo(r) ? 'Vence el ' + T.fecha(vence(r)) : 'Venció'}</small></span>${r.usado ? '' : `<a class="btn s" href="${waCli(r.cel, `Hola ${r.nombre.split(' ')[0]}, te escribimos de ${T.nombre}. Tu premio de ${r.pct} % (${r.id}) ${vivo(r) ? 'vence el ' + T.fecha(vence(r)) : 'ya venció, pero te lo dejamos esta semana'}. ¿Te apartamos algo?`)}" target="_blank" rel="noopener" aria-label="Escribirle a ${esc(r.nombre)}">${WA}</a>`}</div>`).join('') || '<p class="vacio">Cuando alguien gire la ruleta en el catálogo, aparece aquí con su premio y te suena.</p>'}`;
   },
   ventas(s) {
@@ -190,10 +213,11 @@ const VISTAS = {
 };
 
 $('app').addEventListener('click', e => {
-  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(true); scrollTo(0, 0); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { if (t.dataset.tab === tab) return; dirTab = ORDEN.indexOf(t.dataset.tab) > ORDEN.indexOf(tab) ? 1 : -1; tab = t.dataset.tab; render(true); scrollTo(0, 0); return; }
   if (e.target.closest('#son')) { VISTAS.son = 1; window.JCSound && (JCSound.desbloquear(), JCSound.nuevo()); render(); return; }
   const sg = e.target.closest('[data-sig]');
-  if (sg) { A.save(s => { const p = s.pedidos.find(x => x.id === sg.dataset.sig); const k = EST.indexOf(p.estado); p.estado = EST[k + 1];
+  if (sg) { const card = sg.closest('.ped'); if (card && card.animate) { card.animate([{ boxShadow: '0 0 0 0 #3ad1a0' }, { boxShadow: '0 0 0 10px #3ad1a000' }], { duration: 700 }); sg.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 420 }); }
+    A.save(s => { const p = s.pedidos.find(x => x.id === sg.dataset.sig); const k = EST.indexOf(p.estado); p.estado = EST[k + 1];
       if (p.estado === 'alistando') p.items.forEach(([id, q]) => s.stock[id] = Math.max(0, (s.stock[id] ?? 0) - q)); });
     window.JCSound && JCSound.ok(); return; }
   const st = e.target.closest('[data-st]');
@@ -203,7 +227,7 @@ $('app').addEventListener('change', e => { const i = e.target.closest('[data-pre
 A.on(o => { const s = A.get(); if (o === 'otro' && vistos != null && s.pedidos.length > vistos) { const p = s.pedidos[s.pedidos.length - 1]; VISTAS.ult = p.id; toast(`🛎 Pedido nuevo de ${p.nombre.split(' ')[0]} · ${pesos(p.total)}`); window.JCSound && JCSound.nuevo(); }
   if (o === 'otro' && vistosR != null && (s.premios || []).length > vistosR) { const r = s.premios[s.premios.length - 1]; toast(`🎡 ${r.nombre.split(' ')[0]} ganó ${r.pct} % en la ruleta`); window.JCSound && JCSound.ok(); }
   vistosR = (s.premios || []).length; vistos = s.pedidos.length; if (!document.activeElement || !document.activeElement.matches('input')) render(); });
-render();
+render(true);
 }
 </script>
 <script src="jc-push.js"></script>
