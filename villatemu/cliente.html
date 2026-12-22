@@ -120,7 +120,7 @@ header .mis{margin-left:auto;min-height:44px;padding:0 14px;border-radius:14px;b
 .ruleta .aguja.tic{animation:tic .12s}@keyframes tic{50%{transform:rotate(-14deg)}}
 .ruleta .centro{position:absolute;inset:36%;border-radius:50%;background:linear-gradient(180deg,#EC6A47,#D9532F);display:grid;place-items:center;box-shadow:0 0 0 6px #141114,0 6px 0 6px #9c3a1f}
 .ruleta .centro svg{width:56%}
-.chk2{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--soft);text-align:left}.chk2 input{width:22px;height:22px;margin-top:1px;accent-color:#E45E3C;flex:none}
+.chk2{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--soft);text-align:left}.chk2{cursor:pointer;padding:6px 0}.chk2 input{width:26px;height:26px;margin-top:1px;accent-color:#E45E3C;flex:none}
 .premio{margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#E45E3C,#ff8a4c);color:#fff;text-align:center}
 .premio b{display:block;font:800 44px 'Bricolage Grotesque'}.premio code{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:#0003;font:800 18px Manrope;letter-spacing:.12em}
 .confeti{position:fixed;z-index:80;top:-12px;width:10px;height:16px;pointer-events:none;animation:cae linear forwards}
@@ -169,6 +169,7 @@ const precio = p => (A.get().precios || {})[p.id] || p.p;
 const stock = id => (A.get().stock || {})[id] ?? 0;
 const vigente = () => premio && !premio.usado && Date.now() - premio.ts < T.diasPremio * 864e5;
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
+const cel10 = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('57')) d = d.slice(2); return d; };
 const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cod = p => p + '-' + Array.from({ length: 4 }, () => AB[Math.floor(Math.random() * AB.length)]).join('');
 
 /* marca, titular, cinta y JC Motion */
@@ -266,7 +267,7 @@ function hoja() {
    <p class="nota">Pedido ${codigo}. Se abre WhatsApp con todo listo: solo dale enviar.</p>`;
   $('hoja').classList.add('on'); armarWa();
 }
-const datos = () => { const v = id => ($(id) ? $(id).value.trim() : ''); return { n: v('f-n'), c: v('f-c').replace(/\D/g, ''), d: v('f-d') }; };
+const datos = () => { const v = id => ($(id) ? $(id).value.trim() : ''); return { n: v('f-n'), c: cel10(v('f-c')), d: v('f-d') }; };
 function armarWa() {
   const c = cuentas(), y = datos();
   const txt = `Hola ${T.nombre} 👋\n*Pedido* · ${codigo}\n\n` + c.items.map(([id, q]) => { const p = prod(id); return `• ${q} × ${p.n} · ${pesos(precio(p) * q)}`; }).join('\n')
@@ -322,7 +323,7 @@ function abrirRuleta() {
       <div id="r-form"><label class="lbl" for="r-n">Tu nombre</label><input class="campo" id="r-n" autocomplete="name" value="${esc(yo.n || '')}" placeholder="Ej: Andrea">
       <label class="lbl" for="r-c">Tu WhatsApp</label><input class="campo" id="r-c" type="tel" inputmode="numeric" autocomplete="tel" value="${esc(yo.c || '')}" placeholder="Ej: 300 123 4567">
       <label class="chk2"><input type="checkbox" id="r-ok"><span>Autorizo a Villa Temu a guardar mi nombre y WhatsApp para enviarme mi premio y promociones (Ley 1581 de 2012). Puedo pedir que me borren cuando quiera.</span></label>
-      <p class="err" id="r-err" hidden>Escribe tu nombre, un WhatsApp de 10 dígitos y marca la autorización.</p>
+      <p class="err" id="r-err" hidden></p>
       <button class="btn p" id="r-girar">Girar la ruleta</button></div>`;
     $('rueda').style.transform = `rotate(${angR}deg)`;
   }
@@ -330,13 +331,18 @@ function abrirRuleta() {
 }
 function girar() {
   if (girando) return;
-  const n = $('r-n').value.trim(), cel = $('r-c').value.replace(/\D/g, '');
-  if (!n || cel.length !== 10 || !$('r-ok').checked) { $('r-err').hidden = false; snd('error'); return; }
+  const n = $('r-n').value.trim(), cel = cel10($('r-c').value);
+  const falta = !n ? 'Escribe tu nombre para girar.' : cel.length !== 10 ? 'Revisa tu WhatsApp: deben ser 10 números, como 300 123 4567.' : !$('r-ok').checked ? 'Marca la casilla de autorización para girar.' : '';
+  if (falta) { const er = $('r-err'); er.textContent = falta; er.hidden = false; er.scrollIntoView({ block: 'center', behavior: 'smooth' }); snd('error'); $('r-girar').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
+  $('r-c').value = cel;
   girando = true; $('r-girar').disabled = true; $('r-girar').textContent = 'Girando…'; snd('desbloquear');
   const N = T.ruleta.length, tot = T.ruleta.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, k = 0;
   for (; k < N; k++) { r -= T.ruleta[k].w; if (r <= 0) break; } k = Math.min(k, N - 1);
   const seg = 360 / N, dentro = (Math.random() * .6 + .2) * seg, destino = 360 * 6 + (360 - (k * seg + dentro));
-  angR = angR - (angR % 360) + destino; const rueda = $('rueda'); rueda.style.transform = `rotate(${angR}deg)`;
+  const desde = angR; angR = angR - (angR % 360) + destino; const rueda = $('rueda');
+  rueda.style.transition = 'none';
+  if (rueda.animate) { const an = rueda.animate([{ transform: `rotate(${desde}deg)` }, { transform: `rotate(${angR}deg)` }], { duration: 4600, easing: 'cubic-bezier(.12,.82,.12,1)', fill: 'forwards' }); an.onfinish = () => { rueda.style.transform = `rotate(${angR}deg)`; }; }
+  else rueda.style.transform = `rotate(${angR}deg)`;
   /* tic de la aguja cada vez que pasa una casilla: se frena con la rueda */
   const t0 = performance.now(), D = 4600, ease = x => 1 - Math.pow(1 - x, 3.2); let ultimo = 0;
   const tic = t => { const p = Math.min(1, (t - t0) / D), casillas = Math.floor(ease(p) * destino / seg); if (casillas > ultimo) { ultimo = casillas; snd('tic'); const a = $('aguja'); if (a) { a.classList.remove('tic'); void a.offsetWidth; a.classList.add('tic'); } } if (p < 1) requestAnimationFrame(tic); };
@@ -360,5 +366,6 @@ A.on(() => todo());
 pintarCats(); todo();
 }
 </script>
+<script src="jc-volver.js"></script>
 </body>
 </html>
