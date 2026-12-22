@@ -1,0 +1,82 @@
+/* JC Motion · portada animada de Brasa Mayor
+   Un color y una palabra gigante por plato, transición de pintura que chorrea,
+   tabla giratoria en 3D con los platos y los ingredientes flotando. Todo con código. */
+.hero.pm{padding:0;background:none;isolation:isolate;overflow:clip}
+.pm-stage{--c:#e2621b;--c2:#9e3a0d;--ink:#fff6ea;position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;background:var(--c);transition:background-color .35s}
+.pm-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(70% 45% at 50% 46%,rgba(255,255,255,.26),transparent 70%),
+  radial-gradient(120% 70% at 50% 115%,rgba(0,0,0,.42),transparent 65%),
+  radial-gradient(140% 100% at 50% 40%,transparent 55%,rgba(0,0,0,.38))}
+.pm-bg::before{content:"";position:absolute;left:50%;top:46%;width:min(150vw,1100px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 44px,rgba(255,255,255,.07) 45px 46px);-webkit-mask:radial-gradient(circle,#000 25%,transparent 66%);mask:radial-gradient(circle,#000 25%,transparent 66%);animation:pmPulso 7s ease-in-out infinite}
+.pm-bg::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes pmPulso{50%{scale:1.07}}
+.pm-words{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pm-word{position:absolute;left:0;right:0;will-change:transform;transform:translateZ(0);top:var(--wt,13%);text-align:center;white-space:nowrap;font:400 var(--fs,120px)/.86 Anton,"Alfa Slab One",Impact,sans-serif;letter-spacing:.005em;color:var(--ink);perspective:700px;z-index:3;user-select:none;-webkit-user-select:none}
+.pm-word.under{z-index:1}
+.pm-word span{display:inline-block;transform-origin:50% 100%;opacity:0;
+  text-shadow:.012em .012em 0 var(--d),.024em .024em 0 var(--d),.036em .036em 0 var(--d),.048em .048em 0 var(--d),.06em .06em 0 var(--d2),.072em .072em 0 var(--d2),.084em .084em 0 var(--d2),.1em .13em .16em rgba(0,0,0,.35);
+  animation:pmCae .95s cubic-bezier(.2,1.45,.3,1) forwards;animation-delay:calc(var(--i)*55ms)}
+.pm-word span.sp{width:.25em}
+@keyframes pmCae{0%{opacity:0;transform:translateY(-75%) rotateX(85deg) scale(.9)}35%{opacity:1}100%{opacity:1;transform:none}}
+.pm-drip{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.pm-3d{position:absolute;inset:0;z-index:4;width:100%;height:100%;display:block;touch-action:pan-y}
+.pm-stage .smoke,.pm-stage .ember{z-index:5}
+.pm-shade{position:absolute;left:0;right:0;bottom:0;height:46%;z-index:5;pointer-events:none;background:linear-gradient(to top,var(--c2) 0,color-mix(in srgb,var(--c2) 70%,transparent) 38%,transparent);transition:background .35s}
+/* barra de arriba */
+.pm-top{position:absolute;z-index:8;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.hero.pm h1#h1{font-size:19px;line-height:1;color:var(--c2);background:var(--ink);padding:10px 14px;border-radius:999px;text-shadow:none;white-space:nowrap;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);transition:color .35s}
+.hero.pm h1#h1 br{display:none}
+.hero.pm h1#h1 span:nth-of-type(6){margin-left:.32em}
+.pm-open{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.28);color:var(--ink);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pm-open i{width:8px;height:8px;border-radius:50%;background:#8dff6a;box-shadow:0 0 8px #8dff6a;animation:pulse 1.2s infinite}
+/* texto del plato */
+.pm-info{position:absolute;z-index:8;left:0;right:0;bottom:0;padding:0 18px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;color:var(--ink)}
+body:has(#dock:not(:empty)) .pm-info{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body:has(.bar.on) .pm-info{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.pm-meta{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.pm-meta b{font-family:"Alfa Slab One";font-weight:400;font-size:16px;letter-spacing:0}
+.pm-txt{transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.2,1)}
+.pm-txt.fuera{opacity:0;transform:translateY(14px)}
+.pm-info h2{font-size:clamp(28px,8vw,44px);margin:4px 0 4px;color:var(--ink);text-shadow:0 3px 0 var(--c2),0 10px 24px rgba(0,0,0,.35)}
+.pm-info p{margin:0 0 12px;line-height:1.35;font-size:16px;font-weight:600;max-width:32ch;opacity:.95}
+.pm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pm-price{font-family:"Alfa Slab One";font-size:22px;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.25);white-space:nowrap}
+.pm-cta{display:inline-flex;align-items:center;gap:8px;min-height:52px!important;padding:0 20px;border-radius:999px!important;background:var(--ink);color:var(--c2);font-weight:900;font-size:16px;box-shadow:0 5px 0 rgba(0,0,0,.35),0 16px 26px -10px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s,color .35s}
+.pm-cta:active{transform:translateY(4px)!important;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.pm-cta b{font-family:"Alfa Slab One";font-weight:400;font-size:18px;margin-left:4px}
+.pm-cta.ok{background:#1f7a40;color:#fff}
+.pm-sec{display:inline-flex;align-items:center;min-height:52px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);font-weight:800;text-decoration:none;white-space:nowrap}
+.pm-dots{display:flex;gap:6px;margin-top:16px}
+.pm-dots button{flex:1;min-height:30px!important;padding:0;background:none;border-radius:6px!important;position:relative}
+.pm-dots button::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:rgba(255,255,255,.3)}
+.pm-dots button i{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--ink);width:0}
+.pm-dots button.done i{width:100%}
+.pm-dots button.on i{animation:pmBarra var(--dur,4.6s) linear forwards}
+.pm-dots.pausa button.on i{animation-play-state:paused}
+@keyframes pmBarra{to{width:100%}}
+.pm-swipe{position:absolute;z-index:8;right:16px;top:calc(var(--wt,13%) + var(--fs,120px) * .95);font-size:12px;font-weight:800;color:var(--ink);opacity:.85;display:flex;align-items:center;gap:6px;animation:fadeIn .6s 2s both}
+@media(min-width:900px){
+  .pm-info{left:5vw;right:auto;bottom:9vh;max-width:460px;margin:0}
+  .pm-shade{height:60%}
+}
+/* sección: cinco platos, un solo fuego */
+.mundos{position:relative;overflow:hidden;background:#f6ecdc;color:#1a0d06;padding:46px 0 0;text-align:center}
+.mundos .mk{margin:0 0 8px;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#a8400f}
+.mz{font:400 clamp(56px,17vw,140px)/.88 Anton,"Alfa Slab One",Impact,sans-serif;margin:0;transform:rotate(-4deg) skewX(-4deg);perspective:700px}
+.mz span{display:block;color:#ff5a1a;text-shadow:.012em .012em 0 #c23a08,.024em .024em 0 #c23a08,.036em .036em 0 #a32e05,.048em .048em 0 #a32e05,.06em .06em 0 #7d2203,.08em .11em .14em rgba(0,0,0,.25)}
+.mz span:nth-child(2){color:#1a0d06;text-shadow:.012em .012em 0 #ff8a3d,.024em .024em 0 #ff8a3d,.036em .036em 0 #ff6a1a,.048em .048em 0 #ff6a1a,.06em .06em 0 #c23a08,.08em .11em .14em rgba(0,0,0,.2)}
+.mz span b{display:inline-block;font-weight:400;opacity:0;transform:translateY(60%) rotateX(80deg);transition:opacity .5s,transform .8s cubic-bezier(.2,1.4,.3,1);transition-delay:calc(var(--i)*35ms)}
+.mz.si span b{opacity:1;transform:none}
+.mundos .ms{max-width:30ch;margin:18px auto 22px;padding:0 18px;font-size:17px;font-weight:600;color:#4a3426}
+.mchips{display:flex;gap:10px;overflow-x:auto;padding:4px 18px 34px;scroll-snap-type:x mandatory;scrollbar-width:none;justify-content:flex-start}
+.mchips::-webkit-scrollbar{display:none}
+@media(min-width:700px){.mchips{justify-content:center}}
+.mchips button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;padding:14px 16px!important;border-radius:20px!important;background:var(--k);color:#fff;text-align:left;box-shadow:0 6px 0 var(--k2),0 18px 26px -14px var(--k2);font-weight:800;line-height:1.15}
+.mchips button small{font-weight:600;opacity:.9;font-size:13px}
+.mchips button em{font-style:normal;font-family:"Alfa Slab One";font-weight:400;font-size:18px;margin-top:6px}
+.mundos .cinta2{background:#1a0d06;color:#f6ecdc;font:400 26px/1 Anton,"Alfa Slab One",sans-serif;white-space:nowrap;overflow:hidden;padding:12px 0;transform:rotate(-2deg) scale(1.05);margin-bottom:-6px}
+.mundos .cinta2 div{display:inline-block;animation:marq 22s linear infinite}
+.mundos .cinta2 i{font-style:normal;color:#ff6a1a;margin:0 14px}
+.prod.pm-luz{animation:pmLuz 1.6s ease-out}
+@keyframes pmLuz{0%,30%{box-shadow:0 0 0 3px var(--gold),0 0 30px #ff6a1a}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.pm-word span{opacity:1}.mz span b{opacity:1;transform:none}}

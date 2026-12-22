@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="sonido.js"></script>
+<script>window.BM_REAL=true; /* app vendida: arranca vacía, sin datos de ejemplo */</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brasa Mayor App</title>
@@ -168,11 +170,13 @@ nav.tabs .dot{position:absolute;top:2px;left:calc(50% + 6px)}
 .tb small.rsv{margin-top:4px;padding:2px 7px;border-radius:999px;background:#4c8dff26;color:#8fb5ff;font-size:11px;font-weight:800}
 .tb small.since{color:var(--mute);font-weight:500;font-size:11px}
 .mesa.dm{background:linear-gradient(145deg,#6fae4f,#2f5a1c)}
+#view.swap{animation:vIn .42s cubic-bezier(.2,1.2,.4,1)}@keyframes vIn{0%{opacity:0;transform:translateY(14px) scale(.985)}100%{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#view.swap{animation:none}}
 </style>
 <script src="store.js"></script>
 <script src="clientes.js"></script>
 <script src="horas.js"></script>
 <script src="carta.js"></script>
+<script src="inventario.js"></script>
 <script src="agentes.js"></script>
 </head>
 <body>
@@ -187,7 +191,7 @@ nav.tabs .dot{position:absolute;top:2px;left:calc(50% + 6px)}
   <button class="sound" id="soundCard"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>Toca aquí para activar el sonido de los pedidos nuevos.</span></button>
   <button class="sound push hide" id="pushCard"></button>
   <div id="view"></div>
-  <p style="color:var(--mute);font-size:13px;text-align:center;margin:24px 0 0">Demo de JC Motion con datos de ejemplo · <a href="index.html" style="color:var(--acc2)">Inicio de la demo</a></p>
+  <p style="color:var(--mute);font-size:13px;text-align:center;margin:24px 0 0"><a href="https://wa.me/573134415153" target="_blank" rel="noopener" style="color:var(--mute)">Hecha por JC Motion</a></p>
 </main>
 
 <nav class="tabs" aria-label="Secciones"><div id="tabs" role="tablist"></div></nav>
@@ -249,7 +253,7 @@ function watch(initial){
 /* ---------- vistas ---------- */
 const TABS=[['hoy','Hoy'],['pedidos','Pedidos'],['mesas','Mesas'],['domis','Domicilios'],['llamados','Llamados'],['clientes','Clientes'],['agotados','Inventario']];
 function renderTabs(){const p=pend();$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${I[k]}${n}${p[k]?`<span class="dot">${p[k]}</span>`:''}</button>`).join('')}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0);const v=$('view');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap')};
 function kpis(){const v=D.orders.reduce((s,o)=>s+o.total,0)+D.domis.reduce((s,o)=>s+o.total,0),n=D.orders.length+D.domis.length,act=D.orders.filter(openO).length+D.domis.filter(o=>o.st!=='entregado').length;
  return `<div class="kpis"><div class="kpi"><b>${cop(v)}</b><small>Ventas de hoy</small></div><div class="kpi"><b>${n}</b><small>Pedidos</small></div><div class="kpi"><b>${act}</b><small>Por atender</small></div></div>`}
 const STB={nuevo:'Nuevo',prep:'En la parrilla',listo:'Va para la mesa',entregado:'Entregado'};
@@ -338,7 +342,7 @@ function cerrar(m){load();const x=mesaInfo(m);if(x.due>0){toast(`La mesa ${m} to
 function sheet(h,k){agOpen=k||'';$('sheetIn').innerHTML=h;$('sheet').classList.remove('hide')}
 /* asistentes */
 function openAg(k){load();const st=$('sheet').classList.contains('hide')?0:$('sheetIn').scrollTop;sheet(AG.sheet(k,D),k);if(k==='reservas')BrasaStore.set(KEY,D);renderTabs();$('sheetIn').scrollTop=st||0}
-function agAct(el){load();const sc=$('sheetIn').scrollTop;const r=AG.act(D,el);if(!r)return;if(r.sheet){sheet(r.sheet);return}if(!r.nosave)save();if(r.msg)toast(esc(r.msg));if(r.close){$('sheet').classList.add('hide');agOpen='';render();return}if(r.nosave)return;if(agOpen&&!$('sheet').classList.contains('hide')){$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc}}
+function agAct(el){load();const sc=$('sheetIn').scrollTop;const r=AG.act(D,el);if(!r)return;if(r.sheet){const sc2=$('sheetIn').scrollTop;if(r.save)BrasaStore.set(KEY,D);sheet(r.sheet);if(r.keep)$('sheetIn').scrollTop=sc2;else $('sheetIn').scrollTop=0;if(r.msg)toast(esc(r.msg));if(r.save)render();return}if(!r.nosave)save();if(r.msg)toast(esc(r.msg));if(r.close){$('sheet').classList.add('hide');agOpen='';render();return}if(r.nosave)return;if(agOpen&&!$('sheet').classList.contains('hide')){$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc}}
 $('sheet').onclick=e=>{if(e.target.id==='sheet'){$('sheet').classList.add('hide');agOpen=''}};
 $('bMenu').onclick=()=>sheet(`<h2>Brasa Mayor App<button class="x" data-close aria-label="Cerrar">×</button></h2>
  <p style="color:var(--mute);margin:0 0 6px">Para instalarla en otro celular, sin tiendas de apps:</p>
@@ -351,7 +355,7 @@ $('sheetIn').addEventListener('click',e=>{const aga=e.target.closest('[data-aga]
  const cl=e.target.closest('[data-close-mesa]');if(cl){cerrar(+cl.dataset.closeMesa);$('sheet').classList.add('hide');return}
  if(e.target.closest('[data-close]')){$('sheet').classList.add('hide');return}
  if(e.target.closest('#pushTest')){pushTest();return}
- if(e.target.closest('#reset')){D=blank();BrasaStore.set(KEY,D);seedAll();$('sheet').classList.add('hide');render();toast('Listo, demo en ceros')}});
+ if(e.target.closest('#reset')){D=blank();BrasaStore.set(KEY,D);seedAll();$('sheet').classList.add('hide');render();toast('Listo, todo en ceros')}});
 /* ---------- en vivo ---------- */
 BrasaStore.on(KEY,()=>{load();watch();render();if(agOpen&&!$('sheet').classList.contains('hide')){const sc=$('sheetIn').scrollTop;$('sheetIn').innerHTML=AG.sheet(agOpen,D);$('sheetIn').scrollTop=sc;return}const sh=$('sheetIn').querySelector('h2');if(!$('sheet').classList.contains('hide')&&sh&&/^Mesa \d+/.test(sh.textContent)){mesaSheet(+sh.textContent.match(/\d+/)[0])}});
 const clock=()=>{$('clock').textContent=new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})};
@@ -359,7 +363,7 @@ setInterval(()=>{clock();if(!document.hidden&&$('sheet').classList.contains('hid
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.add('hide')});
 load();
 /* clientes de ejemplo para que la demo no salga vacía */
-const seedAll=()=>{if(AG.seed(D))BrasaStore.set(KEY,D);if(!D.ag||!D.ag.bod){AG.stock(D);BrasaStore.set(KEY,D)}if(JC.seed(D,[['Marcela','3014567890',7,7,0,312000,2],['Jhon','3127654321',10,10,1,468000,6],['Diana','3158889900',3,3,0,121000,10,'domicilio']]))BrasaStore.set(KEY,D)};watch(true);clock();render();
+const seedAll=()=>{if(!window.BM_REAL&&AG.seed(D))BrasaStore.set(KEY,D);if(!D.ag||!D.ag.bod||D.ag.bod.v!==3){AG.stock(D);BrasaStore.set(KEY,D)}if(!window.BM_REAL&&JC.seed(D,[['Marcela','3014567890',7,7,0,312000,2],['Jhon','3127654321',10,10,1,468000,6],['Diana','3158889900',3,3,0,121000,10,'domicilio']]))BrasaStore.set(KEY,D)};watch(true);clock();render();
 BrasaStore.ready(()=>{load();watch(true);seedAll();render()});
 /* ---------- conexión en vivo ---------- */
 BrasaStore.onStatus(s=>{const l=document.querySelector('.live');if(!l)return;l.classList.toggle('off',s==='off');l.lastChild.textContent=s==='off'?'SIN CONEXIÓN':'EN VIVO'});

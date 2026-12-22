@@ -28,7 +28,16 @@
    {11:.45,12:.98,13:1,14:1,15:.75,16:.5,17:.4,18:.45,19:.35,20:.2}]}
  };
  const pat=()=>P[C.patron]||P.bar;
- const val=(d,h)=>{const r=pat().d[d];return r&&h in r?r[h]:null};
+ /* app vendida (window.BM_REAL): nada de ejemplo, el promedio sale de las mesas reales de las últimas 8 semanas */
+ const REAL=()=>!!window.BM_REAL;let RP=null;
+ function realPat(S){const now=Date.now(),lim=now-56*864e5,m={},days={};
+  (S.ocup||[]).forEach(x=>{if(x.b<lim)return;const d0=dayStart(x.a);for(let h=6;h<30;h++){const s=d0+h*3600e3,e=s+3600e3;if(x.a<e&&x.b>s){const k=d0+'|'+h;(m[k]=m[k]||new Set()).add(x.m)}}days[d0]=1});
+  const out=[0,1,2,3,4,5,6].map(()=>null),cnt=[0,0,0,0,0,0,0];
+  Object.keys(days).forEach(d0=>cnt[(new Date(+d0).getDay()+6)%7]++);
+  Object.entries(m).forEach(([k,set])=>{const [d0,h]=k.split('|').map(Number),wd=(new Date(d0).getDay()+6)%7;out[wd]=out[wd]||{};out[wd][h]=(out[wd][h]||0)+set.size});
+  out.forEach((r,wd)=>{if(r)Object.keys(r).forEach(h=>r[h]=Math.min(1,r[h]/cnt[wd]/C.mesas))});
+  return {n:Object.keys(days).length,d:out}}
+ const val=(d,h)=>{const r=REAL()?(RP&&RP.d[d]):pat().d[d];return r&&h in r?r[h]:null};
  const hrs=()=>{const p=pat(),a=[];for(let h=p.h0;h<p.h1;h++)a.push(h);return a};
  /* ---------- horas en texto ---------- */
  const h12=h=>{h=((h%24)+24)%24;return h===0?12:h>12?h-12:h};
@@ -63,6 +72,9 @@
  /* ---------- vista ---------- */
  J.view=(S,orders)=>{
   const open=J.open(orders),now=Date.now(),occ=Object.keys(open).length,{d:td,h:th}=slot(now),Y=C.mesas;
+  if(REAL())RP=realPat(S);
+  if(REAL()&&!RP.n){const R=46,Cc=2*Math.PI*R,pct=Math.min(1,occ/Y);
+   return `<div class="hp"><div class="hp-now"><div class="hp-ring"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pct*Cc).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 55 55)"/></svg><b style="position:absolute;inset:0;display:grid;place-items:center;font-size:28px">${occ}</b></div><div class="hp-nt"><small>AHORA MISMO</small><h3>${occ} de ${Y} mesas ocupadas</h3><p>Tus horas pico se arman solas: cada mesa que cierras queda guardada con su hora de llegada y de salida.</p></div></div><div class="note hp-note"><b>Todavía no hay días guardados.</b> Cuando cierres las primeras mesas, aquí vas a ver a qué hora se te llena el negocio, qué días están flojos para lanzar una promo y cuándo poner un mesero más.</div></div>`}
   const wp=semanaPico(),wv=semanaVacio();
   if(sel.d==null)sel.d=wp?wp.d:td;
   const d=sel.d,hs=hrs(),pk=pico(d),real=hoy(S,open),esHoy=d===td;
@@ -74,14 +86,14 @@
   /* resumen de la semana */
   h+=`<div class="hp-kp"><div><small>Se te llena</small><b>${wp?DC[wp.d]+' '+rango(wp.a,wp.b).replace(/^de /,''):'—'}</b><i>${wp?mesasDe(wp.mx)+' de '+Y+' mesas':''}</i></div><div><small>Más mesas libres</small><b>${wv?rango(wv.a,wv.b).replace(/^de /,''):'—'}</b><i>${wv?lista(wv.days).replace(/^el /,'').replace(/^de /,''):''}</i></div></div>`;
   /* días */
-  h+=`<h2 class="sec">Mesas por hora<small class="hp-ej">Ejemplo · 8 semanas</small></h2><div class="hp-days" role="group" aria-label="Día">${DC.map((n,i)=>`<button data-hpd="${i}" aria-pressed="${i===d}"${pat().d[i]?'':' class="off"'}>${n}${i===td?'<i>Hoy</i>':''}</button>`).join('')}</div>`;
+  h+=`<h2 class="sec">Mesas por hora<small class="hp-ej">${REAL()?'Promedio real · '+RP.n+(RP.n===1?' día':' días'):'Ejemplo · 8 semanas'}</small></h2><div class="hp-days" role="group" aria-label="Día">${DC.map((n,i)=>`<button data-hpd="${i}" aria-pressed="${i===d}"${(REAL()?RP.d[i]:pat().d[i])?'':' class="off"'}>${n}${i===td?'<i>Hoy</i>':''}</button>`).join('')}</div>`;
   /* barras del día */
-  if(!pat().d[d])h+=`<div class="hp-closed">El ${DIAS[d].toLowerCase()} el negocio está cerrado.</div>`;
+  if(!(REAL()?RP.d[d]:pat().d[d]))h+=`<div class="hp-closed">${REAL()?`Todavía no hay ${DIAS[d].toLowerCase()}s guardados.`:`El ${DIAS[d].toLowerCase()} el negocio está cerrado.`}</div>`;
   else{const open_=hs.filter(x=>val(d,x)!=null),i0=hs.indexOf(open_[0]),n=hs.length;
    const full=pk&&pk.mx>=.95,box=pk&&pk.mx>=.8?`<div class="hp-box${full?' full':''}" style="left:${(hs.indexOf(pk.a)/n*100).toFixed(2)}%;width:${((pk.b-pk.a)/n*100).toFixed(2)}%"><span>${full?'LLENO':'PICO'} ${RANGO(pk.a,pk.b)}</span></div>`:'';
    h+=`<div class="hp-chart"><div class="hp-grid"><i></i><i></i><i></i><i></i></div><div class="hp-bars">${hs.map(x=>{const v=val(d,x),m=v==null?0:mesasDe(v),inPk=pk&&x>=pk.a&&x<pk.b&&pk.mx>=.8,rv=esHoy&&real.r[x]!=null?real.r[x]:null,sl=cell.d===d&&cell.h===x;
      return `<button class="hp-col${v==null?' cl':''}${inPk?' pk':''}${sl?' sel':''}" data-hpc="${d}-${x}" aria-label="${DIAS[d]} ${h12(x)} ${suf(x)}: ${v==null?'cerrado':m+' de '+Y+' mesas'}"><span class="hp-bar" style="height:${v==null?0:Math.max(4,v*100)}%">${v!=null?`<em>${m}</em>`:''}</span>${rv!=null?`<span class="hp-real" style="bottom:calc(26px + (100% - 26px) * ${Math.min(1,rv/Y).toFixed(3)})" title="Hoy: ${rv}"><b>${rv}</b></span>`:''}<small>${short(x)}</small></button>`}).join('')}${box}</div></div>`;
-   if(esHoy&&real.n)h+=`<p class="hp-leg"><span class="hp-sw a"></span>Promedio de ejemplo <span class="hp-sw b"></span>Hoy, real en esta demo</p>`;
+   if(esHoy&&real.n)h+=`<p class="hp-leg"><span class="hp-sw a"></span>${REAL()?'Promedio':'Promedio de ejemplo'} <span class="hp-sw b"></span>${REAL()?'Hoy':'Hoy, real en esta demo'}</p>`;
    if(cell.d===d&&cell.h!=null){const v=val(d,cell.h);h+=`<div class="hp-tip"><b>${DIAS[d]} ${h12(cell.h)} ${suf(cell.h)}</b> · ${v==null?'cerrado':`${mesasDe(v)} de ${Y} mesas ocupadas, ${Y-mesasDe(v)} libres`}${esHoy&&real.r[cell.h]!=null?` · hoy hubo ${real.r[cell.h]}`:''}</div>`}
    /* decisión del día */
    const dl=DIAS[d].toLowerCase();

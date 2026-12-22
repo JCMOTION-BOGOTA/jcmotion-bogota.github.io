@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>window.BM_REAL=true;</script>
+<script src="sonido.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brasa Mayor · Parrilla y cocina</title>
-<meta name="description" content="Demo de JC Motion: carta digital de un asadero. Cada mesa pide desde su QR o chip NFC, paga ya o al final, y el pedido le suena al dueño en su app.">
+<meta name="description" content="Brasa Mayor: carta digital del asadero. Cada mesa pide desde su QR o chip NFC, paga ya o al final, y el pedido le suena al dueño en su app.">
 <meta name="claude:search" content="Carta digital de un asadero de barrio con llamas, humo y brasas: el cliente pide desde la mesa o a domicilio, arma su plato, juega un minijuego y sigue el estado de su pedido en vivo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cálido, familiar y antojador, como el olor a parrilla en la calle
    IDEA: el fogón de leña de un asadero de barrio, con humo y brasas vivas
@@ -29,8 +31,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .hide{display:none!important}
 .hand{font-family:Caveat,cursive}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:12px 0 8px;background:#25D366;color:#062b14;text-decoration:none;font-weight:800;box-shadow:0 6px 0 #138a41,0 14px 30px #25d36655;animation:waPop .7s cubic-bezier(.2,1.6,.4,1) .35s both}@keyframes waPop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.btn.wa{animation:none}}
+.bar.bump{animation:barBump .5s cubic-bezier(.2,1.8,.4,1)}@keyframes barBump{0%{transform:scale(1)}35%{transform:scale(1.06) translateY(-4px)}100%{transform:none}}@media(prefers-reduced-motion:reduce){.bar.bump{animation:none}}
 </style>
 <link rel="stylesheet" href="arma.css">
+<link rel="stylesheet" href="portada.css">
+<meta name="theme-color" content="#e2621b">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="store.js"></script>
 <script src="clientes.js"></script>
 <script src="carta.js"></script>
@@ -134,38 +141,35 @@ body:not(:has(.bar.on)) .stat{bottom:calc(86px + env(safe-area-inset-bottom))}
 .tape i{font-style:normal;margin:0 16px}
 @keyframes marq{to{transform:translateX(-50%)}}
 </style>
-<div class="demo"><b>Demo de JC Motion</b> · Marca inventada · <a href="index.html">Inicio de la demo</a> · <a href="app.html">App del dueño</a> · <button id="chgWa" style="background:none;color:#ffb347;min-height:28px;padding:0 4px;text-decoration:underline;font-weight:700">Modo prueba</button></div>
-<header class="hero" id="hero">
-  <div class="wrap">
-    <small class="k">Parrilla &amp; cocina · Bosa</small>
-    <h1 id="h1" aria-label="Brasa Mayor">BRASA MAYOR</h1>
-    <p>Cortes a la brasa de leña, platos típicos y almuerzo casero. Pide desde tu mesa o en tu casa.</p>
-  </div>
-  <div class="grill" aria-hidden="true">
-    <svg class="main" viewBox="0 0 560 300">
-      <g class="hfl" style="animation-delay:.1s"><path d="M120 300c-20-40 10-70 30-110 10 40 40 60 20 110z" fill="url(#gF)"/></g>
-      <g class="hfl" style="animation-delay:.35s"><path d="M210 300c-30-60 20-90 40-150 14 60 50 90 24 150z" fill="url(#gF)"/></g>
-      <g class="hfl" style="animation-delay:.2s"><path d="M310 300c-26-50 14-90 36-140 16 56 46 84 22 140z" fill="url(#gF)"/></g>
-      <g class="hfl" style="animation-delay:.5s"><path d="M400 300c-20-40 10-70 30-110 10 40 40 60 20 110z" fill="url(#gF)"/></g>
-      <rect x="60" y="170" width="440" height="12" rx="6" fill="#2b2420"/>
-      <g stroke="#4a3f38" stroke-width="7" stroke-linecap="round"><path d="M80 176h400"/><path d="M80 158h400" opacity=".0"/></g>
-      <g stroke="#5c4f46" stroke-width="5"><path d="M100 170v-0M120 168l0 6"/></g>
-      <g stroke="#6b5d52" stroke-width="5" stroke-linecap="round">
-        <path d="M90 168h380"/><path d="M90 150h380" opacity=".0"/>
-      </g>
-      <g class="sizzle">
-        <path d="M120 150c0-26 40-40 90-36s70 22 66 40-40 24-90 20-66-6-66-24z" fill="#7a2f17"/>
-        <path d="M132 146c6-16 40-24 80-22s54 14 52 26" stroke="#c96a3f" stroke-width="4" fill="none"/>
-        <path d="M150 128l30 34M180 122l30 38M210 120l28 38" stroke="#2a120a" stroke-width="5" opacity=".75"/>
-        <path d="M300 154c0-22 30-34 70-32s58 18 54 34-34 20-72 18-52-4-52-20z" fill="#8a3a1c"/>
-        <path d="M318 140l24 30M346 136l24 32M374 134l22 30" stroke="#2a120a" stroke-width="5" opacity=".75"/>
-        <rect x="430" y="140" width="70" height="20" rx="10" fill="#9c3b22"/><rect x="438" y="144" width="54" height="5" rx="2.5" fill="#c96a3f" opacity=".6"/>
-      </g>
-      <path d="M40 182h480v14H40z" fill="#1c1715"/><path d="M80 196l-20 100M480 196l20 100" stroke="#1c1715" stroke-width="10"/>
-    </svg>
+<header class="hero pm" id="hero">
+  <div class="pm-stage" id="pmStage">
+    <div class="pm-bg" aria-hidden="true"></div>
+    <canvas class="pm-drip" id="pmDrip" aria-hidden="true"></canvas>
+    <canvas class="pm-3d" id="pm3d" aria-label="Los platos de la casa en una tabla de madera que gira"></canvas>
+    <div class="pm-shade" aria-hidden="true"></div>
+    <div class="pm-top">
+      <h1 id="h1" aria-label="Brasa Mayor">BRASA MAYOR</h1>
+      <span class="pm-open"><i></i>Abierto · Bosa</span>
+    </div>
+    <div class="pm-info">
+      <div class="pm-txt" id="pmTxt" aria-live="polite">
+        <div class="pm-meta"><b id="pmNum">01</b> / 05 · <span id="pmCat">Cortes a la brasa</span></div>
+        <h2 id="pmName">Punta de anca</h2>
+        <p id="pmLine">Leña, sal gruesa y chimichurri de la casa.</p>
+      </div>
+      <div class="pm-row"><button class="pm-cta" id="pmAdd">Pedir este plato</button><a class="pm-sec" id="pmVer" href="#menu">Ver la carta</a></div>
+      <div class="pm-dots" id="pmDots"></div>
+    </div>
   </div>
   <div class="tape" aria-hidden="true"><div id="tape"></div></div>
 </header>
+<section class="mundos" aria-labelledby="mz">
+  <p class="mk">Lo más pedido de la casa</p>
+  <h2 class="mz" id="mz"><span>CINCO PLATOS.</span><span>UN SOLO FUEGO.</span></h2>
+  <p class="ms">Cortes a la leña, comida típica y limonada de vaso grande. Toca uno y te lo mostramos en la carta.</p>
+  <div class="mchips" id="mchips"></div>
+  <div class="cinta2" aria-hidden="true"><div>PUNTA DE ANCA<i>✦</i>BANDEJA PAISA<i>✦</i>AJIACO<i>✦</i>COSTILLAS<i>✦</i>LIMONADA DE COCO<i>✦</i>PUNTA DE ANCA<i>✦</i>BANDEJA PAISA<i>✦</i>AJIACO<i>✦</i>COSTILLAS<i>✦</i>LIMONADA DE COCO<i>✦</i></div></div>
+</section>
 
 <style>
 .mode{margin:28px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
@@ -347,25 +351,8 @@ body:not(:has(.bar.on)) .stat{bottom:calc(86px + env(safe-area-inset-bottom))}
 .qcard .q{display:grid;place-items:center;min-height:130px}
 .qcard .q img,.qcard .q canvas{width:130px!important;height:130px!important}
 </style>
-<section class="owner">
-  <div class="wrap">
-    <h2>¿TIENES UN RESTAURANTE?</h2>
-    <p>Esto es lo que tendrías con tu propia marca:</p>
-    <div class="list">
-      <div><b>Pedidos desde la mesa</b> que te suenan en el celular, en la app de tu restaurante, con la mesa, lo que pidieron y si pagan ya o al final.</div>
-      <div><b>Cuentas claras por mesa</b>: ves cuánto debe cada una, cobras y cierras la mesa cuando se van.</div>
-      <div><b>Domicilios directos</b> con dirección y cambio, y el cliente ve si va en camino. Sin pagar comisión a las apps.</div>
-      <div><b>Reservas y cumpleaños</b> que te llenan las mesas los fines de semana.</div>
-      <div><b>Promos que se cambian en minutos</b>: almuerzo del día, 2x1, temporada.</div>
-    </div>
-    <div class="qrs">
-      <div class="qcard"><b>QR DE MESA</b><small>Mesa 6</small><div class="q" id="qMesa"></div></div>
-      <div class="qcard"><b>QR DOMICILIO</b><small>Para la bolsa o redes</small><div class="q" id="qDomi"></div></div>
-    </div>
-    <a class="btn" id="ctaJC" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Quiero la mía · Hablar con JC Motion</a>
-    <p style="font-size:14px;margin-top:10px">WhatsApp de JC Motion: 320 310 1817</p>
-  </div>
-</section>
+<footer class="jcf"><a id="ctaJC" href="https://wa.me/573134415153" target="_blank" rel="noopener">Hecha por <b>JC Motion</b> · Cotiza la tuya</a></footer>
+<style>.jcf{text-align:center;padding:26px 16px calc(120px + env(safe-area-inset-bottom))}.jcf a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:99px;background:#0e0a14;border:1px solid #ff3d5755;color:#fff3ea;font-size:13px;text-decoration:none}.jcf b{background:linear-gradient(120deg,#FF3D57,#FF8A3D);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
 
 <style>
 .dock{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));z-index:11;width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;border-radius:22px;background:#0c0a09ee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ff6a1a55;box-shadow:0 14px 30px -10px #000}
@@ -430,7 +417,7 @@ body:not(:has(.bar.on)) .stat{bottom:calc(86px + env(safe-area-inset-bottom))}
 
 <div class="sheet hide" id="mesaSheet" role="dialog" aria-modal="true" aria-labelledby="mT"><div>
   <div class="hd"><h2 id="mT">¿EN QUÉ MESA?</h2><button class="ghost" data-close>Cerrar</button></div>
-  <p class="warn" style="margin-bottom:12px">En el restaurante real esto no se pregunta: el QR de cada mesa ya trae su número.</p>
+  <p class="warn" style="margin-bottom:12px">Escoge el número que está en tu mesa. La próxima vez escanea el QR de la mesa y entras directo.</p>
   <div class="mgrid" id="mgrid"></div>
 </div></div>
 
@@ -496,7 +483,9 @@ body:not(:has(.bar.on)) .stat{bottom:calc(86px + env(safe-area-inset-bottom))}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+/* WhatsApp del restaurante: aquí llegan pedidos, reservas y sugerencias. Para cambiarlo, solo esta línea. */
 const JC="573203101817";
+const JCM="573134415153"; // línea de JC Motion (burbuja "Cotiza la tuya")
 const C=window.BM_CARTA;
 const CONFIG={nombre:C.nombre,mesas:C.mesas,envio:C.envio,url:location.href.split(/[?#]/)[0]};
 const CATS=C.CATS.map(c=>c.slice());
@@ -507,7 +496,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart={},mode=null,mesa=null,owner=store.get("bm_owner",""),orders=store.get("bm_orders",[]),sugT="Comida",sugS=5,oca="Cumpleaños";
 if(!Array.isArray(orders))orders=[];
-const target=()=>owner||JC;
+const target=()=>JC;
 const normWa=v=>{let d=String(v).replace(/\D/g,"");if(d.length===10&&d[0]==="3")d="57"+d;return /^573\d{9}$/.test(d)?d:null};
 const show=id=>$(id).classList.remove("hide"),hide=id=>$(id).classList.add("hide");
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -578,7 +567,7 @@ function calc(){const items=Object.entries(cart).filter(([id,n])=>n>0&&P.find(p=
 function draw(){document.querySelectorAll("#menu .qty").forEach(q=>{const id=q.dataset.id,n=cart[id]||0,out=isOut(id);q.closest(".prod").classList.toggle("out",out);q.classList.toggle("on",n>0&&!out);
   q.innerHTML=out?`<span class="agot">Agotado</span>`:n?`<button class="m" data-d="${id}" aria-label="Quitar uno">−</button><span>${n}</span><button data-a="${id}" aria-label="Agregar uno">+</button>`:`<button data-a="${id}" aria-label="Agregar">+</button>`});
  document.querySelectorAll("[data-build]").forEach(b=>{const o=isOut("arma:"+b.dataset.build);b.classList.toggle("out",o);const i=b.querySelector("i");if(i)i.textContent=o?"Agotado hoy":"Armar"});
- const c=calc();$("bar").classList.toggle("on",c.cnt>0);$("barN").textContent=c.cnt+(c.cnt===1?" producto · Ver pedido":" productos · Ver pedido");$("barT").textContent=fmt(c.tot);
+ const c=calc();if(window.JCSound&&draw.n!=null&&c.cnt!==draw.n)(c.cnt>draw.n?JCSound.pop():JCSound.quitar());draw.n=c.cnt;$("bar").classList.toggle("on",c.cnt>0);if(c.cnt>(draw.m||0)){const b=$("bar");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}draw.m=c.cnt;$("barN").textContent=c.cnt+(c.cnt===1?" producto · Ver pedido":" productos · Ver pedido");$("barT").textContent=fmt(c.tot);
  $("sub").textContent=fmt(c.sub);$("envRow").classList.toggle("hide",!c.env);$("envV").textContent=fmt(c.env);$("tot").textContent=fmt(c.tot);
  $("lines").innerHTML=c.items.map(([id,n])=>{const p=P.find(x=>x[0]===id);return `<div class="line"><span style="font-weight:700">${esc(p[2])}${p[7]?`<small style="display:block;font-weight:500;color:var(--soft);font-size:13px">${p[7].map(esc).join(" · ")}</small>`:""}</span><div class="qty"><button class="m" data-d="${id}" aria-label="Quitar uno">−</button><span>${n}</span><button data-a="${id}" aria-label="Agregar uno">+</button></div><b style="white-space:nowrap">${fmt(n*p[4])}</b></div>`}).join("")||"<p>Tu pedido está vacío.</p>";
  if(mode==="mesa")$("mesaPay").innerHTML=payBox(c.tot);
@@ -587,15 +576,25 @@ function draw(){document.querySelectorAll("#menu .qty").forEach(q=>{const id=q.d
 const mineO=o=>String(o.mesa)===String(mesa)&&!o.closed;
 function updAgain(){const b=$("againBtn");if(b)b.disabled=mode==="mesa"?false:!orders.length}
 function waMsg(title,txt){$("dT").textContent=title;$("msg").innerHTML=esc(txt).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");$("wa").href="https://wa.me/"+target()+"?text="+encodeURIComponent(txt);
- $("toWho").textContent=owner?"Te llega a tu WhatsApp ("+owner.slice(2)+"), como si fueras el restaurante.":"En la prueba le llega a JC Motion. Pon tu número en el modo prueba para recibirlo tú.";show("doneSheet")}
+ $("toWho").textContent="Se abre WhatsApp con el mensaje listo: solo dale enviar.";show("doneSheet")}
 const okIcon=`<svg class="okic" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#6fae4f"/><path d="M22 37l10 10 19-21" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function ok(h){$("okIn").innerHTML=h;show("okSheet")}
+function ok(h){$("okIn").innerHTML=h;show("okSheet");if(window.JCSound&&/okic/.test(h))JCSound.enviar()}
 const itemsOf=c=>c.items.map(([id,n])=>{const p=P.find(x=>x[0]===id);return {id,n:p[2],q:n,p:p[4],l:p[7]||[]}});
 const lines=items=>items.map(i=>`<b>${i.q} × ${esc(i.n)}</b>${i.l&&i.l.length?`<small class="det">${i.l.map(esc).join(" · ")}</small>`:""}`).join("<br>");
 
 function sendMesa(items,ronda){load();const total=items.reduce((s,i)=>s+i.p*i.q,0);
  if(me)CX.join(S,mesa,me);S.orders.unshift({id:uid(),mesa:+mesa,pid:me?me.pid:"",quien:me?me.name:"",h:hora(),items:JSON.parse(JSON.stringify(items)),total,st:"nuevo",ronda:!!ronda,pay:pay.when,how:pay.when==="ya"?pay.how:"",paid:false});save();return total}
-function sentMsg(t,total){return `<div class="okb">${okIcon}<h2>${t}</h2><p>${pay.when==="ya"?`Te lo llevan a la mesa ${esc(mesa)} y pagas ${fmt(total)} ${howTxt(pay.how)} cuando llegue.`:`Te lo llevan a la mesa ${esc(mesa)}. Quedó sumado a tu cuenta.`}</p><p class="warn">Aquí abajo ves cuándo está en la parrilla y cuándo va para tu mesa.</p><button class="btn go" data-close>Seguir viendo la carta</button></div>`}
+/* mensaje de WhatsApp del pedido (mesa o domicilio) con su código */
+const cod=id=>"P-"+String(id).replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase();
+function waPedido(o,mesaN){const L=o.items.map(i=>`• ${i.q} × ${i.n}${(i.l||[]).length?" ("+i.l.join(", ")+")":""} · ${fmt(i.p*i.q)}`).join("\n");
+ const head=mesaN?`*Pedido mesa ${mesaN}* · ${cod(o.id)}`:`*Pedido a domicilio* · ${cod(o.id)}`;
+ const tail=mesaN?`\n${o.quien?"Nombre: "+o.quien+"\n":""}Pago: ${o.pay==="ya"?"ya, "+howTxt(o.how):"a la cuenta"}`
+  :`\nNombre: ${o.nom}\nCelular: ${o.cel}\nDirección: ${o.dir}, ${o.bar}${o.ref?" ("+o.ref+")":""}\nPago: ${PAYT[o.pay]||o.pay}${o.cambio?" · lleva "+fmt(o.cambio):""}`;
+ const tot=mesaN?`\n\n*Total: ${fmt(o.total)}*`:`\n\nSubtotal: ${fmt(o.sub)}\nDomicilio: ${o.env?fmt(o.env):"gratis"}\n*Total: ${fmt(o.total)}*`;
+ return "https://wa.me/"+JC+"?text="+encodeURIComponent(`Hola Brasa Mayor 👋\n${head}\n\n${L}${tot}${tail}`)}
+const waBtn=href=>`<a class="btn wa" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar también por WhatsApp</a>`;
+let lastWa="";
+function sentMsg(t,total){return `<div class="okb">${okIcon}<h2>${t}</h2><p>${pay.when==="ya"?`Te lo llevan a la mesa ${esc(mesa)} y pagas ${fmt(total)} ${howTxt(pay.how)} cuando llegue.`:`Te lo llevan a la mesa ${esc(mesa)}. Quedó sumado a tu cuenta.`}</p><p class="warn">Aquí abajo ves cuándo está en la parrilla y cuándo va para tu mesa.</p>${lastWa?waBtn(lastWa):""}<button class="btn go" data-close>Seguir viendo la carta</button></div>`}
 
 const L="━━━━━━━━━━━━━━",up=x=>x.toLocaleUpperCase("es-CO");
 const PAYT={datafono:"Datáfono a la puerta",llave:"Llave Bre-B / Nequi",efectivo:"Efectivo"};
@@ -603,7 +602,7 @@ $("send").onclick=()=>{const c=draw();if(!c.items.length)return;const nota=$("no
  if(c.items.some(([id])=>isOut(id))){toast("Algo de tu pedido se agotó. Revísalo.");return}
  const items=itemsOf(c);if(nota)items[items.length-1].l=(items[items.length-1].l||[]).concat("Nota: "+nota);
  if(mode==="mesa"){if(!mesa){show("mesaSheet");return}
-  const t=sendMesa(items,false);cart={};$("nota").value="";draw();hide("cartSheet");ok(sentMsg("¡Pedido enviado a la cocina!",t));buzz(60);return}
+  const t=sendMesa(items,false);lastWa=waPedido(S.orders[0],mesa);cart={};$("nota").value="";draw();hide("cartSheet");ok(sentMsg("¡Pedido enviado a la cocina!",t));buzz(60);return}
  const nom=$("dNom").value.trim(),dir=$("dDir").value.trim(),bar=$("dBar").value.trim(),ref=$("dRef").value.trim(),tel=$("dTel").value.replace(/\D/g,"");
  if(!nom||!dir||!bar||tel.length!==10){show("dErr");$("dNom").focus();return}hide("dErr");
  const pv=document.querySelector("[name=p]:checked").value;const cash=parseInt(($("cash").value||"").replace(/\D/g,""),10)||0;
@@ -618,9 +617,9 @@ function track(id,fresh){load();const o=S.domis.find(d=>d.id===id);if(!o){toast(
  const k=DSTEP.findIndex(s=>s[0]===o.st);
  ok(`<div class="okb">${fresh?okIcon:""}<h2>${fresh?"¡Pedido recibido!":"Tu domicilio"}</h2><p>${esc(o.nom)}, tu pedido de ${fmt(o.total)} va para ${esc(o.dir)}, ${esc(o.bar)}.</p>
  <ol class="trk">${DSTEP.map(([s,t],i)=>`<li class="${i<k?"done":i===k?"now":""}"><i></i>${t}</li>`).join("")}</ol>
- <p class="warn">${o.pay==="llave"?(o.paid?"Pago recibido. Gracias.":"Transfiere a la llave de ejemplo <b>@brasamayor</b>. El restaurante confirma el pago y lo despacha."):o.pay==="efectivo"?(o.cambio?`Pagas en efectivo: llevas ${fmt(o.cambio)} y te devuelven ${fmt(o.cambio-o.total)}.`:"Pagas en efectivo al recibir."):"Pagas con datáfono al recibir."}</p>
+ <p class="warn">${o.pay==="llave"?(o.paid?"Pago recibido. Gracias.":"Te enviamos la llave Bre-B por WhatsApp. Apenas confirmemos el pago, lo despachamos."):o.pay==="efectivo"?(o.cambio?`Pagas en efectivo: llevas ${fmt(o.cambio)} y te devuelven ${fmt(o.cambio-o.total)}.`:"Pagas en efectivo al recibir."):"Pagas con datáfono al recibir."}</p>
  ${o.cx&&S.clients&&S.clients[o.cx]?`<div class="cx-card"><div class="cx-hd"><span class="cx-badge">${S.clients[o.cx].stamps||0}/${CX.cfg.meta}</span><div><b>${o.cxc?"¡Sumaste tu sello!":"Tu sello se suma al entregarte el pedido"}</b><small>${CX.stampLine(S.clients[o.cx])}</small></div></div>${CX.stamps(S.clients[o.cx],true)}</div>`:""}
- <button class="btn go" data-close>Volver a la carta</button></div>`);$("okSheet").dataset.track=id}
+ ${fresh?waBtn(waPedido(o)):""}<button class="btn go" data-close>Volver a la carta</button></div>`);$("okSheet").dataset.track=id}
 
 $("rSend").onclick=()=>{const nom=$("rNom").value.trim(),f=$("rFecha").value,h=$("rHora").value,pe=Math.max(1,Math.min(60,parseInt($("rPers").value,10)||1)),tel=CX.norm($("rTel").value);if(!nom||!f||!tel){show("rErr");return}hide("rErr");
  load();const r=AG.reservar(S,{nom,tel,pers:pe,fecha:f,hora:h,oca,src:"web"});save();hide("resSheet");$("okSheet").dataset.track="";
@@ -734,20 +733,19 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-clo
  }
  if(t.hasAttribute("data-close")){const sh=t.closest(".sheet");if(sh){sh.classList.add("hide");if(sh.id==="okSheet")delete sh.dataset.track}}});
 $("pay").addEventListener("change",payChange);
-$("chgWa").onclick=()=>{$("ownWa").value=owner?owner.slice(2):"";show("setupSheet")};
 $("mMesa").onclick=()=>{if(!mesa)show("mesaSheet");setMode("mesa")};
 $("mDomi").onclick=()=>setMode("domi");
 $("openCart").onclick=()=>{draw();show("cartSheet")};
 $("promoGo").onclick=()=>{const a=P.find(p=>/almuerzo ejecutivo/i.test(p[2]));if(a&&isOut(a[0])){toast("El almuerzo de hoy se agotó");return}if(a)cart[a[0]]=(cart[a[0]]||0)+1;draw();show("cartSheet")};
 window.BM={P,add:id=>{cart[id]=(cart[id]||0)+1;draw()},isOut,toast};
-$("ctaJC").href="https://wa.me/"+JC+"?text="+encodeURIComponent("Hola Juan Carlos, probé la demo de Brasa Mayor y quiero una carta así para mi restaurante.");
+$("ctaJC").href="https://wa.me/"+JCM+"?text="+encodeURIComponent("Hola JC Motion, vi la carta de Brasa Mayor y quiero una así para mi negocio.");
 
 // contador hasta las 3 p. m.
 function tick(){const n=new Date(),end=new Date(n);end.setHours(15,0,0,0);if(n>=end)end.setDate(end.getDate()+1);const d=Math.max(0,Math.floor((end-n)/1000));const pad=x=>String(x).padStart(2,"0");$("cdH").textContent=pad(Math.floor(d/3600));$("cdM").textContent=pad(Math.floor(d%3600/60));$("cdS").textContent=pad(d%60)}
 tick();setInterval(tick,1000);
 
 function qr(el,txt){if(!window.QRCode){$(el).textContent="QR";return}try{new QRCode($(el),{text:txt,width:130,height:130,colorDark:"#1a0d06",colorLight:"#f6ebdc",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
-qr("qMesa",CONFIG.url+"#mesa-6");qr("qDomi",CONFIG.url+"#domicilio");
+
 
 $("h1").innerHTML=["BRASA","MAYOR"].map((w,j)=>[...w].map((c,i)=>`<span aria-hidden="true" style="animation-delay:${(0.2+(j*5+i)*0.06).toFixed(2)}s">${c}</span>`).join("")).join("<br>");
 const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
@@ -765,8 +763,8 @@ function boot(){load();const h=location.hash,mu=mesaFromUrl();
  if(h==="#juego"){const sm=store.get("bm_mode",null),me=store.get("bm_mesa",null);if(me)setMesa(me);setMode(sm||"mesa");
   if(introDone){const g=document.getElementById("gOpen");g&&g.click()}else wantGame=true;return}
  if(h==="#domicilio"){setMode("domi");return}
- const sm=store.get("bm_mode",null),me=store.get("bm_mesa",null);if(me)setMesa(me);
- setMode(sm||"mesa");if(!sm)pendingSetup=true}
+ /* sin mesa en el link (Instagram, Google, WhatsApp): pide a domicilio */
+ setMode("domi")}
 function afterIntro(){setTimeout(needMe,50);if(wantGame){wantGame=false;const g=document.getElementById("gOpen");g&&g.click();return}if(pendingSetup){pendingSetup=false;$("ownWa").value=owner?owner.slice(2):"";show("setupSheet")}}
 load();S.orders.forEach(o=>lastSt[o.id]=o.st);S.domis.forEach(d=>lastD[d.id]=d.st);
 boot();
@@ -811,7 +809,7 @@ window.addEventListener("hashchange",boot);
 const $=id=>document.getElementById(id);
 const JC="573203101817";
 const owner=()=>{try{return JSON.parse(localStorage.getItem("bm_owner")||'""')}catch(e){return""}};
-const target=()=>owner()||JC;
+const target=()=>JC;
 const cv=$("gCv"),g=cv.getContext("2d");
 let W=0,H=0,dpr=1,px=0,items=[],pts=0,t0=0,last=0,run=false,spawnT=0,flash=0,raf=0;
 const GOOD=["🥩","🍖","🌭","🌽","🍗"],DUR=25;
@@ -847,7 +845,7 @@ $("gClaim").onclick=()=>{const nom=$("gNom").value.trim(),cel=$("gCel").value.re
  const code="BM-"+Math.random().toString(36).slice(2,6).toUpperCase();
  const L="━━━━━━━━━━━━━━";const txt=`🎮 *NUEVO JUGADOR — BRASA MAYOR*\n${L}\n*Nombre:* ${nom.toLocaleUpperCase("es-CO")}\n*WhatsApp:* ${cel}\n*Puntos:* ${pts}\n*Premio:* ${won}\n*Código:* ${code}\n${L}\nAutorizó recibir promociones (Ley 1581).`;
  $("gCode").textContent=code;$("gWa").href="https://wa.me/"+target()+"?text="+encodeURIComponent(txt);
- $("gWho").textContent=owner()?"En la prueba le llega a tu WhatsApp, como si fueras el dueño.":"En la prueba le llega a JC Motion. Pon tu número en el modo prueba para recibirlo tú.";
+ $("gWho").textContent="Se abre WhatsApp con tu código listo: solo dale enviar.";
  $("gForm").classList.add("hide");$("gDone").classList.remove("hide")};
 }
 </script>
@@ -861,5 +859,6 @@ $("gClaim").onclick=()=>{const nom=$("gNom").value.trim(),cel=$("gCel").value.re
   <div class="bld-foot"><button id="bldAdd"><span id="bldAddT">Agregar al pedido</span><b id="bldAddP"></b></button></div>
 </div>
 <script src="arma.js"></script>
+<script type="module" src="portada.js"></script>
 </body>
 </html>
