@@ -126,7 +126,7 @@ nav .dot{position:absolute;top:4px;right:26%;min-width:20px;height:20px;border-r
 const B = window.BARBER, A = JCAlmacen(B.clave, B.semilla), $ = id => document.getElementById(id), esc = B.esc, pesos = B.pesos;
 const snd = k => window.JCSound && JCSound[k] && JCSound[k]();
 const embed = false;
-let dentro = localStorage.getItem('nv-dentro') === '1', pin = '', tab = 'agenda', dia = null, vistos = null, ultima = null, pago = 'Efectivo', son = false;
+let dentro = true, pin = '', tab = 'agenda', dia = null, vistos = null, ultima = null, pago = 'Efectivo', son = false;
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>';
 const IC = { agenda: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>', clientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>', caja: '<rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M6 6V4h12v2"/>' };
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -247,6 +247,7 @@ render(true);
 }
 </script>
 <script src="jc-push.js"></script>
-<script>JCPush({ key: "navaja-barber-v1", nombre: "Navaja", color: "#d9a441", que: "Te suena cada cita nueva y cada cancelación, con barbero y hora." });</script>
+<script src="jc-clave.js"></script>
+<script>JCClave({ key: "navaja-barber-v1", nombre: 'Navaja', color: '#d9a441', fondo: '#0c0a08', alEntrar() { JCPush({ key: "navaja-barber-v1", nombre: "Navaja", color: "#d9a441", que: "Te suena cada cita nueva y cada cancelación, con barbero y hora." }); } });</script>
 </body>
 </html>

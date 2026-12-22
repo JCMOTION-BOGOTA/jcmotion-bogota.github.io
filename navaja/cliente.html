@@ -142,7 +142,11 @@ function horasDe(dia) {
   }
   return out;
 }
-const sellosDe = cel => (A.get().sellos || {})[String(cel).replace(/\D/g, '').slice(-10)] || 0;
+/* los sellos se piden al servidor solo para tu número (la página no ve los de los demás) */
+const SELLOS = {};
+const sellosDe = cel => { const k = String(cel || '').replace(/\D/g, '').slice(-10); if (k.length < 10) return 0;
+  if (!(k in SELLOS)) { SELLOS[k] = 0; A.mapa('sellos', k).then(v => { SELLOS[k] = +v || 0; if (SELLOS[k] && [0, 4, 9].includes(paso)) pintar(); }).catch(() => {}); }
+  return SELLOS[k]; };
 function tarjetaSellos(cel) {
   const n = cel ? sellosDe(cel) : 0, M = B.sellosMeta;
   return `<div class="sellos"><h3>${n >= M ? '¡Tu próximo corte es gratis!' : 'Tarjeta de sellos'}</h3><p>${cel ? `Llevas ${n} de ${M}. ` : ''}Cada corte suma un sello. A los ${M}, el siguiente va por la casa.</p><div class="cuadros">${Array.from({ length: M }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="animation-delay:${i * .06}s">${i === M - 1 ? '★' : i < n ? '✓' : ''}</i>`).join('')}</div></div>`;
@@ -166,7 +170,7 @@ function pintar(scroll) {
       <p class="err" id="err" hidden>Escribe tu nombre y un celular de 10 dígitos.</p>
       <button class="wa" id="confirmar" type="button">${WA}Apartar mi hora</button>
       <p class="nota">Pagas en la barbería: efectivo, Nequi o tarjeta. Te recordamos 2 horas antes.</p></div>`; }
-  if (paso === 4) { const c = s.citas.find(x => x.id === sel.hecha), bb = B.barb(c.barbero);
+  if (paso === 4) { const c = sel.citaObj || s.citas.find(x => x.id === sel.hecha), bb = B.barb(c.barbero);
     h = `<div class="listo paso"><svg class="tijera" viewBox="0 0 24 24" fill="none" stroke="#f3cf7a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICS.tijera}</svg><h2>¡Cita apartada!</h2><p style="font-size:18px;margin:10px 0 0">${esc(c.nombre.split(' ')[0])}, te esperamos el <b>${esc(B.fecha(c.ts))}</b> a las <b>${B.hora(c.ts)}</b> con <b>${esc(bb.n)}</b>.</p><a class="wa" id="waListo" href="${waCita(c)}" target="_blank" rel="noopener" style="margin-top:14px">${WA}Enviar confirmación por WhatsApp</a><p class="nota">Tu hora ya quedó apartada. Envía el WhatsApp para que la barbería tenga tus datos. Código ${esc(c.id)}.</p>${tarjetaSellos(c.cel)}<button class="cta" data-otra style="margin-top:4px">Agendar otra cita</button></div>`; }
   if (paso === 9) { const mis = LS.get('nv-mis', []), L = s.citas.filter(c => mis.includes(c.id) && c.ts + c.min * 60000 > Date.now()).sort((a, b) => a.ts - b.ts);
     h = `<div class="paso"><button class="atras" data-inicio>← Volver</button><h2>Mis citas</h2>${L.map(c => `<div class="cita"><span><b>${esc(B.serv(c.serv).n)} con ${esc(B.barb(c.barbero).n)}</b><small>${esc(B.fecha(c.ts))}, ${B.hora(c.ts)} · ${c.estado === 'cancelada' ? 'Cancelada' : 'Confirmada'}</small></span>${c.estado === 'cancelada' ? '' : `<a class="sec-btn" data-cancelar="${c.id}" href="${waCancel(c)}" target="_blank" rel="noopener">Cancelar</a>`}</div>`).join('') || '<p class="nota" style="font-size:16px">No tienes citas próximas.</p>'}${tarjetaSellos(yo.c)}</div>`; }
@@ -202,7 +206,7 @@ $('flujo').addEventListener('click', e => {
       .then(ok => {
         if (!ok) { snd('error'); alertaOcupado(); return; }
         LS.set('nv-mis', [...LS.get('nv-mis', []), id].slice(-20));
-        sel.hecha = id; paso = 4; pintar(true); snd('enviar');
+        sel.hecha = id; sel.citaObj = cita; paso = 4; pintar(true); snd('enviar');
       })
       .catch(() => { cf.disabled = false; cf.innerHTML = WA + 'Apartar mi hora'; snd('error'); $('err').textContent = 'No hay conexión. Revisa el internet e intenta otra vez.'; $('err').hidden = false; });
   }

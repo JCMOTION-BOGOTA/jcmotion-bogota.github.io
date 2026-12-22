@@ -111,7 +111,7 @@ nav .dot{position:absolute;top:4px;right:22%;min-width:20px;height:20px;border-r
 {
 const T = window.TIENDA, A = JCAlmacen(T.clave, T.semilla), $ = id => document.getElementById(id), esc = T.esc, pesos = T.pesos;
 const embed = false;
-let tab = 'pedidos', dentro = localStorage.getItem('ev-dentro') === '1', pin = '', vistos = null;
+let tab = 'pedidos', dentro = true, pin = '', vistos = null;
 const prod = id => T.productos.find(p => p.id === id), precio = p => (A.get().precios || {})[p.id] || p.p;
 const EST = ['nuevo', 'alistando', 'camino', 'entregado'], ESTN = { nuevo: 'Nuevo', alistando: 'Alistando', camino: 'En camino', entregado: 'Entregado' }, SIG = { nuevo: 'Alistar pedido', alistando: 'Salió a domicilio', camino: 'Ya se entregó' };
 const IC = { pedidos: '<path d="M6 2h12l2 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M4 7h16M9 11h6"/>', productos: '<path d="M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/>', clientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>', ventas: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>' };
@@ -197,6 +197,7 @@ render();
 }
 </script>
 <script src="jc-push.js"></script>
-<script>JCPush({ key: "espuma-viva-v1", nombre: "Espuma Viva", color: "#14c79a", que: "Te suena cada pedido nuevo con nombre, barrio y total." });</script>
+<script src="jc-clave.js"></script>
+<script>JCClave({ key: "espuma-viva-v1", nombre: 'Espuma Viva', color: '#14c79a', fondo: '#063b3b', alEntrar() { JCPush({ key: "espuma-viva-v1", nombre: "Espuma Viva", color: "#14c79a", que: "Te suena cada pedido nuevo con nombre, barrio y total." }); } });</script>
 </body>
 </html>

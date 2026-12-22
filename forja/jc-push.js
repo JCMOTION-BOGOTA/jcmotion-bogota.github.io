@@ -21,7 +21,7 @@ window.JCPush = function (o) {
   document.head.appendChild(css);
   const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
   const b64 = s => { const r = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
-  const guardar = sub => fetch(URL + '/rest/v1/rpc/push_subscribe', { method: 'POST', headers: { apikey: PK, 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), negocio: o.key, ua: navigator.userAgent.slice(0, 200) }) });
+  const guardar = sub => fetch(URL + '/rest/v1/rpc/push_subscribe', { method: 'POST', headers: { apikey: PK, 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), negocio: o.key, ua: navigator.userAgent.slice(0, 200), pin: localStorage.getItem('jcpin-' + o.key) }) });
   const aviso = t => { const d = document.createElement('div'); d.className = 'jcp'; d.style.cursor = 'default'; d.innerHTML = `<i>${BELL}</i><span><b>${t}</b></span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); };
   function hoja(html) { const h = document.createElement('div'); h.className = 'jcp-hoja'; h.innerHTML = `<div>${html}<button type="button">Entendido</button></div>`; h.onclick = e => { if (e.target === h || e.target.tagName === 'BUTTON') h.remove(); }; document.body.appendChild(h); }
   function tarjeta(t, s, fn) {

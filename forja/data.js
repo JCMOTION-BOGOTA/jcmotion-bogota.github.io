@@ -186,6 +186,8 @@
   const ALM = JCAlmacen(KEY, semillaVacia);
   function get() { const c = ALM.get(); if (!c.alumnos) Object.assign(c, semillaVacia()); return c; }
   const save = ALM.save, reset = ALM.reset;
+  /* la página del alumno no ve los celulares: le pregunta al servidor a qué alumno corresponde el número */
+  const buscarCel = cel => ALM.buscar('alumnos', cel);
   function on(f) { ALM.on(f); }
 
   /* ---------- ayudas ---------- */
@@ -219,5 +221,5 @@
     try { navigator.vibrate && navigator.vibrate(tipo === 'record' ? [30, 40, 60] : 25); } catch (e) {}
   }
 
-  window.FORJA = { N, planNutri, GRUPOS, IMP, RUTINAS, rutinaDe, DIAS7, PLANT_DIAS, hoyN, diaDe, todos, tituloDia, unidadTxt, DIAS: N.DIAS, menu: N.menu, mercado: N.mercado, texto: N.texto, catalogo, OBJ, RUT_OBJ, MEDIDAS, PRODUCTOS, imc, EJ, get, save, on, reset, fecha, aDias, pesos, kg, hhmm, esc, ultima, racha, mes, nombre1, sugerido, aviso, sonido };
+  window.FORJA = { buscarCel, N, planNutri, GRUPOS, IMP, RUTINAS, rutinaDe, DIAS7, PLANT_DIAS, hoyN, diaDe, todos, tituloDia, unidadTxt, DIAS: N.DIAS, menu: N.menu, mercado: N.mercado, texto: N.texto, catalogo, OBJ, RUT_OBJ, MEDIDAS, PRODUCTOS, imc, EJ, get, save, on, reset, fecha, aDias, pesos, kg, hhmm, esc, ultima, racha, mes, nombre1, sugerido, aviso, sonido };
 })();

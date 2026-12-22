@@ -552,9 +552,13 @@ bienvenida();
 $('g-entrar').onclick = () => { F.sonido('tic'); ver('v-entrar'); if (window.gymFig) window.gymFig.stop(); };
 
 $('f-cel').onsubmit = e => { e.preventDefault(); entrar(); };
-function entrar() {
+let miCel = '';
+async function entrar() {
   const dig = $('cel').value.replace(/\D/g, '');
-  const a = st().alumnos.find(x => x.cel.replace(/\D/g, '') === dig);
+  let id = null; try { id = dig.length >= 7 ? await F.buscarCel(dig) : null; } catch (e) {}
+  let a = id && st().alumnos.find(x => x.id === id);
+  for (let i = 0; id && !a && i < 12; i++) { await new Promise(r => setTimeout(r, 400)); a = st().alumnos.find(x => x.id === id); }
+  if (a) miCel = $('cel').value.trim();
   if (!a) { $('cel-error').hidden = false; $('cel-error').classList.remove('entra'); void $('cel-error').offsetWidth; $('cel-error').classList.add('entra'); $('f-cel').classList.remove('sacude'); void $('f-cel').offsetWidth; $('f-cel').classList.add('sacude'); return; }
   registrar(a.id);
 }
@@ -977,7 +981,7 @@ function verPedido() {
     <a class="btn w wa-btn" id="pedir" href="#" target="_blank" rel="noopener">${WA_ICO}Enviar pedido por WhatsApp</a>
     <p class="ejemplo" style="text-align:center">Se abre WhatsApp con tu pedido listo: solo dale enviar. </p>`);
   const al = alum();
-  const txt = `Hola ${st().gym.nombre} 👋\n*Pedido de la tienda* · ${codPed}\n\n` + items.map(([id, q]) => { const p = prodDe(id); return `• ${q} × ${p.n} (${p.d}) · ${F.pesos(p.precio * q)}`; }).join('\n') + `\n\n*Total: ${F.pesos(total)}*\nPago: ${pago}\nRecojo en recepción\nNombre: ${al ? al.nombre : ''}${al && al.cel ? '\nCelular: ' + al.cel : ''}`;
+  const txt = `Hola ${st().gym.nombre} 👋\n*Pedido de la tienda* · ${codPed}\n\n` + items.map(([id, q]) => { const p = prodDe(id); return `• ${q} × ${p.n} (${p.d}) · ${F.pesos(p.precio * q)}`; }).join('\n') + `\n\n*Total: ${F.pesos(total)}*\nPago: ${pago}\nRecojo en recepción\nNombre: ${al ? al.nombre : ''}${miCel ? '\nCelular: ' + miCel : ''}`;
   $('pedir').href = 'https://wa.me/' + (M.waPedidos || '573203101817') + '?text=' + encodeURIComponent(txt);
   $('panel').querySelector('.ped-lista').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const id = b.dataset.id;
     if (b.dataset.q === '+') { if (!enStock(id)) { U.toast('No hay más unidades por ahora', '!', '#ff5c39'); window.JCSound && JCSound.error(); return; } carro[id] = (carro[id] || 0) + 1; window.JCSound && JCSound.pop(); }
@@ -995,7 +999,7 @@ function verPedido() {
 $('carro-btn').onclick = verPedido;
 
 /* para el video del recorrido */
-window.demo = { entrar: id => { $('cel').value = st().alumnos.find(a => a.id === id).cel; entrar(); }, ver, nutri, cuerpo, tienda };
+window.demo = { ver, nutri, cuerpo, tienda };
 if (embed) document.querySelector('.jc').hidden = true;
 if (/[?&](entrar|cel=)/.test(location.search)) ver('v-entrar');
 document.title = document.title; window.listo = true;

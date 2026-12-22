@@ -9,6 +9,7 @@
 (function(){
  const URL='https://lxfgrcqcprmiamnzgaob.supabase.co',PK='sb_publishable_yhcg4S3vNKsLTMPeUpSuxQ_PI_jjlpl',KEY='brasa-mayor-v1',CK='brasa-live-'+KEY;
  const H={apikey:PK,'Content-Type':'application/json'};
+ const pin=()=>{try{return localStorage.getItem('jcpin-'+KEY)||null}catch(e){return null}};
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const ch={},readyFns=[];let isReady=false;
  // lo último confirmado por el servidor (base) y lo que ve este celular (latest)
@@ -50,8 +51,9 @@
 
  /* ---------- servidor ---------- */
  const api=(path,opt)=>fetch(URL+path,Object.assign({headers:H,cache:'no-store'},opt||{})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
- const pull=()=>api('/rest/v1/demo_state?key=eq.'+KEY+'&select=val,ver').then(rows=>rows[0]||{val:{},ver:0});
- const push=(v,expected)=>api('/rest/v1/rpc/demo_state_set',{method:'POST',body:JSON.stringify({k:KEY,v,expected})});
+ /* el servidor solo le entrega los datos completos al dueño (con su clave); a las mesas les llegan sin celulares ni direcciones */
+ const pull=()=>api('/rest/v1/rpc/demo_state_get',{method:'POST',body:JSON.stringify({k:KEY,pin:pin()})}).then(r=>({val:r.val||{},ver:r.ver||0}));
+ const push=(v,expected)=>api('/rest/v1/rpc/demo_state_set',{method:'POST',body:JSON.stringify({k:KEY,v,expected,pin:pin()})});
 
  function adopt(row){ // llegó algo más nuevo del servidor
   if(row.ver<ver)return false;
@@ -70,7 +72,7 @@
   busy=false;if(dirty)setTimeout(flush,50)}
 
  async function sync(why){
-  try{const row=await pull();if(!isReady||row.ver!==ver){if(adopt(row)&&isReady)fire(KEY)}status('ok');return true}
+  try{const row=await pull();if(why==='clave')ver=0;if(!isReady||row.ver!==ver){if(adopt(row)&&isReady)fire(KEY)}status('ok');return true}
   catch(e){status('off');return false}}
 
  /* ---------- tiempo real ---------- */
@@ -79,8 +81,7 @@
   if(!window.supabase||rt)return;
   try{
    const c=window.supabase.createClient(URL,PK,{auth:{persistSession:false}});
-   rt=c.channel('st-'+KEY).on('postgres_changes',{event:'*',schema:'public',table:'demo_state',filter:'key=eq.'+KEY},p=>{
-     const n=p.new||{};if(n.val&&n.ver>ver){adopt(n);fire(KEY)}else if(!n.val||n.ver==null)sync('rt')})
+   rt=c.channel('jc-'+KEY).on('broadcast',{event:'cambio'},p=>{const n=(p&&p.payload)||{};if(!(n.ver<=ver))sync('rt')})
     .subscribe(s=>{rtOk=s==='SUBSCRIBED';if(rtOk)sync('sub')});
   }catch(e){}}
  function loadLib(){if(window.supabase){realtime();return}const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';s.onload=realtime;document.head.appendChild(s)}
@@ -100,6 +101,9 @@
  // por si el tiempo real se cae: revisar cada 6 s mientras la pantalla está prendida
  setInterval(()=>{if(!document.hidden&&!rtOk)sync('poll')},6000);
  if(bc)bc.onmessage=()=>sync('bc');
+ addEventListener('jc-clave-ok',e=>{if(e.detail===KEY)sync('clave')});
+ /* datos de un solo cliente por su celular (para sus sellos), sin ver la lista completa */
+ const mapa=(m,clave)=>api('/rest/v1/rpc/jc_mapa',{method:'POST',body:JSON.stringify({k:KEY,mapa:m,clave})});
 
  function get(key,def){if(key!==KEY){try{const v=localStorage.getItem(key);if(v!=null)return JSON.parse(v)}catch(e){}return def}return clone(latest)||def}
  function set(key,val){if(key!==KEY){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}return}
@@ -107,5 +111,5 @@
  function on(key,cb){(ch[key]=ch[key]||[]).push(cb)}
  function ready(fn){if(isReady)fn();else readyFns.push(fn)}
  function onStatus(fn){stFns.push(fn);if(st)fn(st)}
- window.BrasaStore={get,set,on,ready,onStatus,KEY,URL,PK,_merge:merge};
+ window.BrasaStore={get,set,on,ready,onStatus,mapa,pin,KEY,URL,PK,_merge:merge};
 })();

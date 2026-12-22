@@ -28,5 +28,5 @@ window.JCAlmacen = function (KEY, semilla) {
     cache = V.get(); fns.forEach(f => f('aqui')); return ok;
   }
   function reset() { cache = semilla(); V.set(cache); fns.forEach(f => f('aqui')); }
-  return { get, save, reset, reservar, on: f => fns.push(f), estado: f => V.onStatus(f), vivo: V };
+  return { get, save, reset, reservar, on: f => fns.push(f), estado: f => V.onStatus(f), vivo: V, buscar: V.buscar, mapa: V.mapa, esDueno: V.esDueno };
 };

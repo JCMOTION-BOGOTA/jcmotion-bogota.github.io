@@ -19,7 +19,9 @@ J.when=hoyTxt;
 J.me=ns=>{for(const k of ['sessionStorage','localStorage']){try{const v=window[k].getItem(ns);if(v)return JSON.parse(v)}catch(e){}}return null};
 J.setMe=(ns,o)=>{const s=JSON.stringify(o);try{sessionStorage.setItem(ns,s)}catch(e){}try{localStorage.setItem(ns,s)}catch(e){}return o};
 J.pid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-J.ensure=S=>{S.clients=S.clients||{};S.mdto=S.mdto||{};S.mp=S.mp||{};return S};
+J.cache={};/* clientes que esta mesa buscó por su celular (el servidor no le entrega la lista completa) */
+J.ensure=S=>{S.clients=S.clients||{};S.mdto=S.mdto||{};S.mp=S.mp||{};for(const k in J.cache)if(!S.clients[k])S.clients[k]=J.cache[k];return S};
+J._pend=new Set();J.buscar=(ph,fn)=>{if(!ph||ph.length<10||!window.BrasaStore||!BrasaStore.mapa||(ph in J.cache)||J._pend.has(ph))return;J._pend.add(ph);BrasaStore.mapa('clients',ph).then(c=>{if(c){J.cache[ph]=c;fn&&fn()}}).catch(()=>{})};
 J.join=(S,mesa,me)=>{J.ensure(S);const l=S.mp[mesa]=S.mp[mesa]||[];const p=l.find(x=>x.pid===me.pid);if(p)p.name=me.name;else l.push({pid:me.pid,name:me.name,t:Date.now()})};
 J.guestName=(S,mesa)=>{J.ensure(S);const n=(S.mp[mesa]||[]).filter(p=>/^Invitado/.test(p.name)).length;return 'Invitado '+(n+1)};
 J.nameOf=(S,mesa,pid)=>{const p=((S.mp||{})[mesa]||[]).find(x=>x.pid===pid);return p?p.name:''};
@@ -86,7 +88,7 @@ J.offer=({S,mesa,me,due,closedNo})=>{J.ensure(S);const cl=J.claimOf(S,mesa,me.pi
  <div class="cx-acts"><button class="cx-go" data-cx="go">${due>0?`Aplicar descuento de ${cop(d)}`:'Sumar mi sello'}</button><button class="cx-no" data-cx="no">No, gracias</button></div></div>`};
 /* conecta el formulario: onApply({name,phone}) guarda y devuelve un error o nada; redraw() vuelve a pintar */
 J.bindOffer=(root,{onApply,onNo,onRe,S})=>{const pi=root.querySelector('#cxP'),hi=root.querySelector('#cxHi');
- if(pi&&hi&&S){const chk=()=>{const ph=J.norm(pi.value),c=ph&&(S.clients||{})[ph];hi.hidden=!c;if(c)hi.innerHTML=`¡Hola, ${esc(c.name)}! Llevas <b>${c.stamps||0} de ${J.cfg.meta}</b> sellos${c.pend?' y tienes un premio listo':''}.${J.cfg.soloPrimeraVez&&c.dto?' El descuento ya lo usaste la primera vez.':''}`};pi.addEventListener('input',chk);chk()}
+ if(pi&&hi&&S){const chk=()=>{const ph=J.norm(pi.value);if(ph&&!(S.clients||{})[ph])J.buscar(ph,()=>{J.ensure(S);chk()});const c=ph&&(S.clients||{})[ph];hi.hidden=!c;if(c)hi.innerHTML=`¡Hola, ${esc(c.name)}! Llevas <b>${c.stamps||0} de ${J.cfg.meta}</b> sellos${c.pend?' y tienes un premio listo':''}.${J.cfg.soloPrimeraVez&&c.dto?' El descuento ya lo usaste la primera vez.':''}`};pi.addEventListener('input',chk);chk()}
 root.querySelectorAll('[data-cx]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.cx;
  if(k==='more'){const a=root.querySelector('#cxAv');if(a)a.hidden=!a.hidden;return}
  if(k==='no'){onNo&&onNo();return}if(k==='re'){onRe&&onRe();return}

@@ -12,7 +12,9 @@
    Si no hay internet, sigue funcionando en este celular y se sincroniza al volver. */
 window.JCVivo = function (KEY) {
  const URL='https://lxfgrcqcprmiamnzgaob.supabase.co',PK='sb_publishable_yhcg4S3vNKsLTMPeUpSuxQ_PI_jjlpl',CK='jcvivo-'+KEY;
- const H={apikey:PK,'Content-Type':'application/json'};
+ const H={apikey:PK,'Content-Type':'application/json'},PIN='jcpin-'+KEY;
+ const pin=()=>{try{return localStorage.getItem(PIN)||null}catch(e){return null}};
+ let dueno=false;
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const fns=[],readyFns=[],stFns=[];let isReady=false;
  let base={},ver=0,latest={},dirty=false,busy=false,tuvoCache=false;
@@ -51,8 +53,10 @@ window.JCVivo = function (KEY) {
   return clone(l)}
 
  const api=(path,opt)=>fetch(URL+path,Object.assign({headers:H,cache:'no-store'},opt||{})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
- const pull=()=>api('/rest/v1/demo_state?key=eq.'+encodeURIComponent(KEY)+'&select=val,ver').then(rows=>rows[0]||{val:{},ver:0});
- const push=(v,expected)=>api('/rest/v1/rpc/demo_state_set',{method:'POST',body:JSON.stringify({k:KEY,v,expected})});
+ /* el servidor solo le entrega los datos completos al dueño (con su clave); al resto le llegan sin celulares ni direcciones */
+ const pull=()=>api('/rest/v1/rpc/demo_state_get',{method:'POST',body:JSON.stringify({k:KEY,pin:pin()})}).then(r=>{dueno=!!r.dueno;return {val:r.val||{},ver:r.ver||0}});
+ const push=(v,expected)=>api('/rest/v1/rpc/demo_state_set',{method:'POST',body:JSON.stringify({k:KEY,v,expected,pin:pin()})});
+ const rpc=(f,b)=>api('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(b)});
 
  function adopt(row){
   if(row.ver<ver)return false;
@@ -70,8 +74,8 @@ window.JCVivo = function (KEY) {
   }catch(e){status('off');setTimeout(flush,4000)}
   busy=false;if(dirty)setTimeout(flush,50)}
 
- async function sync(){
-  try{const row=await pull();if(!isReady||row.ver!==ver){if(adopt(row)&&isReady)fire()}status('ok');return true}
+ async function sync(forzar){
+  try{const row=await pull();if(forzar){ver=0}if(!isReady||row.ver!==ver){if(adopt(row)&&isReady)fire()}status('ok');return true}
   catch(e){status('off');return false}}
 
  async function atomico(fn){
@@ -88,8 +92,7 @@ window.JCVivo = function (KEY) {
   if(!window.supabase||rt)return;
   try{
    const c=window.supabase.createClient(URL,PK,{auth:{persistSession:false}});
-   rt=c.channel('st-'+KEY).on('postgres_changes',{event:'*',schema:'public',table:'demo_state',filter:'key=eq.'+KEY},p=>{
-     const n=p.new||{};if(n.val&&n.ver>ver){adopt(n);fire()}else if(!n.val||n.ver==null)sync()})
+   rt=c.channel('jc-'+KEY).on('broadcast',{event:'cambio'},p=>{const n=(p&&p.payload)||{};if(!(n.ver<=ver))sync()})
     .subscribe(s=>{rtOk=s==='SUBSCRIBED';if(rtOk)sync()});
   }catch(e){}}
  function loadLib(){if(window.supabase){realtime();return}const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';s.onload=realtime;document.head.appendChild(s)}
@@ -105,6 +108,7 @@ window.JCVivo = function (KEY) {
  addEventListener('online',()=>{sync();flush()});
  setInterval(()=>{if(!document.hidden&&!rtOk)sync()},6000);
  if(bc)bc.onmessage=()=>sync();
+ addEventListener('jc-clave-ok',e=>{if(e.detail===KEY)sync(true)});
 
  return {
   get:()=>clone(latest),
@@ -114,6 +118,9 @@ window.JCVivo = function (KEY) {
   listo:()=>isReady,
   tuvoCache:()=>tuvoCache,
   onStatus:f=>{stFns.push(f);if(st)f(st)},
-  atomico,KEY,URL,PK,_merge:merge
+  atomico,KEY,URL,PK,_merge:merge,
+  esDueno:()=>dueno,
+  buscar:(lista,cel)=>rpc('jc_buscar_cel',{k:KEY,lista,cel}),
+  mapa:(m,clave)=>rpc('jc_mapa',{k:KEY,mapa:m,clave})
  };
 };

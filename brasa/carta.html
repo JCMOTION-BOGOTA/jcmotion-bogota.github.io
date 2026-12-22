@@ -668,6 +668,7 @@ function pedirCuenta(){load();if(!me){askMe(pedirCuenta);return}
  dr()}
 /* quién está pidiendo en este celular */
 /* dejar el WhatsApp: desde la tarjeta de sellos o al pedir la cuenta */
+setTimeout(()=>{try{if(typeof me!=='undefined'&&me&&me.phone)CX.buscar(me.phone,()=>{try{load();yo()}catch(e){}})}catch(e){}},1500);
 function claimMe({name,phone}){load();const x=CX.claim(S,{mesa,pid:me.pid,name,phone});if(x.err)return x.err;
  if(/^Invitado/.test(me.name))me.name=name;me.phone=phone;CX.setMe(YO,me);CX.join(S,mesa,me);save();yo();
  toast(x.amt?`¡Listo! ${fmt(x.amt)} menos en tu cuenta`:`¡Hola de nuevo, ${x.c.name}!`);return null}

@@ -375,7 +375,7 @@ const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notificati
 const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="#ff6a1a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
 let swReg=null,pushOn=false;
 const b64=s=>{const r=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
-const saveSub=sub=>fetch(BrasaStore.URL+'/rest/v1/rpc/push_subscribe',{method:'POST',headers:{apikey:BrasaStore.PK,'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),negocio:BrasaStore.KEY,ua:navigator.userAgent.slice(0,200)})});
+const saveSub=sub=>fetch(BrasaStore.URL+'/rest/v1/rpc/push_subscribe',{method:'POST',headers:{apikey:BrasaStore.PK,'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),negocio:BrasaStore.KEY,ua:navigator.userAgent.slice(0,200),pin:BrasaStore.pin()})});
 async function pushUI(){const c=$('pushCard');let h='',act='';
  try{
   if(isIOS&&!standalone){h=`${BELL}<span><b>Que suene aunque la app esté cerrada</b><small>Instálala primero: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde el ícono y vuelve aquí.</small></span>`;act='ios'}
@@ -413,5 +413,7 @@ if('serviceWorker' in navigator){
 
 }
 </script>
+<script src="jc-clave.js"></script>
+<script>JCClave({ key: "brasa-mayor-v1", nombre: "Brasa Mayor", color: "#ff6a1a", fondo: "#120e0c", alEntrar() { try { pushUI(); } catch (e) {} } });</script>
 </body>
 </html>
