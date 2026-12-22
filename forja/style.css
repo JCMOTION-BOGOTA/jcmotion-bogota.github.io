@@ -1,0 +1,37 @@
+/* Forja Gym · estilo compartido (demo de JC Motion) */
+:root{color-scheme:dark;--bg:#0d0f13;--s1:#161920;--s2:#1e222b;--line:#2a2f3a;--ink:#f3f5f8;--soft:#9aa3b3;--volt:#d4ff3a;--coral:#ff5c39;--amber:#ffc23d;--cyan:#53d8ff;--spring:cubic-bezier(.34,1.7,.5,1);--r:22px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 80% -10%,#2a3110 0,transparent 55%),radial-gradient(90% 60% at -10% 110%,#3a1a10 0,transparent 55%),var(--bg) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.02;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;background:var(--volt);color:#10130a;font-weight:800;font-size:17px;transition:transform .35s var(--spring),box-shadow .2s;box-shadow:0 8px 0 #7d9a12,0 14px 30px #d4ff3a33}
+.btn:active{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 #7d9a12}
+.btn.alt{background:var(--s2);color:var(--ink);box-shadow:0 6px 0 #0a0b0e;border:1px solid var(--line)}
+.btn.coral{background:var(--coral);color:#fff;box-shadow:0 8px 0 #a3321b,0 14px 30px #ff5c3933}
+.btn.w{width:100%}
+.card{background:linear-gradient(160deg,#1b1f27,#14171d);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 20px 40px -20px #000}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--s2);border:1px solid var(--line);font-size:13px;color:var(--soft)}
+.soft{color:var(--soft)}
+.tag{font-size:13px;color:var(--soft)}
+.ejemplo{font-size:13px;color:var(--soft);opacity:.8}
+.pop{animation:pop .6s var(--spring)}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.entra{animation:entra .7s var(--spring) both}
+@keyframes entra{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+.sacude{animation:sacude .5s}
+@keyframes sacude{20%,60%{transform:translateX(-10px) rotate(-2deg)}40%,80%{transform:translateX(10px) rotate(2deg)}}
+.toast{position:fixed;left:50%;width:min(94vw,440px);top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:50;max-width:min(94vw,440px);display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:18px;background:#20252f;border:1px solid #3a4150;box-shadow:0 20px 50px #000a;transition:transform .6s var(--spring);font-weight:600}
+.toast.ver{transform:translate(-50%,0)}
+.toast i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--volt);color:#111;font-style:normal;font-weight:900}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.marca{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:conic-gradient(from 200deg,var(--volt),#9ccf1a,var(--volt));display:grid;place-items:center;box-shadow:0 6px 18px #d4ff3a44,inset 0 -4px 0 #0003}
+.logo svg{width:24px;height:24px}
+.marca b{white-space:nowrap;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.03em}
+.jc{display:block;width:max-content;margin:6px auto calc(18px + env(safe-area-inset-bottom));font-size:12px;padding:6px 10px;border-radius:99px;background:#000a;border:1px solid var(--line);color:var(--soft);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.toast span{flex:1}
